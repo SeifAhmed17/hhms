@@ -2,7 +2,7 @@ namespace HHMS.Api.Models
 {
     public class ClsReceipt
     {
-        public Guid Id { get;} = Guid.CreateVersion7();
+        public Guid Id { get; set; } = Guid.CreateVersion7();
 
         public Guid AppointmentId { get; set; }
         public ClsAppointment Appointment { get; set; } = null!;

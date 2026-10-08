@@ -2,7 +2,7 @@ namespace HHMS.Api.Models
 {
     public class ClsPrescriptionItem
     {
-        public Guid Id { get; } = Guid.CreateVersion7();
+        public Guid Id { get; set; } = Guid.CreateVersion7();
 
         public Guid PrescriptionId { get; set; }
         public ClsPrescription Prescription { get; set; } = null!;
