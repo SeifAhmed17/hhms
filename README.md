@@ -159,15 +159,15 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 | Project proposal | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Proposal.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Proposal.docx) |
 | Project management plan | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.docx) |
 | System requirements | November 30, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Requirements.docx) |
-| System design | December 7, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
-| Implementation and user manual | December 7, 2026 | To come |
+| System design | December 6, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
+| Implementation and user manual | December 6, 2026 | To come |
 | Demonstration and presentation | December 7, 2026 | To come |
 
 The source file of every diagram (draw.io) is in [docs/diagrams](docs/diagrams).
 
 ## Timeline
 
-A weekly plan from project start to final delivery on **December 7, 2026**, when everything must be working. New features stop on **December 5**; the last two days are reserved for testing, bug fixes and demo preparation.
+A weekly plan from project start to final delivery on **December 6, 2026**, when everything must be working. New features stop on **December 5**; December 6 is reserved for testing and bug fixes, and the project is presented on **December 7**.
 
 | Week | Dates | Backend | Frontend | Testing |
 |---|---|---|---|---|
@@ -193,7 +193,7 @@ Every planned task lives on our public Trello board.
 | **Workspace** | [HHMS](https://trello.com/w/hhms1) |
 | **Visibility** | Public: anyone with the link can view it |
 | **Sprint length** | 1 week (Monday – Sunday) |
-| **Sprints** | 11, from Sep 28 to Dec 7, 2026 (feature freeze Dec 5) |
+| **Sprints** | 11, from Sep 28 to Dec 6, 2026 (feature freeze Dec 5) |
 | **Cards** | 69 planned tasks |
 
 ### Board Setup
@@ -425,6 +425,8 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 </details>
 
 ## Contributions
+
+Each task is dated by the sprint it was planned for in our [timeline](#timeline).
 
 | Task | Done by | Date |
 |---|---|---|
