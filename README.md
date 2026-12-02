@@ -161,11 +161,15 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 | Project proposal | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Proposal.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Proposal.docx) |
 | Project management plan | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.docx) |
 | System requirements | November 30, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Requirements.docx) |
-| Demonstration, presentation and documentation | December 25, 2026 | To come |
+| System design | December 7, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
+| Implementation and user manual | December 7, 2026 | To come |
+| Demonstration and presentation | December 7, 2026 | To come |
+
+The source file of every diagram (draw.io) is in [docs/diagrams](docs/diagrams).
 
 ## Timeline
 
-A weekly plan from project start to final delivery on **December 25, 2026**, when everything must be working. New features stop on **December 11**; the last two weeks are reserved for testing, bug fixes and demo preparation.
+A weekly plan from project start to final delivery on **December 7, 2026**, when everything must be working. New features stop on **December 5**; the last two days are reserved for testing, bug fixes and demo preparation.
 
 | Week | Dates | Backend | Frontend | Testing |
 |---|---|---|---|---|
@@ -178,9 +182,8 @@ A weekly plan from project start to final delivery on **December 25, 2026**, whe
 | 7 | Nov 9 – 15 | Medical history | Medical history screens | Test the previous week's features |
 | 8 | Nov 16 – 22 | Prescriptions | Prescription screens | Test the previous week's features |
 | 9 | Nov 23 – 29 | Pharmacy: queue, dispensing, stock | Pharmacy screens | Test the previous week's features |
-| 10 | Nov 30 – Dec 6 | n8n automations, billing, catch-up | Billing screens, polish, responsive layout | Test the previous week's features |
-| 11 | Dec 7 – 11 | Catch-up, integration | Catch-up, integration | Full end-to-end test |
-| 12–13 | Dec 12 – 25 | **No new features:** testing, bug fixes, demo and presentation rehearsal | | |
+| 10 | Nov 30 – Dec 4 | Core features: appointments, medical history, prescriptions, pharmacy, billing | Staff screens, connecting to the backend | Test cases for the main scenario |
+| 11 | Dec 5 – 7 | **Feature freeze on Dec 5:** integration, bug fixes, demo and presentation rehearsal | | Full end-to-end test |
 
 ## Agile Plan
 
@@ -192,7 +195,7 @@ Every planned task lives on our public Trello board.
 | **Workspace** | [HHMS](https://trello.com/w/hhms1) |
 | **Visibility** | Public: anyone with the link can view it |
 | **Sprint length** | 1 week (Monday – Sunday) |
-| **Sprints** | 13, from Sep 28 to Dec 25, 2026 (feature freeze Dec 11) |
+| **Sprints** | 11, from Sep 28 to Dec 7, 2026 (feature freeze Dec 5) |
 | **Cards** | 69 planned tasks |
 
 ### Board Setup
@@ -439,3 +442,4 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 | Code reviews and merging (pull requests #1–#6) | Seif Ahmed, Moamen Mahmoud | Oct 3–5, 2026 |
 | Prescription creation date (`CreatedAt`) with its migration; updated a vulnerable security package | Seif Ahmed | Nov 27, 2026 |
 | System requirements document | Whole team | Nov 30, 2026 |
+| System design document | Whole team | Dec 2, 2026 |
