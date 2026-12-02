@@ -112,7 +112,7 @@ export default function MyAppointments() {
                     {a.status !== "Cancelled" && <PaidBadge paid={a.isPaid} />}
                   </div>
                 </div>
-                {a.status === "Scheduled" && (
+                {a.status === "Booked" && (
                   <div className="mt-3 border-t pt-3">
                     <Button variant="outline" size="sm" onClick={() => setCancelling(a)}>
                       Cancel appointment

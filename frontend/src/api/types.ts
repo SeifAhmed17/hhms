@@ -9,7 +9,7 @@ export type BloodType =
   | "ABNegative"
   | "OPositive"
   | "ONegative";
-export type AppointmentStatus = "Scheduled" | "CheckedIn" | "Completed" | "Cancelled";
+export type AppointmentStatus = "Booked" | "CheckedIn" | "Completed" | "Cancelled";
 export type PrescriptionStatus = "Pending" | "Dispensed";
 export type PaymentMethod = "Cash" | "Card";
 export type DayOfWeek =

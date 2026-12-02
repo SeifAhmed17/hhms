@@ -100,7 +100,7 @@ interface DB {
 }
 
 const KEY = "hhms.mockdb";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let db: DB | null = null;
 let seq = 0;
 const uid = (p: string) => `${p}-${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -179,12 +179,12 @@ function seed(): DB {
   const appointments: MAppt[] = [
     appt("apt-1", "doc-1", "pat-1", -40, "10:00", "Completed", { complaint: "Chest tightness on exertion", diagnosis: "Stable angina", notes: "ECG normal at rest. Stress test ordered.", isPaid: true, prescriptionId: "rx-1" }),
     appt("apt-2", "doc-4", "pat-1", -12, "09:15", "Completed", { complaint: "Sore throat, fever", diagnosis: "Acute pharyngitis", notes: "Avoid penicillin (allergy).", isPaid: true, prescriptionId: "rx-2" }),
-    appt("apt-3", "doc-1", "pat-1", 0, "10:30", "Scheduled", { complaint: "Follow-up on stress test" }),
+    appt("apt-3", "doc-1", "pat-1", 0, "10:30", "Booked", { complaint: "Follow-up on stress test" }),
     appt("apt-4", "doc-1", "pat-2", 0, "09:00", "CheckedIn", { complaint: "Palpitations", isPaid: true }),
-    appt("apt-5", "doc-1", "pat-3", 0, "11:00", "Scheduled", { complaint: "Shortness of breath" }),
-    appt("apt-6", "doc-2", "pat-4", 0, "10:00", "Scheduled", { complaint: "Persistent cough" }),
+    appt("apt-5", "doc-1", "pat-3", 0, "11:00", "Booked", { complaint: "Shortness of breath" }),
+    appt("apt-6", "doc-2", "pat-4", 0, "10:00", "Booked", { complaint: "Persistent cough" }),
     appt("apt-7", "doc-4", "pat-2", 0, "08:30", "Completed", { complaint: "Headache", diagnosis: "Tension headache", isPaid: false, prescriptionId: "rx-3" }),
-    appt("apt-8", "doc-3", "pat-1", 6, "13:00", "Scheduled", { complaint: "Knee pain" }),
+    appt("apt-8", "doc-3", "pat-1", 6, "13:00", "Booked", { complaint: "Knee pain" }),
     appt("apt-9", "doc-2", "pat-3", -3, "11:00", "Cancelled", {}),
   ];
   const prescriptions: MRx[] = [
@@ -393,7 +393,7 @@ on("GET", "/doctors/me/patients", ["Doctor"], ({ d, user, q }) => {
   const ids = [...new Set(mine.map((a) => a.patientId))];
   const rows = ids.map((id) => {
     const p = d.patients.find((x) => x.id === id)!;
-    const last = mine.filter((a) => a.patientId === id && a.status !== "Scheduled").map((a) => a.dt).sort().pop() ?? mine.filter((a) => a.patientId === id).map((a) => a.dt).sort().pop()!;
+    const last = mine.filter((a) => a.patientId === id && a.status !== "Booked").map((a) => a.dt).sort().pop() ?? mine.filter((a) => a.patientId === id).map((a) => a.dt).sort().pop()!;
     return { ...toContact(p), lastVisitAt: last };
   }).filter((r) => !q.search || has(r.fullName, q.search)).sort((a, b) => b.lastVisitAt.localeCompare(a.lastVisitAt));
   return ok(paginate(rows, q));
@@ -404,7 +404,7 @@ on("PUT", "/doctors/:id/schedule", ["Admin"], ({ d, p, body }) => {
   const next = body as ScheduleDay[];
   const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
   const conflicts = d.appointments.filter((a) => {
-    if (a.doctorId !== p[0] || a.status !== "Scheduled" || new Date(a.dt).getTime() < Date.now()) return false;
+    if (a.doctorId !== p[0] || a.status !== "Booked" || new Date(a.dt).getTime() < Date.now()) return false;
     const ymd = cairoYmd(new Date(a.dt));
     const [y, m, dd] = ymd.split("-").map(Number);
     const dow = DAYS[new Date(Date.UTC(y, m - 1, dd)).getUTCDay()];
@@ -489,7 +489,7 @@ on("POST", "/appointments", ["Patient", "Receptionist"], ({ d, user, body }) => 
   const slot = av.slots.find((s) => s.start === new Date(body.appointmentDateTime).toISOString());
   if (!slot || new Date(slot.start).getTime() < Date.now()) return err(422, "Invalid slot", "This time slot is not valid or is in the past.");
   if (!slot.isAvailable) return err(409, "Conflict", "This slot was just taken.");
-  const a: MAppt = { id: uid("apt"), doctorId: body.doctorId, patientId, dt: slot.start, status: "Scheduled", complaint: body.complaint || undefined, isPaid: false, rowVersion: rv() };
+  const a: MAppt = { id: uid("apt"), doctorId: body.doctorId, patientId, dt: slot.start, status: "Booked", complaint: body.complaint || undefined, isPaid: false, rowVersion: rv() };
   d.appointments.push(a);
   return ok(toSummary(d, a), 201);
 });
@@ -524,7 +524,7 @@ on("POST", "/appointments/:id/cancel", ["Patient", "Receptionist"], ({ d, user, 
   if (!a) return err(404, "Not found");
   if (user!.role === "Patient" && a.patientId !== user!.profileId) return err(403, "Forbidden");
   if (a.rowVersion !== body?.rowVersion) return err(409, "Conflict", "Someone else changed this record.");
-  if (a.status !== "Scheduled") return err(422, "Cannot cancel", "Only scheduled appointments can be cancelled.");
+  if (a.status !== "Booked") return err(422, "Cannot cancel", "Only booked appointments can be cancelled.");
   a.status = "Cancelled";
   a.rowVersion = rv();
   return ok(toSummary(d, a));
@@ -533,7 +533,7 @@ on("POST", "/appointments/:id/check-in", ["Receptionist"], ({ d, p, body }) => {
   const a = d.appointments.find((x) => x.id === p[0]);
   if (!a) return err(404, "Not found");
   if (a.rowVersion !== body?.rowVersion) return err(409, "Conflict", "Someone else changed this record.");
-  if (a.status !== "Scheduled" || cairoYmd(new Date(a.dt)) !== cairoYmd()) return err(409, "Conflict", "Check-in is only possible on the appointment's day.");
+  if (a.status !== "Booked" || cairoYmd(new Date(a.dt)) !== cairoYmd()) return err(409, "Conflict", "Check-in is only possible on the appointment's day.");
   a.status = "CheckedIn";
   a.rowVersion = rv();
   return ok(toSummary(d, a));

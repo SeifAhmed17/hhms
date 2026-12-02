@@ -48,7 +48,7 @@ export function StatusPill({
 }
 
 const APPT: Record<AppointmentStatus, { tone: Tone; icon: LucideIcon; label: string }> = {
-  Scheduled: { tone: "info", icon: CalendarClock, label: "Scheduled" },
+  Booked: { tone: "info", icon: CalendarClock, label: "Booked" },
   CheckedIn: { tone: "teal", icon: LogIn, label: "Checked-in" },
   Completed: { tone: "success", icon: CheckCircle2, label: "Completed" },
   Cancelled: { tone: "neutral", icon: Ban, label: "Cancelled" },
