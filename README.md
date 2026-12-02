@@ -70,7 +70,7 @@ hhms/
 └── README.md
 ```
 
-**Backend:** one ASP.NET Core Web API project, organized by type of file. The API returns JSON only (no server-rendered views). Database rules are written with EF Core's Fluent API in `Data/Configurations/`, one class per entity, so the model classes stay clean.
+**Backend:** one ASP.NET Core Web API project, organized by type of file. The API returns JSON only. Database rules are written with EF Core's Fluent API in `Data/Configurations/`, one class per entity, so the model classes stay clean.
 
 ```
 backend/HHMS.Api/
