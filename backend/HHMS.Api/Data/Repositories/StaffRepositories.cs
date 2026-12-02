@@ -1,3 +1,4 @@
+using HHMS.Api.DTOs;
 using HHMS.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,8 @@ namespace HHMS.Api.Data.Repositories
     public interface IDoctorRepository : IGenericRepository<ClsDoctor>
     {
         Task<ClsDoctor?> GetByUserIdWithPersonAsync(Guid userId);
+        Task<List<DoctorDto>> ListActiveAsync(Guid? departmentId, DateTimeOffset now);
+        Task<ClsDoctor?> GetWithScheduleAsync(Guid id);
     }
 
     public class DoctorRepository : GenericRepository<ClsDoctor>, IDoctorRepository
@@ -15,6 +18,26 @@ namespace HHMS.Api.Data.Repositories
 
         public Task<ClsDoctor?> GetByUserIdWithPersonAsync(Guid userId) =>
             _set.Include(d => d.Person).FirstOrDefaultAsync(d => d.UserId == userId);
+
+        public Task<List<DoctorDto>> ListActiveAsync(Guid? departmentId, DateTimeOffset now) =>
+            _set.AsNoTracking()
+                .Where(d => departmentId == null || d.DepartmentId == departmentId)
+                .Where(d => !(d.User.LockoutEnabled && d.User.LockoutEnd != null && d.User.LockoutEnd > now))
+                .OrderBy(d => d.Department.Name).ThenBy(d => d.Person.FirstName).ThenBy(d => d.Person.LastName)
+                .Select(d => new DoctorDto(
+                    d.Id,
+                    "Dr. " + d.Person.FirstName + " " + d.Person.LastName,
+                    d.DepartmentId,
+                    d.Department.Name,
+                    d.Department.ConsultationFee,
+                    d.AppointmentDurationMinutes))
+                .ToListAsync();
+
+        public Task<ClsDoctor?> GetWithScheduleAsync(Guid id) =>
+            _set.AsNoTracking()
+                .Include(d => d.DoctorSchedules)
+                .Include(d => d.User)
+                .FirstOrDefaultAsync(d => d.Id == id);
     }
 
     // ---------- Receptionists ----------
