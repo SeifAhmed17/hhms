@@ -1,3 +1,4 @@
+using HHMS.Api.DTOs;
 using HHMS.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,10 @@ namespace HHMS.Api.Data.Repositories
 
         /// <summary>The patient record of a login account, with the personal details loaded.</summary>
         Task<ClsPatient?> GetByUserIdWithPersonAsync(Guid userId);
+        Task<PagedResult<ContactPatientDto>> SearchContactsAsync(string? search, int page, int pageSize);
+        Task<ContactPatientDto?> GetContactAsync(Guid id);
+        Task<ClsPatient?> GetForUpdateAsync(Guid id);
+        void MarkChanged(ClsPatient patient);
     }
 
     public class PatientRepository : GenericRepository<ClsPatient>, IPatientRepository
@@ -20,5 +25,57 @@ namespace HHMS.Api.Data.Repositories
 
         public Task<ClsPatient?> GetByUserIdWithPersonAsync(Guid userId) =>
             _set.Include(p => p.Person).FirstOrDefaultAsync(p => p.UserId == userId);
+
+        public async Task<PagedResult<ContactPatientDto>> SearchContactsAsync(string? search, int page, int pageSize)
+        {
+            var query = _set.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                var compact = term.Replace(" ", "");
+                query = query.Where(p =>
+                    (p.Person.FirstName + " " + p.Person.LastName).Contains(term)
+                    || (p.Person.NationalId != null && p.Person.NationalId.Contains(compact))
+                    || (p.Person.PassportNumber != null && p.Person.PassportNumber.Contains(compact))
+                    || p.Person.PhoneNumbers.Any(n => n.Number.Replace(" ", "").Contains(compact)));
+            }
+
+            var total = await query.CountAsync();
+            var items = await ToContacts(query
+                    .OrderBy(p => p.Person.FirstName)
+                    .ThenBy(p => p.Person.LastName)
+                    .ThenBy(p => p.Id)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize))
+                .ToListAsync();
+
+            return new PagedResult<ContactPatientDto>(items, page, pageSize, total);
+        }
+
+        public Task<ContactPatientDto?> GetContactAsync(Guid id) =>
+            ToContacts(_set.AsNoTracking().Where(p => p.Id == id)).FirstOrDefaultAsync();
+
+        public Task<ClsPatient?> GetForUpdateAsync(Guid id) =>
+            _set.Include(p => p.Person).ThenInclude(p => p.PhoneNumbers).FirstOrDefaultAsync(p => p.Id == id);
+
+        public void MarkChanged(ClsPatient patient) => _db.Entry(patient).State = EntityState.Modified;
+
+        private static IQueryable<ContactPatientDto> ToContacts(IQueryable<ClsPatient> source) =>
+            source.Select(p => new ContactPatientDto
+            {
+                Id = p.Id,
+                FullName = p.Person.FirstName + " " + p.Person.LastName,
+                FirstName = p.Person.FirstName,
+                LastName = p.Person.LastName,
+                NationalId = p.Person.NationalId,
+                PassportNumber = p.Person.PassportNumber,
+                Gender = p.Person.Gender,
+                DateOfBirth = p.Person.DateOfBirth,
+                Country = p.Person.Country,
+                Governorate = p.Person.Governorate,
+                PhoneNumbers = p.Person.PhoneNumbers.OrderBy(n => n.Number).Select(n => n.Number).ToList(),
+                RowVersion = p.RowVersion,
+            });
     }
 }

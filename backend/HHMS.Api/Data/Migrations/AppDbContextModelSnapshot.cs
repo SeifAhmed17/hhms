@@ -129,9 +129,11 @@ namespace HHMS.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DoctorId");
-
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("DoctorId", "AppointmentDateTime")
+                        .IsUnique()
+                        .HasFilter("[AppointmentStatus] <> 4");
 
                     b.ToTable("Appointments", (string)null);
                 });
