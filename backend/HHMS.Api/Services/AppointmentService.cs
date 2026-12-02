@@ -1,7 +1,6 @@
 using HHMS.Api.Data.Repositories;
 using HHMS.Api.DTOs;
 using HHMS.Api.Models;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace HHMS.Api.Services
@@ -29,7 +28,7 @@ namespace HHMS.Api.Services
             var doctor = await _uow.Doctors.GetWithScheduleAsync(req.DoctorId!.Value)
                 ?? throw AppException.NotFound("Doctor not found");
             if (!DoctorService.IsActive(doctor.User))
-                throw Unprocessable("Doctor not available", "This doctor is not taking appointments.");
+                throw AppException.Unprocessable("Doctor not available", "This doctor is not taking appointments.");
 
             if (await _uow.Patients.GetByIdAsync(patientId) is null)
                 throw AppException.NotFound("Patient not found");
@@ -38,7 +37,7 @@ namespace HHMS.Api.Services
             var availability = await _doctors.BuildAvailabilityAsync(doctor, HospitalClock.LocalDate(start));
             var slot = availability.Slots.FirstOrDefault(s => s.Start == start);
             if (slot is null || start <= DateTime.UtcNow)
-                throw Unprocessable("Invalid time slot", "This time is not one of the doctor's slots, or it is in the past.");
+                throw AppException.Unprocessable("Invalid time slot", "This time is not one of the doctor's slots, or it is in the past.");
             if (!slot.IsAvailable)
                 throw SlotTaken();
 
@@ -57,7 +56,7 @@ namespace HHMS.Api.Services
             {
                 await _uow.SaveChangesAsync();
             }
-            catch (DbUpdateException ex) when (IsUniqueViolation(ex))
+            catch (DbUpdateException ex) when (ex.IsUniqueViolation())
             {
                 throw SlotTaken();
             }
@@ -113,9 +112,9 @@ namespace HHMS.Api.Services
                 ?? throw AppException.NotFound("Appointment not found");
 
             if (role == EnUserType.Patient && appointment.Patient.Id != profileId)
-                throw Forbidden("This appointment belongs to another patient.");
+                throw AppException.Forbidden("This appointment belongs to another patient.");
             if (role == EnUserType.Doctor && appointment.Doctor.Id != profileId)
-                throw Forbidden("This appointment belongs to another doctor.");
+                throw AppException.Forbidden("This appointment belongs to another doctor.");
 
             return role == EnUserType.Receptionist
                 ? appointment with { Diagnosis = null, Notes = null }
@@ -128,7 +127,7 @@ namespace HHMS.Api.Services
                 ?? throw AppException.NotFound("Appointment not found");
 
             if (onlyForPatientId is not null && appointment.PatientId != onlyForPatientId)
-                throw Forbidden("This appointment belongs to another patient.");
+                throw AppException.Forbidden("This appointment belongs to another patient.");
 
             EnsureSameVersion(appointment, req.RowVersion!);
 
@@ -152,7 +151,7 @@ namespace HHMS.Api.Services
             if (appointment.AppointmentStatus != EnAppointmentStatus.Booked)
                 throw AppException.Conflict("Cannot check in", "Only booked appointments can be checked in.");
             if (HospitalClock.LocalDate(appointment.AppointmentDateTime) != HospitalClock.Today)
-                throw Unprocessable("Not the appointment day", "Patients can only be checked in on the day of their appointment.");
+                throw AppException.Unprocessable("Not the appointment day", "Patients can only be checked in on the day of their appointment.");
 
             appointment.AppointmentStatus = EnAppointmentStatus.CheckedIn;
             await SaveAsync();
@@ -196,19 +195,11 @@ namespace HHMS.Api.Services
                 throw StaleRecord();
         }
 
-        private static bool IsUniqueViolation(DbUpdateException ex) =>
-            ex.InnerException is SqlException { Number: 2601 or 2627 };
-
         private static AppException SlotTaken() =>
             AppException.Conflict("Slot taken", "This time slot was just booked. Please choose another one.");
 
         private static AppException StaleRecord() =>
             AppException.Conflict("Appointment changed", "Someone else changed this appointment. Reload it and try again.");
-
-        private static AppException Forbidden(string detail) => new(StatusCodes.Status403Forbidden, "Not allowed", detail);
-
-        private static AppException Unprocessable(string title, string detail) =>
-            new(StatusCodes.Status422UnprocessableEntity, title, detail);
 
         private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }

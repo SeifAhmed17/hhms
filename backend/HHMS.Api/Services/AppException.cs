@@ -13,6 +13,8 @@ namespace HHMS.Api.Services
         /// <summary>Field errors, for example { "password": ["Passwords must have at least one digit."] }.</summary>
         public IDictionary<string, string[]>? Errors { get; }
 
+        public IDictionary<string, object?>? Extensions { get; init; }
+
         public AppException(int statusCode, string title, string? detail = null, IDictionary<string, string[]>? errors = null)
             : base(detail ?? title)
         {
@@ -26,6 +28,8 @@ namespace HHMS.Api.Services
         public static AppException Conflict(string title, string detail) => new(409, title, detail);
         public static AppException Unauthorized(string title, string? detail = null) => new(401, title, detail);
         public static AppException NotFound(string title, string? detail = null) => new(404, title, detail);
+        public static AppException Forbidden(string detail) => new(403, "Not allowed", detail);
+        public static AppException Unprocessable(string title, string detail) => new(422, title, detail);
         public static AppException Invalid(string field, IEnumerable<string> messages) =>
             new(400, "One or more validation errors occurred.", null, new Dictionary<string, string[]> { [field] = messages.ToArray() });
     }

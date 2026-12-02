@@ -16,6 +16,7 @@ namespace HHMS.Api.Data.Repositories
         IPharmacistRepository Pharmacists { get; }
         IDepartmentRepository Departments { get; }
         IAppointmentRepository Appointments { get; }
+        IReceiptRepository Receipts { get; }
 
         /// <summary>Writes every pending change to the database.</summary>
         Task<int> SaveChangesAsync();
@@ -38,6 +39,7 @@ namespace HHMS.Api.Data.Repositories
             Pharmacists = new PharmacistRepository(db);
             Departments = new DepartmentRepository(db);
             Appointments = new AppointmentRepository(db);
+            Receipts = new ReceiptRepository(db);
         }
 
         public IPersonRepository People { get; }
@@ -47,6 +49,7 @@ namespace HHMS.Api.Data.Repositories
         public IPharmacistRepository Pharmacists { get; }
         public IDepartmentRepository Departments { get; }
         public IAppointmentRepository Appointments { get; }
+        public IReceiptRepository Receipts { get; }
 
         public Task<int> SaveChangesAsync() => _db.SaveChangesAsync();
 

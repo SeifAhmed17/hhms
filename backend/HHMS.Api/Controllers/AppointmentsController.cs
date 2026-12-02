@@ -1,5 +1,4 @@
 using HHMS.Api.DTOs;
-using HHMS.Api.Models;
 using HHMS.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +10,6 @@ namespace HHMS.Api.Controllers
     [Authorize]
     public class AppointmentsController : ControllerBase
     {
-        private const string Patient = nameof(EnUserType.Patient);
-        private const string Doctor = nameof(EnUserType.Doctor);
-        private const string Receptionist = nameof(EnUserType.Receptionist);
-        private const string Admin = nameof(EnUserType.Admin);
-
         private readonly AppointmentService _appointments;
 
         public AppointmentsController(AppointmentService appointments)
@@ -24,11 +18,11 @@ namespace HHMS.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = Patient + "," + Receptionist)]
+        [Authorize(Roles = Roles.Patient + "," + Roles.Receptionist)]
         public async Task<ActionResult<AppointmentSummaryDto>> Book(CreateAppointmentRequest req)
         {
             Guid patientId;
-            if (User.IsInRole(Patient))
+            if (User.IsInRole(Roles.Patient))
                 patientId = User.RequireProfileId();
             else
                 patientId = req.PatientId ?? throw AppException.Invalid("patientId", new[] { "Choose a patient." });
@@ -38,30 +32,30 @@ namespace HHMS.Api.Controllers
         }
 
         [HttpGet("mine")]
-        [Authorize(Roles = Patient)]
+        [Authorize(Roles = Roles.Patient)]
         public async Task<ActionResult<PagedResult<AppointmentSummaryDto>>> Mine([FromQuery] MyAppointmentsQuery query) =>
             await _appointments.GetMineAsync(User.RequireProfileId(), query);
 
         [HttpGet]
-        [Authorize(Roles = Receptionist + "," + Admin)]
+        [Authorize(Roles = Roles.Receptionist + "," + Roles.Admin)]
         public async Task<ActionResult<PagedResult<AppointmentSummaryDto>>> Search([FromQuery] AppointmentSearchQuery query) =>
             await _appointments.SearchAsync(query);
 
         [HttpGet("{id:guid}")]
-        [Authorize(Roles = Patient + "," + Doctor + "," + Receptionist + "," + Admin)]
+        [Authorize(Roles = Roles.Patient + "," + Roles.Doctor + "," + Roles.Receptionist + "," + Roles.Admin)]
         public async Task<ActionResult<AppointmentDetailDto>> GetById(Guid id) =>
             await _appointments.GetByIdAsync(id, User.GetRole(), User.GetProfileId());
 
         [HttpPost("{id:guid}/cancel")]
-        [Authorize(Roles = Patient + "," + Receptionist)]
+        [Authorize(Roles = Roles.Patient + "," + Roles.Receptionist)]
         public async Task<ActionResult<AppointmentSummaryDto>> Cancel(Guid id, CancelAppointmentRequest req)
         {
-            Guid? onlyForPatientId = User.IsInRole(Patient) ? User.RequireProfileId() : null;
+            Guid? onlyForPatientId = User.IsInRole(Roles.Patient) ? User.RequireProfileId() : null;
             return await _appointments.CancelAsync(id, req, onlyForPatientId);
         }
 
         [HttpPost("{id:guid}/check-in")]
-        [Authorize(Roles = Receptionist)]
+        [Authorize(Roles = Roles.Receptionist)]
         public async Task<ActionResult<AppointmentSummaryDto>> CheckIn(Guid id, CheckInRequest req) =>
             await _appointments.CheckInAsync(id, req);
     }

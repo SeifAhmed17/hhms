@@ -83,7 +83,7 @@ namespace HHMS.Api.Data.Repositories
                     Patient = new AppointmentEventPatient(
                         a.Patient.Person.FirstName + " " + a.Patient.Person.LastName,
                         a.Patient.User != null ? a.Patient.User.Email : null,
-                        a.Patient.Person.PhoneNumbers.Select(p => p.Number).FirstOrDefault()),
+                        a.Patient.Person.PhoneNumbers.OrderBy(p => p.Number).Select(p => p.Number).FirstOrDefault()),
                     Reason = reason,
                 })
                 .FirstOrDefaultAsync();

@@ -28,6 +28,9 @@ namespace HHMS.Api.Middleware
             problem.Status = app.StatusCode;
             problem.Title = app.Title;
             problem.Detail = app.Detail;
+            if (app.Extensions is not null)
+                foreach (var (key, value) in app.Extensions)
+                    problem.Extensions[key] = value;
 
             context.Response.StatusCode = app.StatusCode;
             return await _problems.TryWriteAsync(new ProblemDetailsContext

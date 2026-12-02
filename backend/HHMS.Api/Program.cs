@@ -69,6 +69,11 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<DoctorService>();
 builder.Services.AddScoped<AppointmentService>();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+builder.Services.AddScoped<ReceiptService>();
+builder.Services.AddScoped<PatientService>();
 
 builder.Services.AddSingleton<AppointmentNotifier>();
 builder.Services.AddHostedService<N8nWebhookSender>();

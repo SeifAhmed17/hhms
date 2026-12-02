@@ -9,8 +9,10 @@ namespace HHMS.Api.Services
 
         public static DateOnly Today => LocalDate(DateTime.UtcNow);
 
-        public static DateOnly LocalDate(DateTime utc) =>
-            DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone));
+        public static DateTime LocalDateTime(DateTime utc) =>
+            TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), Zone);
+
+        public static DateOnly LocalDate(DateTime utc) => DateOnly.FromDateTime(LocalDateTime(utc));
 
         public static bool IsValidLocalTime(DateOnly date, TimeSpan time) => !Zone.IsInvalidTime(Local(date, time));
 
