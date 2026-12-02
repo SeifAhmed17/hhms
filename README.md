@@ -48,6 +48,7 @@ The system has five user roles. Each role only sees what it needs.
 | Layer | Technology |
 |---|---|
 | Backend | ASP.NET Core (C#) |
+| Authentication | ASP.NET Core Identity + JWT tokens |
 | Database | SQL Server, hosted online on MonsterASP.NET so the whole team shares one database |
 | Frontend | Next.js (React) |
 | Automation | n8n |
@@ -55,7 +56,7 @@ The system has five user roles. Each role only sees what it needs.
 **Why this stack**
 
 - **We already know C#**, so the backend team can start building right away.
-- **Security is built in.** ASP.NET Core has built-in authentication and role-based authorization, which suits a system holding sensitive medical records.
+- **Security is built in.** ASP.NET Core has built-in authentication and role-based authorization, which suits a system holding sensitive medical records. Users log in with **JWT tokens**, which our separate Next.js frontend sends with every API request.
 - **Modern and in demand.** These tools are widely used in industry.
 
 ## Project Structure
@@ -77,10 +78,12 @@ hhms/
 backend/HHMS.Api/
 ├── Controllers/  one API controller per module (Patients, Appointments, ...)
 ├── Services/     business logic for each module
-├── Models/       database entities (Patient, Doctor, Appointment, ...)
-├── DTOs/         request and response objects
-├── Data/         database context and migrations
-│   └── Configurations/   database rules for each entity (keys, lengths, relationships)
+├── Data/         everything about data
+│   ├── AppDbContext.cs   database context
+│   ├── Models/           database entities (Patient, Doctor, Appointment, ...)
+│   ├── DTOs/             request and response objects
+│   ├── Configurations/   database rules for each entity (keys, lengths, relationships)
+│   └── Migrations/       database schema history
 ├── Middleware/   request pipeline steps (e.g. global error handling, logging)
 ├── Filters/      checks that run around controller actions (e.g. validation)
 └── Program.cs
@@ -153,7 +156,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 
 ## Timeline
 
-A weekly plan from project start to the final demo. The last two weeks have no new features and are reserved for testing, bug fixes and demo preparation.
+A weekly plan from project start to final delivery on **December 25, 2026**, when everything must be working. New features stop on **December 11**; the last two weeks are reserved for testing, bug fixes and demo preparation.
 
 | Week | Dates | Backend | Frontend | Testing |
 |---|---|---|---|---|
@@ -167,8 +170,8 @@ A weekly plan from project start to the final demo. The last two weeks have no n
 | 8 | Nov 16 – 22 | Prescriptions | Prescription screens | Test the previous week's features |
 | 9 | Nov 23 – 29 | Pharmacy: queue, dispensing, stock | Pharmacy screens | Test the previous week's features |
 | 10 | Nov 30 – Dec 6 | n8n automations, billing, catch-up | Billing screens, polish, responsive layout | Test the previous week's features |
-| 11 | Dec 7 – 13 | Catch-up, integration | Catch-up, integration | Full end-to-end test |
-| 12–13 | Dec 14 – 27 | **No new features:** testing, bug fixes, demo and presentation rehearsal | | |
+| 11 | Dec 7 – 11 | Catch-up, integration | Catch-up, integration | Full end-to-end test |
+| 12–13 | Dec 12 – 25 | **No new features:** testing, bug fixes, demo and presentation rehearsal | | |
 
 ## Agile Plan
 
@@ -180,7 +183,7 @@ Every planned task lives on our public Trello board.
 | **Workspace** | [HHMS](https://trello.com/w/hhms1) |
 | **Visibility** | Public: anyone with the link can view it |
 | **Sprint length** | 1 week (Monday – Sunday) |
-| **Sprints** | 13, from Sep 28 to Dec 27, 2026 |
+| **Sprints** | 13, from Sep 28 to Dec 25, 2026 (feature freeze Dec 11) |
 | **Cards** | 69 planned tasks |
 
 ### Board Setup
@@ -377,7 +380,7 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 </details>
 
 <details>
-<summary><b>Sprint 11 · Dec 7 – 13</b> (3 cards)</summary>
+<summary><b>Sprint 11 · Dec 7 – 11</b> (3 cards)</summary>
 
 | Card | Label |
 |---|---|
@@ -388,7 +391,7 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 </details>
 
 <details>
-<summary><b>Sprint 12 · Dec 14 – 20 (no new features)</b> (4 cards)</summary>
+<summary><b>Sprint 12 · Dec 12 – 18 (no new features)</b> (4 cards)</summary>
 
 | Card | Label |
 |---|---|
@@ -400,7 +403,7 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 </details>
 
 <details>
-<summary><b>Sprint 13 · Dec 21 – 27 (no new features)</b> (4 cards)</summary>
+<summary><b>Sprint 13 · Dec 19 – 25 (no new features)</b> (4 cards)</summary>
 
 | Card | Label |
 |---|---|
@@ -418,3 +421,10 @@ These are the cards on our board, grouped by sprint. They follow our [timeline](
 | Project planning (scope, roles, features, timeline, tech stack) | Whole team | Sep 28, 2026 |
 | Agile plan and Trello board setup | Whole team | Sep 30, 2026 |
 | Project structure | Whole team | Oct 2, 2026 |
+| Model skeletons, enums, Identity user and `AppDbContext` | Moamen Mahmoud | Oct 3–4, 2026 |
+| Doctor and DoctorSchedule models and configurations | Moamen Mahmoud | Oct 4, 2026 |
+| Person, PhoneNumber, Patient, Receptionist and Pharmacist models and configurations | Marwan Saber | Oct 3–5, 2026 |
+| Medicine model; Receipt and PrescriptionItem models and configurations | Mohammed Ali | Oct 3–4, 2026 |
+| Appointment, Prescription and Department models and configurations; Medicine configuration | Seif Ahmed | Oct 3–5, 2026 |
+| Initial database migration (20 tables on SQL Server) | Seif Ahmed | Oct 5, 2026 |
+| Code reviews and merging (pull requests #1–#6) | Seif Ahmed, Moamen Mahmoud | Oct 3–5, 2026 |
