@@ -23,7 +23,7 @@ namespace HHMS.Api.Services
         {
             page = Math.Max(1, page);
             pageSize = Math.Clamp(pageSize, 1, 100);
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = HospitalClock.Today;
 
             var (items, totalCount) = await _uow.Medicines.SearchAsync(
                 search,
@@ -58,8 +58,7 @@ namespace HHMS.Api.Services
             await _uow.Medicines.AddAsync(medicine);
             await _uow.SaveChangesAsync();
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            return ToDto(medicine, today);
+            return ToDto(medicine, HospitalClock.Today);
         }
 
         public async Task<MedicineDto> UpdateAsync(Guid id, UpdateMedicineRequest req)
@@ -92,8 +91,7 @@ namespace HHMS.Api.Services
                 throw AppException.Conflict("Stale record", "This medicine was modified by another user. Reload and try again.");
             }
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            return ToDto(medicine, today);
+            return ToDto(medicine, HospitalClock.Today);
         }
 
         private static bool RowVersionMatches(byte[] current, string providedBase64)
@@ -109,7 +107,7 @@ namespace HHMS.Api.Services
             }
         }
 
-        private static MedicineDto ToDto(ClsMedicine m, DateOnly today) => new(
+        public static MedicineDto ToDto(ClsMedicine m, DateOnly today) => new(
             m.Id,
             m.Name,
             m.Price,
@@ -117,7 +115,7 @@ namespace HHMS.Api.Services
             m.Quantity,
             m.LowStockThreshold,
             IsLowStock: m.Quantity < m.LowStockThreshold,
-            IsExpired: m.ExpiryDate <= today,
+            IsExpired: m.ExpiryDate < today,
             RowVersion: Convert.ToBase64String(m.RowVersion));
     }
 }

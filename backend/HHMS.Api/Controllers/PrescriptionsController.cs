@@ -67,7 +67,7 @@ namespace HHMS.Api.Controllers
         // POST /api/v1/prescriptions/{id}/dispense
         [HttpPost("prescriptions/{id:guid}/dispense")]
         [Authorize(Roles = nameof(EnUserType.Pharmacist))]
-        public async Task<ActionResult<DispensePrescriptionResponse>> Dispense(Guid id, DispensePrescriptionRequest req)
+        public async Task<ActionResult<PrescriptionDto>> Dispense(Guid id, DispensePrescriptionRequest req)
         {
             var pharmacistId = RequireProfileId();
             return await _prescriptions.DispenseAsync(id, pharmacistId, req);

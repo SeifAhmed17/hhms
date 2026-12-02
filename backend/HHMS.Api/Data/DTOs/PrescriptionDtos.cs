@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using HHMS.Api.Models;
 
 namespace HHMS.Api.DTOs
@@ -25,8 +26,12 @@ namespace HHMS.Api.DTOs
         PrescriptionPersonSummaryDto Patient,
         IReadOnlyList<PrescriptionItemDto> Items,
         DateTime? DispensedAt,
-        PrescriptionPersonSummaryDto? DispensedBy,
-        string RowVersion);
+        string? DispensedBy,
+        string RowVersion)
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<MedicineDto>? LowStockMedicines { get; init; }
+    }
 
     public record PrescriptionItemRequest
     {
@@ -60,14 +65,4 @@ namespace HHMS.Api.DTOs
         [Required]
         public string RowVersion { get; init; } = "";
     }
-
-    public record LowStockMedicineAlertDto(
-        Guid MedicineId,
-        string Name,
-        int Quantity,
-        int LowStockThreshold);
-
-    public record DispensePrescriptionResponse(
-        PrescriptionDto Prescription,
-        IReadOnlyList<LowStockMedicineAlertDto> LowStockMedicines);
 }

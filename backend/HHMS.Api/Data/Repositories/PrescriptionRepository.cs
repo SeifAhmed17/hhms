@@ -8,6 +8,7 @@ namespace HHMS.Api.Data.Repositories
         Task<ClsAppointment?> GetAppointmentByIdAsync(Guid appointmentId);
         Task<bool> ExistsForAppointmentAsync(Guid appointmentId);
         Task<ClsPrescription?> GetByIdWithDetailsAsync(Guid id);
+        Task ReplaceItemsAsync(ClsPrescription prescription, IEnumerable<ClsPrescriptionItem> items);
         Task<(List<ClsPrescription> Items, int TotalCount)> GetByPatientIdAsync(Guid patientId, int page, int pageSize);
         Task<(List<ClsPrescription> Items, int TotalCount)> GetQueueAsync(
             EnPrescriptionStatus? status,
@@ -28,6 +29,17 @@ namespace HHMS.Api.Data.Repositories
 
         public Task<ClsPrescription?> GetByIdWithDetailsAsync(Guid id) =>
             BaseDetailsQuery().FirstOrDefaultAsync(p => p.Id == id);
+
+        public async Task ReplaceItemsAsync(ClsPrescription prescription, IEnumerable<ClsPrescriptionItem> items)
+        {
+            _db.PrescriptionItems.RemoveRange(prescription.Items.ToList());
+            foreach (var item in items)
+            {
+                item.PrescriptionId = prescription.Id;
+                await _db.PrescriptionItems.AddAsync(item);
+            }
+            _db.Entry(prescription).State = EntityState.Modified;
+        }
 
         public async Task<(List<ClsPrescription> Items, int TotalCount)> GetByPatientIdAsync(
             Guid patientId,

@@ -2,8 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace HHMS.Api.DTOs
 {
-    public record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount);
-
     public record MedicineDto(
         Guid Id,
         string Name,

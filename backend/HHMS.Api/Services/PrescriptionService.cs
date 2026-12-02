@@ -25,6 +25,9 @@ namespace HHMS.Api.Services
             if (appointment.DoctorId != doctorId)
                 throw new AppException(403, "Forbidden", "You can only write prescriptions for your own appointments.");
 
+            if (appointment.AppointmentStatus == EnAppointmentStatus.Cancelled)
+                throw AppException.Unprocessable("Appointment cancelled", "A cancelled appointment cannot get a prescription.");
+
             if (await _uow.Prescriptions.ExistsForAppointmentAsync(appointmentId))
                 throw AppException.Conflict("Prescription already exists", "This appointment already has a prescription.");
 
@@ -45,7 +48,14 @@ namespace HHMS.Api.Services
             };
 
             await _uow.Prescriptions.AddAsync(prescription);
-            await _uow.SaveChangesAsync();
+            try
+            {
+                await _uow.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+            {
+                throw AppException.Conflict("Prescription already exists", "This appointment already has a prescription.");
+            }
 
             var created = await _uow.Prescriptions.GetByIdWithDetailsAsync(prescription.Id)
                 ?? throw new InvalidOperationException("Failed to reload created prescription.");
@@ -73,16 +83,12 @@ namespace HHMS.Api.Services
             await ValidateItemsAsync(req.Items);
 
             prescription.AdditionalNotes = string.IsNullOrWhiteSpace(req.AdditionalNotes) ? null : req.AdditionalNotes.Trim();
-            prescription.Items.Clear();
-            foreach (var item in req.Items)
+            await _uow.Prescriptions.ReplaceItemsAsync(prescription, req.Items.Select(item => new ClsPrescriptionItem
             {
-                prescription.Items.Add(new ClsPrescriptionItem
-                {
-                    MedicineId = item.MedicineId,
-                    Dosage = item.Dosage.Trim(),
-                    Quantity = item.Quantity
-                });
-            }
+                MedicineId = item.MedicineId,
+                Dosage = item.Dosage.Trim(),
+                Quantity = item.Quantity
+            }));
 
             try
             {
@@ -145,7 +151,7 @@ namespace HHMS.Api.Services
             return new PagedResult<PrescriptionDto>(dtos, page, pageSize, totalCount);
         }
 
-        public async Task<DispensePrescriptionResponse> DispenseAsync(
+        public async Task<PrescriptionDto> DispenseAsync(
             Guid id,
             Guid pharmacistId,
             DispensePrescriptionRequest req)
@@ -161,7 +167,7 @@ namespace HHMS.Api.Services
             if (!RowVersionMatches(prescription.RowVersion, req.RowVersion))
                 throw AppException.Conflict("Stale record", "This prescription was modified by another user. Reload and try again.");
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = HospitalClock.Today;
             var problemItems = new Dictionary<string, string[]>();
 
             foreach (var item in prescription.Items)
@@ -169,7 +175,7 @@ namespace HHMS.Api.Services
                 var med = item.Medicine;
                 var reasons = new List<string>();
 
-                if (med.ExpiryDate <= today)
+                if (med.ExpiryDate < today)
                     reasons.Add($"Expired on {med.ExpiryDate:yyyy-MM-dd}.");
 
                 if (med.Quantity < item.Quantity)
@@ -188,7 +194,7 @@ namespace HHMS.Api.Services
                     problemItems);
             }
 
-            var lowStockMedicines = new List<LowStockMedicineAlertDto>();
+            var lowStockMedicines = new List<MedicineDto>();
             foreach (var item in prescription.Items)
             {
                 var med = item.Medicine;
@@ -196,11 +202,7 @@ namespace HHMS.Api.Services
 
                 if (med.Quantity < med.LowStockThreshold)
                 {
-                    lowStockMedicines.Add(new LowStockMedicineAlertDto(
-                        med.Id,
-                        med.Name,
-                        med.Quantity,
-                        med.LowStockThreshold));
+                    lowStockMedicines.Add(MedicineService.ToDto(med, today));
                 }
             }
 
@@ -221,9 +223,7 @@ namespace HHMS.Api.Services
             var updated = await _uow.Prescriptions.GetByIdWithDetailsAsync(id)
                 ?? throw new InvalidOperationException("Failed to reload dispensed prescription.");
 
-            return new DispensePrescriptionResponse(
-                ToDto(updated, includeStockInfo: true),
-                lowStockMedicines);
+            return ToDto(updated, includeStockInfo: true) with { LowStockMedicines = lowStockMedicines };
         }
 
         private async Task ValidateItemsAsync(List<PrescriptionItemRequest> items)
@@ -258,15 +258,13 @@ namespace HHMS.Api.Services
 
         private static PrescriptionDto ToDto(ClsPrescription p, bool includeStockInfo)
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            var doctorName = $"{p.Appointment.Doctor.Person.FirstName} {p.Appointment.Doctor.Person.LastName}".Trim();
+            var today = HospitalClock.Today;
+            var doctorName = $"Dr. {p.Appointment.Doctor.Person.FirstName} {p.Appointment.Doctor.Person.LastName}".Trim();
             var patientName = $"{p.Appointment.Patient.Person.FirstName} {p.Appointment.Patient.Person.LastName}".Trim();
 
-            PrescriptionPersonSummaryDto? dispensedBy = p.Pharmacist is null
+            var dispensedBy = p.Pharmacist is null
                 ? null
-                : new PrescriptionPersonSummaryDto(
-                    p.Pharmacist.Id,
-                    $"{p.Pharmacist.Person.FirstName} {p.Pharmacist.Person.LastName}".Trim());
+                : $"{p.Pharmacist.Person.FirstName} {p.Pharmacist.Person.LastName}".Trim();
 
             var itemDtos = p.Items.Select(i => new PrescriptionItemDto(
                 i.Id,
@@ -276,18 +274,18 @@ namespace HHMS.Api.Services
                 i.Quantity,
                 i.Medicine.Price,
                 StockQuantity: includeStockInfo ? i.Medicine.Quantity : null,
-                IsExpired: includeStockInfo ? i.Medicine.ExpiryDate <= today : null)).ToList();
+                IsExpired: includeStockInfo ? i.Medicine.ExpiryDate < today : null)).ToList();
 
             return new PrescriptionDto(
                 p.Id,
                 p.AppointmentId,
-                p.CreatedAt,
+                DateTime.SpecifyKind(p.CreatedAt, DateTimeKind.Utc),
                 p.PrescriptionStatus,
                 p.AdditionalNotes,
                 new PrescriptionPersonSummaryDto(p.Appointment.DoctorId, doctorName),
                 new PrescriptionPersonSummaryDto(p.Appointment.PatientId, patientName),
                 itemDtos,
-                p.DispensedAt,
+                p.DispensedAt is DateTime dispensedAt ? DateTime.SpecifyKind(dispensedAt, DateTimeKind.Utc) : null,
                 dispensedBy,
                 Convert.ToBase64String(p.RowVersion));
         }

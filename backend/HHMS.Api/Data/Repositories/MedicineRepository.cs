@@ -52,7 +52,7 @@ namespace HHMS.Api.Data.Repositories
 
             if (inStockOnly)
             {
-                query = query.Where(m => m.Quantity > 0 && m.ExpiryDate > today);
+                query = query.Where(m => m.Quantity > 0 && m.ExpiryDate >= today);
             }
 
             if (lowStockOnly)
