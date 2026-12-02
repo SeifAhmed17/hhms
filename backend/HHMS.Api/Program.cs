@@ -66,6 +66,7 @@ builder.Services.AddSingleton<TokenService>();
 // Scoped = one copy per request, so every repository in a request shares the same AppDbContext.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<AuthService>();
+<<<<<<< HEAD
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<DoctorService>();
 builder.Services.AddScoped<AppointmentService>();
@@ -78,6 +79,10 @@ builder.Services.AddScoped<PatientService>();
 builder.Services.AddSingleton<AppointmentNotifier>();
 builder.Services.AddHostedService<N8nWebhookSender>();
 builder.Services.AddHttpClient(N8nWebhookSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+=======
+builder.Services.AddScoped<MedicineService>();
+builder.Services.AddScoped<PrescriptionService>();
+>>>>>>> borha1
 
 // ---------- Errors in one standard format (ProblemDetails) ----------
 builder.Services.AddProblemDetails();
