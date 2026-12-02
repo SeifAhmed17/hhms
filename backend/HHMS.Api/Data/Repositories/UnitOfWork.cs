@@ -1,0 +1,49 @@
+using Microsoft.EntityFrameworkCore.Storage;
+
+namespace HHMS.Api.Data.Repositories
+{
+    /// <summary>
+    /// One place for all repositories of a request, sharing one database connection.
+    /// Services change data through the repositories, then call SaveChangesAsync once.
+    /// Add a property here for every new repository.
+    /// </summary>
+    public interface IUnitOfWork
+    {
+        IPersonRepository People { get; }
+        IPatientRepository Patients { get; }
+        IDoctorRepository Doctors { get; }
+        IReceptionistRepository Receptionists { get; }
+        IPharmacistRepository Pharmacists { get; }
+
+        /// <summary>Writes every pending change to the database.</summary>
+        Task<int> SaveChangesAsync();
+
+        /// <summary>Starts a transaction: either everything after it is saved, or nothing is.</summary>
+        Task<IDbContextTransaction> BeginTransactionAsync();
+    }
+
+    public class UnitOfWork : IUnitOfWork
+    {
+        private readonly AppDbContext _db;
+
+        public UnitOfWork(AppDbContext db)
+        {
+            _db = db;
+            People = new PersonRepository(db);
+            Patients = new PatientRepository(db);
+            Doctors = new DoctorRepository(db);
+            Receptionists = new ReceptionistRepository(db);
+            Pharmacists = new PharmacistRepository(db);
+        }
+
+        public IPersonRepository People { get; }
+        public IPatientRepository Patients { get; }
+        public IDoctorRepository Doctors { get; }
+        public IReceptionistRepository Receptionists { get; }
+        public IPharmacistRepository Pharmacists { get; }
+
+        public Task<int> SaveChangesAsync() => _db.SaveChangesAsync();
+
+        public Task<IDbContextTransaction> BeginTransactionAsync() => _db.Database.BeginTransactionAsync();
+    }
+}
