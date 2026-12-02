@@ -10,6 +10,8 @@ namespace HHMS.Api.Data.Repositories
         Task<List<AppointmentSummaryDto>> ListAsync(AppointmentFilter filter);
         Task<AppointmentSummaryDto?> GetSummaryAsync(Guid id);
         Task<AppointmentDetailDto?> GetDetailAsync(Guid id);
+        Task<bool> HasAppointmentAsync(Guid doctorId, Guid patientId);
+        Task<List<VisitDto>> ListVisitsAsync(Guid patientId);
         Task<List<DateTime>> GetBookedStartsAsync(Guid doctorId, DateTime fromUtc, DateTime toUtc);
         Task<AppointmentEvent?> GetEventDataAsync(Guid id, string eventName, string? reason);
     }
@@ -60,6 +62,28 @@ namespace HHMS.Api.Data.Repositories
                     Notes = a.Notes,
                 })
                 .FirstOrDefaultAsync();
+
+        public Task<bool> HasAppointmentAsync(Guid doctorId, Guid patientId) =>
+            _set.AsNoTracking()
+                .AnyAsync(a => a.DoctorId == doctorId && a.PatientId == patientId);
+
+        public Task<List<VisitDto>> ListVisitsAsync(Guid patientId) =>
+            _set.AsNoTracking()
+                .Where(a => a.PatientId == patientId)
+                .OrderByDescending(a => a.AppointmentDateTime)
+                .ThenBy(a => a.Id)
+                .Select(a => new VisitDto
+                {
+                    Id = a.Id,
+                    AppointmentDateTime = DateTime.SpecifyKind(a.AppointmentDateTime, DateTimeKind.Utc),
+                    Status = a.AppointmentStatus,
+                    Complaint = a.Complaint,
+                    Diagnosis = a.Diagnosis,
+                    Notes = a.Notes,
+                    DoctorName = "Dr. " + a.Doctor.Person.FirstName + " " + a.Doctor.Person.LastName,
+                    PrescriptionId = _db.Prescriptions.Where(p => p.AppointmentId == a.Id).Select(p => (Guid?)p.Id).FirstOrDefault(),
+                })
+                .ToListAsync();
 
         public Task<List<DateTime>> GetBookedStartsAsync(Guid doctorId, DateTime fromUtc, DateTime toUtc) =>
             _set.AsNoTracking()

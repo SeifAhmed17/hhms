@@ -59,6 +59,22 @@ namespace HHMS.Api.DTOs
         public byte[]? RowVersion { get; init; }
     }
 
+    /// <summary>The doctor's findings during or after a visit: what the patient said, the diagnosis and the notes.</summary>
+    public record UpdateVisitRequest
+    {
+        [StringLength(500)]
+        public string? Complaint { get; init; }
+
+        [StringLength(500)]
+        public string? Diagnosis { get; init; }
+
+        [StringLength(500)]
+        public string? Notes { get; init; }
+
+        [Required]
+        public byte[]? RowVersion { get; init; }
+    }
+
     public record MyAppointmentsQuery : PageQuery
     {
         public EnAppointmentStatus? Status { get; init; }

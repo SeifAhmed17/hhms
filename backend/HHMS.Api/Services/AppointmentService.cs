@@ -159,6 +159,31 @@ namespace HHMS.Api.Services
             return await GetSummaryAsync(appointment.Id);
         }
 
+        public async Task<AppointmentDetailDto> UpdateVisitAsync(Guid id, Guid doctorId, UpdateVisitRequest req)
+        {
+            var appointment = await _uow.Appointments.GetByIdAsync(id)
+                ?? throw AppException.NotFound("Appointment not found");
+
+            if (appointment.DoctorId != doctorId)
+                throw AppException.Forbidden("This appointment belongs to another doctor.");
+
+            EnsureSameVersion(appointment, req.RowVersion!);
+
+            if (appointment.AppointmentStatus is not (EnAppointmentStatus.CheckedIn or EnAppointmentStatus.Completed))
+                throw AppException.Unprocessable("Visit not open", "The visit can only be recorded while the patient is checked in or after it is completed.");
+
+            appointment.Complaint = Clean(req.Complaint);
+            appointment.Diagnosis = Clean(req.Diagnosis);
+            appointment.Notes = Clean(req.Notes);
+
+            if (!string.IsNullOrWhiteSpace(appointment.Diagnosis) && appointment.AppointmentStatus == EnAppointmentStatus.CheckedIn)
+                appointment.AppointmentStatus = EnAppointmentStatus.Completed;
+
+            await SaveAsync();
+            return await _uow.Appointments.GetDetailAsync(id)
+                ?? throw AppException.NotFound("Appointment not found");
+        }
+
         private async Task<AppointmentSummaryDto> GetSummaryAsync(Guid id) =>
             await _uow.Appointments.GetSummaryAsync(id)
                 ?? throw AppException.NotFound("Appointment not found");

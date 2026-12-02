@@ -83,6 +83,72 @@ namespace HHMS.Api.Services
             return await GetByIdAsync(patient.Id);
         }
 
+        public async Task<PatientProfileDto> GetMyProfileAsync(Guid patientId) =>
+            await _uow.Patients.GetProfileAsync(patientId)
+                ?? throw AppException.NotFound("Patient not found");
+
+        public async Task<PatientProfileDto> UpdateMyProfileAsync(Guid patientId, UpdateMyProfileRequest req)
+        {
+            var patient = await _uow.Patients.GetForUpdateAsync(patientId)
+                ?? throw AppException.NotFound("Patient not found");
+
+            if (!patient.RowVersion.AsSpan().SequenceEqual(req.RowVersion))
+                throw StaleRecord();
+
+            var person = patient.Person;
+            person.FirstName = req.FirstName.Trim();
+            person.LastName = req.LastName.Trim();
+            person.Gender = req.Gender!.Value;
+            person.DateOfBirth = req.DateOfBirth!.Value;
+            person.Country = req.Country!.Value;
+            person.Governorate = req.Governorate;
+            await _uow.People.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
+            _uow.Patients.MarkChanged(patient);
+
+            await SaveAsync();
+            return await GetMyProfileAsync(patientId);
+        }
+
+        public async Task<MedicalHistoryDto> GetMedicalHistoryAsync(Guid patientId, EnUserType role, Guid? callerProfileId)
+        {
+            var history = await _uow.Patients.GetMedicalHistoryAsync(patientId)
+                ?? throw AppException.NotFound("Patient not found");
+
+            if (role == EnUserType.Doctor)
+            {
+                if (callerProfileId is not Guid doctorId || !await _uow.Appointments.HasAppointmentAsync(doctorId, patientId))
+                    throw AppException.Forbidden("You have no appointments with this patient.");
+            }
+
+            return history with { Visits = await _uow.Appointments.ListVisitsAsync(patientId) };
+        }
+
+        public Task<MedicalHistoryDto> GetMyMedicalHistoryAsync(Guid patientId) =>
+            GetMedicalHistoryAsync(patientId, EnUserType.Patient, patientId);
+
+        public async Task<MedicalBackgroundDto> UpdateBackgroundAsync(Guid patientId, Guid doctorId, UpdateBackgroundRequest req)
+        {
+            var patient = await _uow.Patients.GetForUpdateAsync(patientId)
+                ?? throw AppException.NotFound("Patient not found");
+
+            if (!await _uow.Appointments.HasAppointmentAsync(doctorId, patientId))
+                throw AppException.Forbidden("You have no appointments with this patient.");
+
+            if (!patient.RowVersion.AsSpan().SequenceEqual(req.RowVersion))
+                throw StaleRecord();
+
+            patient.BloodType = req.BloodType;
+            patient.ChronicDiseases = Clean(req.ChronicDiseases);
+            patient.Allergies = Clean(req.Allergies);
+            patient.PastSurgeries = Clean(req.PastSurgeries);
+            patient.FamilyHistory = Clean(req.FamilyHistory);
+            _uow.Patients.MarkChanged(patient);
+
+            await SaveAsync();
+            return await _uow.Patients.GetBackgroundAsync(patientId)
+                ?? throw AppException.NotFound("Patient not found");
+        }
+
         private async Task SaveAsync()
         {
             try
