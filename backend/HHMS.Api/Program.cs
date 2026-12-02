@@ -66,6 +66,8 @@ builder.Services.AddSingleton<TokenService>();
 // Scoped = one copy per request, so every repository in a request shares the same AppDbContext.
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<MedicineService>();
+builder.Services.AddScoped<PrescriptionService>();
 
 // ---------- Errors in one standard format (ProblemDetails) ----------
 builder.Services.AddProblemDetails();
