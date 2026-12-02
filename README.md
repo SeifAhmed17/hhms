@@ -41,8 +41,6 @@ The system has five user roles. Each role only sees what it needs.
 
 **Automations (n8n):** Appointment reminders · Booking and cancellation confirmations · Low-stock alerts to the pharmacist
 
-**Future work (out of the current scope):** Hospital admission
-
 ## Tech Stack
 
 | Layer | Technology |
