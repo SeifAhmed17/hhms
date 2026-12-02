@@ -1,29 +1,97 @@
+using System.Text;
+using System.Text.Json.Serialization;
 using HHMS.Api.Data;
+using HHMS.Api.Data.Repositories;
 using HHMS.Api.Models;
+using HHMS.Api.Middleware;
+using HHMS.Api.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// ---------- Database ----------
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// ---------- Accounts (ASP.NET Core Identity) ----------
 builder.Services.AddIdentityCore<ClsApplicationUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
+
+        // NFR-02: at least 8 characters, with an upper-case letter, a lower-case letter and a digit.
+        options.Password.RequiredLength = 8;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireDigit = true;
+        options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<AppDbContext>();
 
-builder.Services.AddControllers();
+// ---------- Login tokens (JWT) ----------
+// The signing key is a secret, so it lives in User Secrets, never in appsettings.json.
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "Jwt:Key is missing. Run: dotnet user-secrets set \"Jwt:Key\" \"<at least 32 random characters>\"");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Keep claim names exactly as we write them in the token ("sub", "role", ...).
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            RoleClaimType = "role", // so [Authorize(Roles = "...")] reads our "role" claim
+            NameClaimType = "sub",
+        };
+    });
+builder.Services.AddAuthorization();
+
+// Creates login tokens; one shared copy is enough because it keeps no data between calls.
+builder.Services.AddSingleton<TokenService>();
+
+// ---------- Layers: Controller -> Service -> Repository (Unit of Work) -> AppDbContext ----------
+// Scoped = one copy per request, so every repository in a request shares the same AppDbContext.
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<AuthService>();
+
+// ---------- Errors in one standard format (ProblemDetails) ----------
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<AppExceptionHandler>(); // AppException -> ProblemDetails with its status code
+
+builder.Services.AddControllers(options =>
+    {
+        // Validation errors use the same camelCase names as the JSON ("nationalId", not "NationalId").
+        options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+    })
+    .AddJsonOptions(options =>
+    {
+        // Enums travel as text ("Male", "Booked"), as the API specification says.
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -31,9 +99,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
-

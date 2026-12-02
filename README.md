@@ -72,6 +72,8 @@ hhms/
 
 **Backend:** one ASP.NET Core Web API project, organized by type of file. The API returns JSON only. Database rules are written with EF Core's Fluent API in `Data/Configurations/`, one class per entity, so the model classes stay clean.
 
+Every request goes through three layers: the **controller** receives the request and sends the answer, the **service** applies the business rules, and the **repositories** read and write the database through a **Unit of Work**, which saves all changes of a request together. Users log in with a **JWT** that carries their role, so each endpoint can check who may use it.
+
 ```
 backend/HHMS.Api/
 ├── Controllers/  one API controller per module (Patients, Appointments, ...)
@@ -80,9 +82,10 @@ backend/HHMS.Api/
 │   ├── AppDbContext.cs   database context
 │   ├── Models/           database entities (Patient, Doctor, Appointment, ...)
 │   ├── DTOs/             request and response objects
+│   ├── Repositories/     database access per entity, plus the Unit of Work
 │   ├── Configurations/   database rules for each entity (keys, lengths, relationships)
 │   └── Migrations/       database schema history
-├── Middleware/   request pipeline steps (e.g. global error handling, logging)
+├── Middleware/   request pipeline steps (e.g. turning errors into a standard JSON answer)
 ├── Filters/      checks that run around controller actions (e.g. validation)
 └── Program.cs
 ```
@@ -443,3 +446,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Prescription creation date (`CreatedAt`) with its migration; updated a vulnerable security package | Seif Ahmed | Nov 27, 2026 |
 | System requirements document | Whole team | Nov 30, 2026 |
 | System design document | Whole team | Dec 2, 2026 |
+| Accounts and login with JWT (sign-up, login, password change); repository, service and error-handling layers | Seif Ahmed | Oct 11, 2026 |
