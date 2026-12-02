@@ -50,7 +50,7 @@ The system has five user roles. Each role only sees what it needs.
 | Backend | ASP.NET Core (C#) |
 | Authentication | ASP.NET Core Identity + JWT tokens |
 | Database | SQL Server, hosted online on MonsterASP.NET so the whole team shares one database |
-| Frontend | React with TanStack Start (Vite), Tailwind CSS and shadcn/ui |
+| Frontend | React with Vite, React Router, Formik and Yup, styled with Tailwind CSS |
 | Automation | n8n |
 
 **Why this stack**
@@ -66,7 +66,7 @@ Everything lives in this one repository.
 ```
 hhms/
 ├── backend/      ASP.NET Core Web API
-├── frontend/     React web app (TanStack Start)
+├── frontend/     React web app (Vite + React Router)
 ├── n8n/          exported n8n workflows (.json)
 ├── docs/         diagrams, database schema, reports
 └── README.md
