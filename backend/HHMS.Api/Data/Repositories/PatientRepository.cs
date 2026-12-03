@@ -12,6 +12,9 @@ namespace HHMS.Api.Data.Repositories
         Task<ClsPatient?> GetByUserIdWithPersonAsync(Guid userId);
         Task<PagedResult<ContactPatientDto>> SearchContactsAsync(string? search, int page, int pageSize);
         Task<ContactPatientDto?> GetContactAsync(Guid id);
+        Task<PatientProfileDto?> GetProfileAsync(Guid id);
+        Task<MedicalHistoryDto?> GetMedicalHistoryAsync(Guid id);
+        Task<MedicalBackgroundDto?> GetBackgroundAsync(Guid id);
         Task<ClsPatient?> GetForUpdateAsync(Guid id);
         void MarkChanged(ClsPatient patient);
     }
@@ -55,6 +58,62 @@ namespace HHMS.Api.Data.Repositories
 
         public Task<ContactPatientDto?> GetContactAsync(Guid id) =>
             ToContacts(_set.AsNoTracking().Where(p => p.Id == id)).FirstOrDefaultAsync();
+
+        public Task<PatientProfileDto?> GetProfileAsync(Guid id) =>
+            _set.AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => new PatientProfileDto
+                {
+                    Id = p.Id,
+                    Email = p.User != null ? p.User.Email : null,
+                    FirstName = p.Person.FirstName,
+                    LastName = p.Person.LastName,
+                    NationalId = p.Person.NationalId,
+                    PassportNumber = p.Person.PassportNumber,
+                    Gender = p.Person.Gender,
+                    DateOfBirth = p.Person.DateOfBirth,
+                    Country = p.Person.Country,
+                    Governorate = p.Person.Governorate,
+                    PhoneNumbers = p.Person.PhoneNumbers.OrderBy(n => n.Number).Select(n => n.Number).ToList(),
+                    RowVersion = p.RowVersion,
+                })
+                .FirstOrDefaultAsync();
+
+        public Task<MedicalHistoryDto?> GetMedicalHistoryAsync(Guid id) =>
+            _set.AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => new MedicalHistoryDto
+                {
+                    Patient = new MedicalHistoryPatientDto(
+                        p.Id,
+                        p.Person.FirstName + " " + p.Person.LastName,
+                        p.Person.DateOfBirth,
+                        p.Person.Gender),
+                    Background = new MedicalBackgroundDto
+                    {
+                        BloodType = p.BloodType,
+                        ChronicDiseases = p.ChronicDiseases,
+                        Allergies = p.Allergies,
+                        PastSurgeries = p.PastSurgeries,
+                        FamilyHistory = p.FamilyHistory,
+                        RowVersion = p.RowVersion,
+                    },
+                })
+                .FirstOrDefaultAsync();
+
+        public Task<MedicalBackgroundDto?> GetBackgroundAsync(Guid id) =>
+            _set.AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => new MedicalBackgroundDto
+                {
+                    BloodType = p.BloodType,
+                    ChronicDiseases = p.ChronicDiseases,
+                    Allergies = p.Allergies,
+                    PastSurgeries = p.PastSurgeries,
+                    FamilyHistory = p.FamilyHistory,
+                    RowVersion = p.RowVersion,
+                })
+                .FirstOrDefaultAsync();
 
         public Task<ClsPatient?> GetForUpdateAsync(Guid id) =>
             _set.Include(p => p.Person).ThenInclude(p => p.PhoneNumbers).FirstOrDefaultAsync(p => p.Id == id);

@@ -58,5 +58,10 @@ namespace HHMS.Api.Controllers
         [Authorize(Roles = Roles.Receptionist)]
         public async Task<ActionResult<AppointmentSummaryDto>> CheckIn(Guid id, CheckInRequest req) =>
             await _appointments.CheckInAsync(id, req);
+
+        [HttpPut("{id:guid}/visit")]
+        [Authorize(Roles = Roles.Doctor)]
+        public async Task<ActionResult<AppointmentDetailDto>> UpdateVisit(Guid id, UpdateVisitRequest req) =>
+            await _appointments.UpdateVisitAsync(id, User.RequireProfileId(), req);
     }
 }
