@@ -14,6 +14,7 @@ namespace HHMS.Api.Data.Repositories
         IDoctorRepository Doctors { get; }
         IReceptionistRepository Receptionists { get; }
         IPharmacistRepository Pharmacists { get; }
+        IStaffRepository Staff { get; } // doctors, receptionists and pharmacists together
         IDepartmentRepository Departments { get; }
         IAppointmentRepository Appointments { get; }
         IReceiptRepository Receipts { get; }
@@ -39,6 +40,7 @@ namespace HHMS.Api.Data.Repositories
             Doctors = new DoctorRepository(db);
             Receptionists = new ReceptionistRepository(db);
             Pharmacists = new PharmacistRepository(db);
+            Staff = new StaffRepository(db);
             Departments = new DepartmentRepository(db);
             Appointments = new AppointmentRepository(db);
             Receipts = new ReceiptRepository(db);
@@ -51,6 +53,7 @@ namespace HHMS.Api.Data.Repositories
         public IDoctorRepository Doctors { get; }
         public IReceptionistRepository Receptionists { get; }
         public IPharmacistRepository Pharmacists { get; }
+        public IStaffRepository Staff { get; }
         public IDepartmentRepository Departments { get; }
         public IAppointmentRepository Appointments { get; }
         public IReceiptRepository Receipts { get; }
