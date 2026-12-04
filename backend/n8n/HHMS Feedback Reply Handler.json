@@ -1,0 +1,344 @@
+{
+  "name": "HHMS Feedback Reply Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "f50f4f32-07ac-47b3-b9d7-43dc5bb19c7c",
+      "name": "WhatsApp Reply Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        96
+      ],
+      "webhookId": "2862b738-2b5f-498f-a03e-e89b0572ec8b",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "e0ASFWvpS9SLWgrd",
+          "name": "WhatsApp OAuth account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sabermarwan85@gmail.com",
+        "subject": "=Patient feedback needs attention: {{ $json.name }}",
+        "emailType": "text",
+        "message": "=Patient name: {{ $json.name }}\nVisit time: {{ $json.visit_time }}\nPhone: {{ $json.phone }}\nPatient message: {{ $('WhatsApp Reply Trigger').item.json.messages[0].text.body }}",
+        "options": {}
+      },
+      "id": "f12ae69e-e9cf-44f0-b492-0da20229079b",
+      "name": "Email Admin About Problem",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        272
+      ],
+      "webhookId": "1274edbe-7b00-4568-8d56-0358fa619ec9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "cKiEcFYc3kJ7cmgc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1454891157710846",
+        "recipientPhoneNumber": " +20 12 89684469",
+        "textBody": "=Hi {{ $('Save Problem Feedback1').item.json.Name }}, thank you for sharing your feedback! We truly appreciate your time and value your input as we continuously work to improve our service.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        96
+      ],
+      "id": "519cddf4-b80f-43a4-9c48-708e169cd725",
+      "name": "Send message",
+      "webhookId": "a857f09c-f0d3-4a50-941f-eb2a76c7f151",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "t6ptshIyHpAoYtX2",
+          "name": "WhatsApp account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=## Overview\nYou are a patient feedback evaluator. Analyze WhatsApp messages and classify patient satisfaction. The current date and time is {{ $now.toString() }}\n\n## Tools\n- No tools directly connected. Google Gemini Chat Model processes messages.\n\n## Rules\n- Rate feedback from 1 (very negative) to 5 (very positive).\n- Rating 3–5 = Positive; rating 1–2 = Negative.\n- Be objective and consider the patient's actual experience.\n\n## Instructions\n1. Read the patient's message.\n2. Determine sentiment and assign a rating.\n3. Return valid JSON only.\n\n## Output Format\n{\"sentiment\":\"Positive\",\"rating\":5,\"reason\":\"Patient expressed satisfaction.\"}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        96
+      ],
+      "id": "e5db4a51-cbd8-4ddc-87ed-4b9d11101587",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-4-hydrogen",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -32,
+        288
+      ],
+      "id": "c036791c-be53-4d9d-9578-9d89dbaf1fb4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk",
+          "cachedResultName": "HHMS-FeedBacks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Result": "={{ $('AI Agent').item.json.output }}",
+            "FeedBack": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].text.body }}",
+            "Phone": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].from }}"
+          },
+          "matchingColumns": [
+            "Phone"
+          ],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FeedBack",
+              "displayName": "FeedBack",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Result",
+              "displayName": "Result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5e928258-f642-47ed-8645-3de3b7444e68",
+      "name": "Save Problem Feedback1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        96
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HW3phuhqdoRtXCEU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "Positive",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              },
+              "id": "b6859189-4730-4e0b-8421-9c570742c295"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1f7607ed-a588-4767-b18c-26b313119991",
+      "name": "Rating >= 3?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Reply Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Admin About Problem": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Rating >= 3?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Problem Feedback1": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rating >= 3?": {
+      "main": [
+        [
+          {
+            "node": "Save Problem Feedback1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Admin About Problem",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Problem Feedback1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "3a707e20-5860-4088-8417-8597cea2692a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c134b787d38cbd121ba1a422b7b13d31db4295111bf52e28f5d03946a250f29"
+  },
+  "nodeGroups": [],
+  "id": "2VrCiWjaWQcE0omc",
+  "tags": []
+}
