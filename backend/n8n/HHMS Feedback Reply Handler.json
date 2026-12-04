@@ -52,7 +52,7 @@
       "parameters": {
         "operation": "send",
         "phoneNumberId": "1454891157710846",
-        "recipientPhoneNumber": " +20 12 89684469",
+        "recipientPhoneNumber": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].from }}",
         "textBody": "=Hi {{ $('Save Problem Feedback1').item.json.Name }}, thank you for sharing your feedback! We truly appreciate your time and value your input as we continuously work to improve our service.",
         "additionalFields": {}
       },
@@ -333,7 +333,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "3a707e20-5860-4088-8417-8597cea2692a",
+  "versionId": "02fe5c5a-97d3-461f-bac6-7e998ac3e4fd",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "9c134b787d38cbd121ba1a422b7b13d31db4295111bf52e28f5d03946a250f29"
