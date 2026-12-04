@@ -104,7 +104,7 @@ namespace HHMS.Api.DTOs
     /// <summary>One past or current visit as it appears in a patient's medical history.</summary>
     public record VisitDto
     {
-        public Guid Id { get; init; }
+        public Guid AppointmentId { get; init; } // the visit is the appointment: PUT /appointments/{appointmentId}/visit
         public DateTime AppointmentDateTime { get; init; }
         public EnAppointmentStatus Status { get; init; }
         public string? Complaint { get; init; }
@@ -112,6 +112,7 @@ namespace HHMS.Api.DTOs
         public string? Notes { get; init; }
         public string DoctorName { get; init; } = "";
         public Guid? PrescriptionId { get; init; }
+        public byte[] RowVersion { get; init; } = Array.Empty<byte>(); // sent back when the doctor saves this visit
     }
 
     public record MedicalHistoryDto
