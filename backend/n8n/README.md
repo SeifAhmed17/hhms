@@ -64,7 +64,7 @@ The backend sends a `POST` to the webhook when an appointment is booked or cance
    * **True:** goes to **Save Problem Feedback1**.
    * **False:** goes to **Email Admin About Problem** and also to **Save Problem Feedback1**.
 4. **Save Problem Feedback1** finds the row in the sheet by `Phone` and fills `FeedBack` and `Result`.
-5. **Send message** sends a thank-you message on WhatsApp.
+5. **Send message** sends a thank-you message on WhatsApp to the number that sent the reply.
 6. **Email Admin About Problem** sends the admin an email with the patient name, visit time, phone and the patient message.
 
 ### Google Sheet columns
@@ -104,7 +104,7 @@ Use the **Test URL** (`/webhook-test/hhms-booking`) while testing in the editor,
    * **Google Sheets OAuth2**
    * **Google Gemini (PaLM) API**
    * **Gmail OAuth2**
-3. Check the values saved in the nodes and change them to your own where needed: the WhatsApp Phone Number ID in the WhatsApp send nodes, the `HHMS-FeedBacks` Google Sheet in the two Google Sheets nodes, the admin email in **Email Admin About Problem**, and the recipient number in **Send message** (workflow 2).
+3. Check the values saved in the nodes and change them to your own where needed: the WhatsApp Phone Number ID in the WhatsApp send nodes, the `HHMS-FeedBacks` Google Sheet in the two Google Sheets nodes, and the admin email in **Email Admin About Problem**.
 4. Activate both workflows with the **Active** toggle.
 5. Send the sample payload to the Test URL to check workflow 1.
 
