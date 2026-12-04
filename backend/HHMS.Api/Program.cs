@@ -30,7 +30,8 @@ builder.Services.AddIdentityCore<ClsApplicationUser>(options =>
         options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole<Guid>>()
-    .AddEntityFrameworkStores<AppDbContext>();
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders(); // lets the admin set a new staff password (ADM-06)
 
 // ---------- Login tokens (JWT) ----------
 // The signing key is a secret, so it lives in User Secrets, never in appsettings.json.
@@ -76,6 +77,7 @@ builder.Services.AddScoped<ReceiptService>();
 builder.Services.AddScoped<PatientService>();
 builder.Services.AddScoped<MedicineService>();
 builder.Services.AddScoped<PrescriptionService>();
+builder.Services.AddScoped<StaffService>();
 
 builder.Services.AddSingleton<AppointmentNotifier>();
 builder.Services.AddHostedService<N8nWebhookSender>();
