@@ -74,7 +74,7 @@ namespace HHMS.Api.Data.Repositories
                 .ThenBy(a => a.Id)
                 .Select(a => new VisitDto
                 {
-                    Id = a.Id,
+                    AppointmentId = a.Id,
                     AppointmentDateTime = DateTime.SpecifyKind(a.AppointmentDateTime, DateTimeKind.Utc),
                     Status = a.AppointmentStatus,
                     Complaint = a.Complaint,
@@ -82,6 +82,7 @@ namespace HHMS.Api.Data.Repositories
                     Notes = a.Notes,
                     DoctorName = "Dr. " + a.Doctor.Person.FirstName + " " + a.Doctor.Person.LastName,
                     PrescriptionId = _db.Prescriptions.Where(p => p.AppointmentId == a.Id).Select(p => (Guid?)p.Id).FirstOrDefault(),
+                    RowVersion = a.RowVersion,
                 })
                 .ToListAsync();
 
