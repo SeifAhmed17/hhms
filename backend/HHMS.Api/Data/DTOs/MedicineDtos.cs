@@ -21,8 +21,9 @@ namespace HHMS.Api.DTOs
         [Range(0, double.MaxValue)]
         public decimal Price { get; init; }
 
+        // Nullable + [Required]: a missing date fails validation instead of silently becoming 0001-01-01.
         [Required]
-        public DateOnly ExpiryDate { get; init; }
+        public DateOnly? ExpiryDate { get; init; }
 
         [Range(0, int.MaxValue)]
         public int Quantity { get; init; }

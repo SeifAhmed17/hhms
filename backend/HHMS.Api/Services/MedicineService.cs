@@ -50,7 +50,7 @@ namespace HHMS.Api.Services
             {
                 Name = trimmedName,
                 Price = req.Price,
-                ExpiryDate = req.ExpiryDate,
+                ExpiryDate = req.ExpiryDate!.Value, // [Required] already made sure it has a value
                 Quantity = req.Quantity,
                 LowStockThreshold = req.LowStockThreshold
             };
@@ -78,7 +78,7 @@ namespace HHMS.Api.Services
 
             medicine.Name = trimmedName;
             medicine.Price = req.Price;
-            medicine.ExpiryDate = req.ExpiryDate;
+            medicine.ExpiryDate = req.ExpiryDate!.Value;
             medicine.Quantity = req.Quantity;
             medicine.LowStockThreshold = req.LowStockThreshold;
 
