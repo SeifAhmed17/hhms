@@ -102,6 +102,10 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Demo data (departments, staff, doctors' hours, medicines, one patient) on a developer's empty database.
+if (app.Environment.IsDevelopment())
+    await DbSeeder.SeedAsync(app.Services);
+
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();
 app.UseStatusCodePages();

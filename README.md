@@ -447,3 +447,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | System requirements document | Whole team | Nov 30, 2026 |
 | System design document | Whole team | Dec 2, 2026 |
 | Accounts and login with JWT (sign-up, login, password change); repository, service and error-handling layers | Seif Ahmed | Oct 11, 2026 |
+| Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
