@@ -13,16 +13,15 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------- Database ----------
+// Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ---------- Accounts (ASP.NET Core Identity) ----------
+//Accounts
 builder.Services.AddIdentityCore<ClsApplicationUser>(options =>
     {
         options.User.RequireUniqueEmail = true;
 
-        // NFR-02: at least 8 characters, with an upper-case letter, a lower-case letter and a digit.
         options.Password.RequiredLength = 8;
         options.Password.RequireUppercase = true;
         options.Password.RequireLowercase = true;
@@ -31,10 +30,9 @@ builder.Services.AddIdentityCore<ClsApplicationUser>(options =>
     })
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders(); // lets the admin set a new staff password (ADM-06)
+    .AddDefaultTokenProviders(); 
 
-// ---------- Login tokens (JWT) ----------
-// The signing key is a secret, so it lives in User Secrets, never in appsettings.json.
+// JWT
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
         "Jwt:Key is missing. Run: dotnet user-secrets set \"Jwt:Key\" \"<at least 32 random characters>\"");
@@ -42,7 +40,6 @@ var jwtKey = builder.Configuration["Jwt:Key"]
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // Keep claim names exactly as we write them in the token ("sub", "role", ...).
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -54,24 +51,24 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1),
-            RoleClaimType = "role", // so [Authorize(Roles = "...")] reads our "role" claim
+            RoleClaimType = "role",
             NameClaimType = "sub",
         };
     });
 builder.Services.AddAuthorization();
 
-// Creates login tokens; one shared copy is enough because it keeps no data between calls.
+// Creates login tokens
 builder.Services.AddSingleton<TokenService>();
 
-// ---------- Layers: Controller -> Service -> Repository (Unit of Work) -> AppDbContext ----------
-// Scoped = one copy per request, so every repository in a request shares the same AppDbContext.
+
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<DepartmentService>();
 builder.Services.AddScoped<DoctorService>();
 builder.Services.AddScoped<AppointmentService>();
+// Enums travel as names ("Booked", "Egypt"). Numbers are refused, so a value outside the list can't get in.
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 builder.Services.AddScoped<ReceiptService>();
 builder.Services.AddScoped<PatientService>();
@@ -83,21 +80,19 @@ builder.Services.AddSingleton<AppointmentNotifier>();
 builder.Services.AddHostedService<N8nWebhookSender>();
 builder.Services.AddHttpClient(N8nWebhookSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
 
-// ---------- Errors in one standard format (ProblemDetails) ----------
+// ProblemDetails
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<AppExceptionHandler>(); // AppException -> ProblemDetails with its status code
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
 builder.Services.AddControllers(options =>
     {
-        // Validation errors use the same camelCase names as the JSON ("nationalId", not "NationalId").
         options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider());
+        options.ModelBinderProviders.Insert(0, new EnumNameBinderProvider());
     })
     .AddJsonOptions(options =>
     {
-        // Enums travel as text ("Male", "Booked"), as the API specification says.
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
     });
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi(options => options.AddJwtBearer());
 
 var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -115,11 +110,11 @@ if (app.Configuration.GetValue<bool>("MigrateDatabaseOnStartup"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
-// Demo data (departments, staff, doctors' hours, medicines, one patient) on a developer's empty database.
+//Seed Data
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("SeedDemoData"))
     await DbSeeder.SeedAsync(app.Services);
 
-// Configure the HTTP request pipeline.
+// HTTP request pipeline
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

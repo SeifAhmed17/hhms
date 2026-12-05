@@ -449,3 +449,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Accounts and login with JWT (sign-up, login, password change); repository, service and error-handling layers | Seif Ahmed | Oct 11, 2026 |
 | Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
 | Staff management for the admin: list, open, create, edit, deactivate and reactivate staff accounts, and reset their passwords | Seif Ahmed | Oct 18, 2026 |
+| Bug fixes: enum values accepted only by name (in request bodies and URL filters), a medicine's expiry date required, and the `People` set renamed to `Persons` to match its table | Seif Ahmed | Dec 7, 2026 |
