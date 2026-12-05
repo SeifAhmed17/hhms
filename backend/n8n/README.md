@@ -56,16 +56,17 @@ The backend sends a `POST` to the webhook when an appointment is booked or cance
 
 ## 2. HHMS Feedback Reply Handler
 
-![Feedback Reply Handler workflow](./feedback-workflow.png)
+![Feedback Reply Handler workflow](./3-feedback-reply-handler.png)
 
 1. **WhatsApp Reply Trigger** receives a patient message (sender number and text).
 2. **AI Agent** (with the **Google Gemini Chat Model**) rates the message from 1 (very negative) to 5 (very positive) and returns JSON with `sentiment`, `rating` and `reason`. Ratings 3 to 5 are Positive, 1 to 2 are Negative.
-3. **Rating >= 3?** checks if the AI output contains `Positive`.
+3. **Get row(s) in sheet** reads the sheet row that matches the sender's `Phone`, so the patient's name and booking ID are available to the rest of the flow.
+4. **Rating >= 3?** checks if the AI output contains `Positive`.
    * **True:** goes to **Save Problem Feedback1**.
    * **False:** goes to **Email Admin About Problem** and also to **Save Problem Feedback1**.
-4. **Save Problem Feedback1** finds the row in the sheet by `Phone` and fills `FeedBack` and `Result`.
-5. **Send message** sends a thank-you message on WhatsApp to the number that sent the reply.
-6. **Email Admin About Problem** sends the admin an email with the patient name, visit time, phone and the patient message.
+5. **Save Problem Feedback1** updates the matching row with `FeedBack` and `Result`.
+6. **Send message** sends a thank-you message on WhatsApp to the number that sent the reply.
+7. **Email Admin About Problem** sends the admin an email with the patient name, booking ID, phone and the patient message.
 
 ### Google Sheet columns
 
