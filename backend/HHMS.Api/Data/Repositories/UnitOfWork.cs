@@ -9,7 +9,7 @@ namespace HHMS.Api.Data.Repositories
     /// </summary>
     public interface IUnitOfWork
     {
-        IPersonRepository People { get; }
+        IPersonRepository Persons { get; }
         IPatientRepository Patients { get; }
         IDoctorRepository Doctors { get; }
         IReceptionistRepository Receptionists { get; }
@@ -35,7 +35,7 @@ namespace HHMS.Api.Data.Repositories
         public UnitOfWork(AppDbContext db)
         {
             _db = db;
-            People = new PersonRepository(db);
+            Persons = new PersonRepository(db);
             Patients = new PatientRepository(db);
             Doctors = new DoctorRepository(db);
             Receptionists = new ReceptionistRepository(db);
@@ -48,7 +48,7 @@ namespace HHMS.Api.Data.Repositories
             Prescriptions = new PrescriptionRepository(db);
         }
 
-        public IPersonRepository People { get; }
+        public IPersonRepository Persons { get; }
         public IPatientRepository Patients { get; }
         public IDoctorRepository Doctors { get; }
         public IReceptionistRepository Receptionists { get; }

@@ -12,7 +12,7 @@ namespace HHMS.Api.Data
 
         }
 
-        public DbSet<ClsPerson> People { get; set; }
+        public DbSet<ClsPerson> Persons { get; set; }
         public DbSet<ClsPhoneNumber> PhoneNumbers { get; set; }
         public DbSet<ClsDoctor> Doctors { get; set; }
         public DbSet<ClsPatient> Patients { get; set; }
