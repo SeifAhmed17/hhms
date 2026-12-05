@@ -27,17 +27,19 @@
     {
       "parameters": {
         "sendTo": "sabermarwan85@gmail.com",
-        "subject": "=Patient feedback needs attention: {{ $json.name }}",
+        "subject": "=Patient feedback needs attention: {{ $json.Name }}",
         "emailType": "text",
-        "message": "=Patient name: {{ $json.name }}\nVisit time: {{ $json.visit_time }}\nPhone: {{ $json.phone }}\nPatient message: {{ $('WhatsApp Reply Trigger').item.json.messages[0].text.body }}",
-        "options": {}
+        "message": "=Patient name:{{ $('Get row(s) in sheet').item.json.Name }}\nBooking ID: {{ $('Get row(s) in sheet').item.json.booking_id }}\nPhone: +{{ $('Get row(s) in sheet').item.json.Phone }}\nPatient message: {{ $('WhatsApp Reply Trigger').item.json.messages[0].text.body }}",
+        "options": {
+          "appendAttribution": false
+        }
       },
       "id": "f12ae69e-e9cf-44f0-b492-0da20229079b",
       "name": "Email Admin About Problem",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        672,
+        944,
         272
       ],
       "webhookId": "1274edbe-7b00-4568-8d56-0358fa619ec9",
@@ -59,7 +61,7 @@
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
       "position": [
-        960,
+        1184,
         96
       ],
       "id": "519cddf4-b80f-43a4-9c48-708e169cd725",
@@ -130,10 +132,11 @@
           "value": {
             "Result": "={{ $('AI Agent').item.json.output }}",
             "FeedBack": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].text.body }}",
-            "Phone": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].from }}"
+            "Phone": "={{ $('WhatsApp Reply Trigger').item.json.messages[0].from }}",
+            "booking_id": "={{ $('Get row(s) in sheet').item.json.booking_id }}"
           },
           "matchingColumns": [
-            "Phone"
+            "booking_id"
           ],
           "schema": [
             {
@@ -144,7 +147,7 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true,
-              "removed": true
+              "removed": false
             },
             {
               "id": "Name",
@@ -208,7 +211,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        672,
+        944,
         96
       ],
       "credentials": {
@@ -247,9 +250,50 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        384,
+        688,
         96
       ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk",
+          "mode": "list",
+          "cachedResultName": "HHMS-FeedBacks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Phone",
+              "lookupValue": "={{ $('WhatsApp Reply Trigger').item.json.contacts[0].wa_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        96
+      ],
+      "id": "6552098f-cf64-4bd2-a93f-b62425fba04d",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HW3phuhqdoRtXCEU",
+          "name": "Google Sheets account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -274,7 +318,7 @@
       "main": [
         [
           {
-            "node": "Rating >= 3?",
+            "node": "Get row(s) in sheet",
             "type": "main",
             "index": 0
           }
@@ -325,6 +369,17 @@
           }
         ]
       ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Rating >= 3?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -333,7 +388,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "02fe5c5a-97d3-461f-bac6-7e998ac3e4fd",
+  "versionId": "a46ce85b-450d-4c8d-96ed-f123495a12d9",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "9c134b787d38cbd121ba1a422b7b13d31db4295111bf52e28f5d03946a250f29"
