@@ -206,7 +206,10 @@ namespace HHMS.Api.Services
             {
                 var data = await _uow.Appointments.GetEventDataAsync(appointmentId, eventName, reason);
                 if (data is not null)
-                    _notifier.Enqueue(data);
+                    _notifier.Enqueue(data with
+                    {
+                        Patient = data.Patient with { Phone = PhoneFormatter.ToInternational(data.Patient.Phone) },
+                    });
             }
             catch (Exception ex)
             {
