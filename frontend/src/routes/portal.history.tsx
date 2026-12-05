@@ -3,6 +3,7 @@ import type { MedicalHistory, Prescription } from "@/api/types";
 import { api } from "@/lib/api";
 import { bloodTypeLabel, fmtDateTime } from "@/lib/format";
 import { AppointmentBadge, DangerPill } from "@/components/app/badges";
+import { Printer } from "@/components/ui/icons";
 import { EmptyState, PageHeader, Panel, SkeletonRows } from "@/components/app/common";
 import { PrescriptionView } from "@/components/app/prescription-view";
 import { Button } from "@/components/ui/button";
@@ -188,6 +189,7 @@ export default function HistoryPage() {
         onOpenChange={(isOpen) => !isOpen && setRxId(null)}
         title="Prescription"
         side="right"
+        headerClassName="no-print"
       >
         {prescriptionLoading ? (
           <SkeletonRows rows={4} className="p-0" />
@@ -203,7 +205,14 @@ export default function HistoryPage() {
             </Button>
           </div>
         ) : prescription ? (
-          <PrescriptionView rx={prescription} />
+          <>
+            <PrescriptionView rx={prescription} />
+            <div className="no-print mt-4 flex justify-end">
+              <Button onClick={() => window.print()}>
+                <Printer /> Print
+              </Button>
+            </div>
+          </>
         ) : (
           <SkeletonRows rows={4} className="p-0" />
         )}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight } from "@/components/ui/icons";
+import { ChevronRight, Printer } from "@/components/ui/icons";
 import type { Paged, Prescription } from "@/api/types";
 import { api } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
@@ -95,8 +95,18 @@ export default function PrescriptionsPage() {
         onOpenChange={(isOpen) => !isOpen && setOpen(null)}
         title="Prescription"
         side="right"
+        headerClassName="no-print"
       >
-        {open && <PrescriptionView rx={open} />}
+        {open && (
+          <>
+            <PrescriptionView rx={open} />
+            <div className="no-print mt-4 flex justify-end">
+              <Button onClick={() => window.print()}>
+                <Printer /> Print
+              </Button>
+            </div>
+          </>
+        )}
       </Modal>
     </>
   );
