@@ -450,3 +450,11 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
 | Staff management for the admin: list, open, create, edit, deactivate and reactivate staff accounts, and reset their passwords | Seif Ahmed | Oct 18, 2026 |
 | Bug fixes: enum values accepted only by name (in request bodies and URL filters), a medicine's expiry date required, and the `People` set renamed to `Persons` to match its table | Seif Ahmed | Dec 7, 2026 |
+| API & Page Specification: the endpoints and pages for every role | Patrick Hany | Oct 12, 2026 |
+| First version of the web app: login, sign-up and the patient portal (booking, appointments, medical history, prescriptions, receipts, profile) | Patrick Hany | Dec 4, 2026 |
+| Admin screens: staff, departments, doctors' working hours and patient records | Patrick Hany | Oct 18, 2026 |
+| Reception screens: patient search, walk-in registration, contact edits, booking for a patient, check-in and payment | Patrick Hany | Dec 4, 2026 |
+| Doctor screens: day schedule, patient medical history and visit, prescriptions | Patrick Hany | Nov 22, 2026 |
+| Pharmacy screens: prescription queue, dispensing and medicine stock | Patrick Hany | Nov 29, 2026 |
+| Patient portal rebuilt with React Router, Formik and Yup and connected to the backend, with prescription printing | Mohammed Hany | Dec 4, 2026 |
+| Frontend branches merged: one login session and error handling for all pages, the real API by default, and country and governorate lists that match the API | Seif Ahmed | Dec 7, 2026 |
