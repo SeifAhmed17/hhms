@@ -109,6 +109,12 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 var app = builder.Build();
 
+if (app.Configuration.GetValue<bool>("MigrateDatabaseOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
 // Demo data (departments, staff, doctors' hours, medicines, one patient) on a developer's empty database.
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("SeedDemoData"))
     await DbSeeder.SeedAsync(app.Services);
