@@ -177,6 +177,9 @@
 }
 
 @media print {
+  @page {
+    margin: 10mm;
+  }
   .no-print {
     display: none !important;
   }
@@ -191,10 +194,29 @@
     visibility: visible;
   }
   .print-area {
-    position: absolute;
-    left: 0;
+    position: fixed;
+    left: 50%;
     top: 0;
-    width: 100%;
+    width: 80mm;
+    max-width: 80mm;
+    transform: translateX(-50%);
     border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .print-area * {
+    color: #0f172a !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-area .print-receipt-mark {
+    border: 1px solid #0f172a !important;
+    background: white !important;
   }
 }

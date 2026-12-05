@@ -1,18 +1,15 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   CalendarCheck,
   CalendarPlus,
-  ChevronDown,
   FileHeart,
   HeartPulse,
-  LogOut,
   Menu,
   Pill,
   Receipt,
   User,
   X,
-  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Role } from "@/api";
@@ -21,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { NotAllowed } from "./not-allowed";
+import { UserMenu } from "./user-menu";
 
 type NavItem = { to: string; label: string; icon: LucideIcon };
 
@@ -40,61 +38,6 @@ function useActive(to: string, all: NavItem[]) {
     .filter((n) => path === n.to || path.startsWith(n.to + "/"))
     .sort((a, b) => b.to.length - a.to.length)[0];
   return best?.to === to;
-}
-
-function UserMenu() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const menuRef = useRef<HTMLDetailsElement>(null);
-
-  useEffect(() => {
-    menuRef.current?.removeAttribute("open");
-  }, [pathname]);
-
-  if (!user) return null;
-
-  return (
-    <details ref={menuRef} className="relative">
-      <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-2xl border border-border bg-white py-1.5 pl-2 pr-3 shadow-sm transition hover:border-primary/30 hover:bg-primary-tint/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10 [&::-webkit-details-marker]:hidden">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-primary-tint text-sm font-bold text-primary">
-          {user.displayName.replace(/^Dr\.\s*/, "").slice(0, 1)}
-        </span>
-        <span className="hidden text-left sm:block">
-          <span className="block max-w-40 truncate text-sm font-semibold leading-4">
-            {user.displayName}
-          </span>
-          <span className="mt-1 block text-xs leading-4 text-muted-foreground">{user.role}</span>
-        </span>
-        <ChevronDown className="size-4 text-slate-400" aria-hidden />
-      </summary>
-      <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-64 overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-xl shadow-slate-900/10">
-        <div className="border-b border-border px-3 py-3">
-          <p className="truncate text-sm font-semibold">{user.displayName}</p>
-          <p className="mt-1 truncate text-xs text-muted-foreground">{user.email}</p>
-        </div>
-        <Link
-          to="/change-password"
-          className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          <KeyRound className="size-4 text-slate-500" aria-hidden />
-          Change password
-        </Link>
-        <button
-          type="button"
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-destructive transition hover:bg-destructive-tint"
-          onClick={() => {
-            menuRef.current?.removeAttribute("open");
-            logout();
-            navigate("/login");
-          }}
-        >
-          <LogOut className="size-4" aria-hidden />
-          Log out
-        </button>
-      </div>
-    </details>
-  );
 }
 
 function Brand() {

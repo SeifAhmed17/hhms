@@ -14,8 +14,14 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const BLOOD_TYPES: BloodType[] = [
-  "APositive", "ANegative", "BPositive", "BNegative",
-  "ABPositive", "ABNegative", "OPositive", "ONegative",
+  "APositive",
+  "ANegative",
+  "BPositive",
+  "BNegative",
+  "ABPositive",
+  "ABNegative",
+  "OPositive",
+  "ONegative",
 ];
 
 export default function DoctorPatientHistoryPage() {
@@ -30,10 +36,7 @@ export default function DoctorPatientHistoryPage() {
   });
   const history = q.data;
   const selectedVisit = history?.visits.find((visit) => visit.appointmentId === appointmentId);
-  const initialBackground = useMemo(
-    () => history?.background,
-    [history?.background],
-  );
+  const initialBackground = useMemo(() => history?.background, [history?.background]);
   const [background, setBackground] = useState({
     allergies: "",
     chronicDiseases: "",
@@ -72,7 +75,9 @@ export default function DoctorPatientHistoryPage() {
     onError: (error) => {
       if (isStatus(error, 409)) {
         void qc.invalidateQueries({ queryKey: ["medical-history", patientId] });
-        toast.error("This medical history changed elsewhere. The latest version has been reloaded.");
+        toast.error(
+          "This medical history changed elsewhere. The latest version has been reloaded.",
+        );
       } else handleApiError(error);
     },
   });
@@ -81,7 +86,9 @@ export default function DoctorPatientHistoryPage() {
     return (
       <>
         <PageHeader title="Patient medical history" />
-        <Panel><SkeletonRows rows={6} /></Panel>
+        <Panel>
+          <SkeletonRows rows={6} />
+        </Panel>
       </>
     );
   }
@@ -90,8 +97,11 @@ export default function DoctorPatientHistoryPage() {
       <>
         <PageHeader title="Patient medical history" />
         <Panel className="p-6 text-sm text-destructive">
-          Could not load this patient’s medical history. Check that this patient has an appointment with you.
-          <Button variant="outline" size="sm" className="ml-3" onClick={() => q.refetch()}>Retry</Button>
+          Could not load this patient’s medical history. Check that this patient has an appointment
+          with you.
+          <Button variant="outline" size="sm" className="ml-3" onClick={() => q.refetch()}>
+            Retry
+          </Button>
         </Panel>
       </>
     );
@@ -131,29 +141,45 @@ export default function DoctorPatientHistoryPage() {
           </div>
           <div className="rounded-xl border border-border bg-white px-3 py-2 text-center">
             <p className="text-xl font-semibold">{history.visits.length}</p>
-            <p className="text-xs text-muted-foreground">{history.visits.length === 1 ? "visit" : "visits"}</p>
+            <p className="text-xs text-muted-foreground">
+              {history.visits.length === 1 ? "visit" : "visits"}
+            </p>
           </div>
         </div>
 
         <form
           className="p-5 sm:p-6"
-          onSubmit={(event) => { event.preventDefault(); backgroundMutation.mutate(); }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            backgroundMutation.mutate();
+          }}
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold">Medical background</h3>
-              <p className="mt-1 text-sm text-muted-foreground">Keep details current for safer care.</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Keep details current for safer care.
+              </p>
             </div>
             <div className="w-full sm:w-48">
               <Label htmlFor="bloodType">Blood type</Label>
               <select
                 id="bloodType"
                 value={background.bloodType}
-                onChange={(event) => setBackground((current) => ({ ...current, bloodType: event.target.value as BloodType | "" }))}
+                onChange={(event) =>
+                  setBackground((current) => ({
+                    ...current,
+                    bloodType: event.target.value as BloodType | "",
+                  }))
+                }
                 className="mt-1 h-11 w-full rounded-xl border border-border-strong bg-white px-3 text-sm shadow-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
               >
                 <option value="">Not recorded</option>
-                {BLOOD_TYPES.map((type) => <option key={type} value={type}>{bloodTypeLabel[type]}</option>)}
+                {BLOOD_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {bloodTypeLabel[type]}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -165,12 +191,16 @@ export default function DoctorPatientHistoryPage() {
                   id={field.key}
                   rows={2}
                   value={field.value}
-                  onChange={(event) => setBackground((current) => ({ ...current, [field.key]: event.target.value }))}
+                  onChange={(event) =>
+                    setBackground((current) => ({ ...current, [field.key]: event.target.value }))
+                  }
                   placeholder={`Add ${field.label.toLowerCase()} or leave blank`}
                   className="mt-1 min-h-20"
                 />
                 {field.key === "allergies" && background.allergies && (
-                  <div className="mt-2"><DangerPill>{background.allergies}</DangerPill></div>
+                  <div className="mt-2">
+                    <DangerPill>{background.allergies}</DangerPill>
+                  </div>
                 )}
               </div>
             ))}
@@ -198,36 +228,61 @@ export default function DoctorPatientHistoryPage() {
         </div>
       </div>
       {!history.visits.length ? (
-        <Panel><EmptyState title="No visits recorded" description="Completed and scheduled visits will appear here." /></Panel>
+        <Panel>
+          <EmptyState
+            title="No visits recorded"
+            description="Completed and scheduled visits will appear here."
+          />
+        </Panel>
       ) : (
         <ol className="relative space-y-3 border-l border-border-strong pl-6">
           {history.visits.map((visit) => (
             <li key={visit.appointmentId} className="relative">
-              <span className="absolute -left-[29px] top-5 size-2.5 rounded-full border-2 border-card bg-primary" aria-hidden />
+              <span
+                className="absolute -left-[29px] top-5 size-2.5 rounded-full border-2 border-card bg-primary"
+                aria-hidden
+              />
               <Panel className="p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="tnum text-sm font-semibold">{fmtDateTime(visit.appointmentDateTime)}</p>
+                    <p className="tnum text-sm font-semibold">
+                      {fmtDateTime(visit.appointmentDateTime)}
+                    </p>
                     <p className="mt-1 text-sm text-muted-foreground">{visit.doctorName}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <AppointmentBadge status={visit.status} />
                     {visit.appointmentId !== appointmentId && (
-                      <Link to={`/doctor/patients/${patientId}/history?appointmentId=${visit.appointmentId}`}>
-                        <Button variant="outline" size="sm"><FileText aria-hidden /> Open visit</Button>
+                      <Link
+                        to={`/doctor/patients/${patientId}/history?appointmentId=${visit.appointmentId}`}
+                      >
+                        <Button variant="outline" size="sm">
+                          <FileText aria-hidden /> Open visit
+                        </Button>
                       </Link>
                     )}
                     {visit.prescriptionId && (
                       <Link to={`/doctor/appointments/${visit.appointmentId}/prescription`}>
-                        <Button variant="ghost" size="sm"><ClipboardPlus aria-hidden /> Prescription</Button>
+                        <Button variant="ghost" size="sm">
+                          <ClipboardPlus aria-hidden /> Prescription
+                        </Button>
                       </Link>
                     )}
                   </div>
                 </div>
                 <dl className="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
-                  <div><dt className="text-muted-foreground">Complaint</dt><dd className="mt-1 whitespace-pre-wrap">{visit.complaint || "—"}</dd></div>
-                  <div><dt className="text-muted-foreground">Diagnosis</dt><dd className="mt-1 whitespace-pre-wrap">{visit.diagnosis || "—"}</dd></div>
-                  <div><dt className="text-muted-foreground">Notes</dt><dd className="mt-1 whitespace-pre-wrap">{visit.notes || "—"}</dd></div>
+                  <div>
+                    <dt className="text-muted-foreground">Complaint</dt>
+                    <dd className="mt-1 whitespace-pre-wrap">{visit.complaint || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Diagnosis</dt>
+                    <dd className="mt-1 whitespace-pre-wrap">{visit.diagnosis || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Notes</dt>
+                    <dd className="mt-1 whitespace-pre-wrap">{visit.notes || "—"}</dd>
+                  </div>
                 </dl>
               </Panel>
             </li>
@@ -244,12 +299,13 @@ function VisitEditor({ visit, onSaved }: { visit: Visit; onSaved: () => void }) 
   const [notes, setNotes] = useState(visit.notes ?? "");
   const canEdit = visit.status === "CheckedIn" || visit.status === "Completed";
   const update = useMutation({
-    mutationFn: () => appointments.updateVisit(visit.appointmentId, {
-      complaint: complaint.trim() || undefined,
-      diagnosis: diagnosis.trim() || undefined,
-      notes: notes.trim() || undefined,
-      rowVersion: visit.rowVersion,
-    }),
+    mutationFn: () =>
+      appointments.updateVisit(visit.appointmentId, {
+        complaint: complaint.trim() || undefined,
+        diagnosis: diagnosis.trim() || undefined,
+        notes: notes.trim() || undefined,
+        rowVersion: visit.rowVersion,
+      }),
     onSuccess: () => {
       toast.success("Visit saved.");
       onSaved();
@@ -264,12 +320,22 @@ function VisitEditor({ visit, onSaved }: { visit: Visit; onSaved: () => void }) 
 
   return (
     <Panel className="mb-6 border-primary/20 shadow-md shadow-primary/5">
-      <form className="p-5 sm:p-6" onSubmit={(event) => { event.preventDefault(); update.mutate(); }}>
+      <form
+        className="p-5 sm:p-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          update.mutate();
+        }}
+      >
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">Selected appointment</p>
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
+              Selected appointment
+            </p>
             <h2 className="mt-1 text-lg font-semibold">Visit editor</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{fmtDateTime(visit.appointmentDateTime)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {fmtDateTime(visit.appointmentDateTime)}
+            </p>
           </div>
           <AppointmentBadge status={visit.status} />
         </div>
@@ -287,25 +353,49 @@ function VisitEditor({ visit, onSaved }: { visit: Visit; onSaved: () => void }) 
             <div className="grid gap-4">
               <div>
                 <Label htmlFor="visitComplaint">Complaint</Label>
-                <Textarea id="visitComplaint" disabled={!canEdit} value={complaint} onChange={(event) => setComplaint(event.target.value)} className="mt-1" />
+                <Textarea
+                  id="visitComplaint"
+                  disabled={!canEdit}
+                  value={complaint}
+                  onChange={(event) => setComplaint(event.target.value)}
+                  className="mt-1"
+                />
               </div>
               <div>
                 <Label htmlFor="visitDiagnosis">Diagnosis</Label>
-                <Textarea id="visitDiagnosis" disabled={!canEdit} value={diagnosis} onChange={(event) => setDiagnosis(event.target.value)} className="mt-1" />
-                <p className="mt-1 text-xs text-muted-foreground">Saving a diagnosis completes a checked-in appointment.</p>
+                <Textarea
+                  id="visitDiagnosis"
+                  disabled={!canEdit}
+                  value={diagnosis}
+                  onChange={(event) => setDiagnosis(event.target.value)}
+                  className="mt-1"
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Saving a diagnosis completes a checked-in appointment.
+                </p>
               </div>
               <div>
                 <Label htmlFor="visitNotes">Notes</Label>
-                <Textarea id="visitNotes" disabled={!canEdit} value={notes} onChange={(event) => setNotes(event.target.value)} className="mt-1" />
+                <Textarea
+                  id="visitNotes"
+                  disabled={!canEdit}
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                  className="mt-1"
+                />
               </div>
             </div>
             <div className="mt-5 flex flex-wrap justify-end gap-2 border-t border-border pt-4">
               {visit.status !== "Booked" && (
                 <Link to={`/doctor/appointments/${visit.appointmentId}/prescription`}>
-                  <Button type="button" variant="outline"><ClipboardPlus aria-hidden /> Write prescription</Button>
+                  <Button type="button" variant="outline">
+                    <ClipboardPlus aria-hidden /> Write prescription
+                  </Button>
                 </Link>
               )}
-              <SubmitButton loading={update.isPending} disabled={!canEdit}><Save aria-hidden /> Save visit</SubmitButton>
+              <SubmitButton loading={update.isPending} disabled={!canEdit}>
+                <Save aria-hidden /> Save visit
+              </SubmitButton>
             </div>
           </>
         )}

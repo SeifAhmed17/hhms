@@ -15,6 +15,13 @@ import PharmacyShell from "@/routes/pharmacy";
 import PharmacyQueuePage from "@/routes/pharmacy.queue";
 import PharmacyDispensePage from "@/routes/pharmacy.dispense";
 import PharmacyStockPage from "@/routes/pharmacy.stock";
+import ReceptionShell from "@/routes/reception";
+import {
+  ReceptionBookPage,
+  ReceptionCheckinPage,
+  ReceptionPatientFormPage,
+  ReceptionPatientsPage,
+} from "@/routes/reception.pages";
 import AdminShell from "@/routes/admin";
 import AdminStaffPage from "@/routes/admin.staff";
 import AdminDepartmentsPage from "@/routes/admin.departments";
@@ -80,6 +87,18 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: "My schedule - HHMS",
     description: "Review your appointments and open patient visits.",
   },
+  "/reception/checkin": {
+    title: "Check-in - HHMS",
+    description: "Check in patients, record appointment payments and manage today's bookings.",
+  },
+  "/reception/book": {
+    title: "Book for a patient - HHMS",
+    description: "Book a hospital appointment for a patient at reception.",
+  },
+  "/reception/patients": {
+    title: "Patients - HHMS",
+    description: "Search patient contact records and register walk-in patients.",
+  },
   "/pharmacy/queue": {
     title: "Prescription queue - HHMS",
     description: "Review pending prescriptions and dispense medicines.",
@@ -122,6 +141,14 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
+              <Route path="/reception" element={<ReceptionShell />}>
+                <Route index element={<Navigate to="checkin" replace />} />
+                <Route path="checkin" element={<ReceptionCheckinPage />} />
+                <Route path="book" element={<ReceptionBookPage />} />
+                <Route path="patients" element={<ReceptionPatientsPage />} />
+                <Route path="patients/new" element={<ReceptionPatientFormPage />} />
+                <Route path="patients/:patientId" element={<ReceptionPatientFormPage />} />
+              </Route>
               <Route path="/portal" element={<PatientShell />}>
                 <Route index element={<PortalIndex />} />
                 <Route path="appointments" element={<AppointmentsPage />} />
@@ -195,14 +222,22 @@ function RouteMetadata() {
         description: "Read patient contact details and medical history.",
       }
     : undefined;
+  const receptionPatientMetadata = pathname.startsWith("/reception/patients/")
+    ? {
+        title: pathname.endsWith("/new")
+          ? "Register walk-in patient - HHMS"
+          : "Patient contact details - HHMS",
+        description: "View and update patient contact information at reception.",
+      }
+    : undefined;
   const metadata = routeMetadata[pathname] ??
     doctorMetadata ??
-    pharmacyMetadata ?? {
-      ...(adminScheduleMetadata ??
-        adminPatientMetadata ?? {
-          title: "404 Not Found - HHMS",
-          description: "The page you are looking for does not exist or has been moved.",
-        }),
+    pharmacyMetadata ??
+    adminScheduleMetadata ??
+    adminPatientMetadata ??
+    receptionPatientMetadata ?? {
+      title: "404 Not Found - HHMS",
+      description: "The page you are looking for does not exist or has been moved.",
     };
 
   useEffect(() => {

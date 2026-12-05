@@ -1,5 +1,8 @@
 import { request } from "./client";
 import type {
+  AccountStatus,
+  AdminPatientDetail,
+  AdminPatientRow,
   AppointmentDetail,
   AppointmentStatus,
   AppointmentSummary,
@@ -58,8 +61,6 @@ export const doctors = {
     request<ScheduleDay[]>(`/doctors/${id}/schedule`, { method: "PUT", body }),
   myAppointments: (date: string) =>
     request<AppointmentSummary[]>("/doctors/me/appointments", { query: { date } }),
-  myPatients: (q: { search?: string } & PageQ) =>
-    request<Paged<ContactPatient & { lastVisitAt: string }>>("/doctors/me/patients", { query: q }),
 };
 
 // ---------- Patients ----------
@@ -73,8 +74,7 @@ export const patients = {
   get: (id: string) => request<ContactPatient>(`/patients/${id}`),
   update: (id: string, body: PersonFields & { rowVersion: string }) =>
     request<ContactPatient>(`/patients/${id}`, { method: "PUT", body }),
-  create: (body: { email: string } & PersonFields) =>
-    request<ContactPatient & { temporaryPassword: string }>("/patients", { method: "POST", body }),
+  create: (body: PersonFields) => request<ContactPatient>("/patients", { method: "POST", body }),
   history: (id: string) => request<MedicalHistory>(`/patients/${id}/medical-history`),
   updateBackground: (id: string, body: Omit<Background, "rowVersion"> & { rowVersion: string }) =>
     request<Background>(`/patients/${id}/background`, { method: "PUT", body }),
@@ -110,7 +110,10 @@ export const appointments = {
   ) => request<AppointmentDetail>(`/appointments/${id}/visit`, { method: "PUT", body }),
   createPrescription: (
     id: string,
-    body: { additionalNotes?: string; items: { medicineId: string; dosage: string; quantity: number }[] },
+    body: {
+      additionalNotes?: string;
+      items: { medicineId: string; dosage: string; quantity: number }[];
+    },
   ) => request<Prescription>(`/appointments/${id}/prescription`, { method: "POST", body }),
   pay: (id: string, body: { paymentMethod: PaymentMethod }) =>
     request<Receipt>(`/appointments/${id}/receipt`, { method: "POST", body }),
@@ -151,9 +154,6 @@ export const medicines = {
   create: (body: MedicineInput) => request<Medicine>("/medicines", { method: "POST", body }),
   update: (id: string, body: MedicineInput & { rowVersion: string }) =>
     request<Medicine>(`/medicines/${id}`, { method: "PUT", body }),
-  restock: (id: string, body: { quantity: number }) =>
-    request<Medicine>(`/medicines/${id}/restock`, { method: "POST", body }),
-  remove: (id: string) => request<void>(`/medicines/${id}`, { method: "DELETE" }),
 };
 
 // ---------- Receipts ----------
@@ -183,4 +183,14 @@ export const staff = {
   activate: (id: string) => request<void>(`/admin/staff/${id}/activate`, { method: "POST" }),
   resetPassword: (id: string, body: { newPassword: string }) =>
     request<void>(`/admin/staff/${id}/reset-password`, { method: "POST", body }),
+};
+
+export const adminPatients = {
+  search: (q: { search?: string; accountStatus?: AccountStatus } & PageQ) =>
+    request<Paged<AdminPatientRow>>("/admin/patients", { query: q }),
+  get: (id: string) => request<AdminPatientDetail>(`/admin/patients/${id}`),
+  update: (id: string, body: PersonFields & { email?: string; rowVersion: string }) =>
+    request<AdminPatientDetail>(`/admin/patients/${id}`, { method: "PUT", body }),
+  deactivate: (id: string) => request<void>(`/admin/patients/${id}/deactivate`, { method: "POST" }),
+  activate: (id: string) => request<void>(`/admin/patients/${id}/activate`, { method: "POST" }),
 };

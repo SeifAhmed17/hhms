@@ -4,8 +4,9 @@ const TOKEN_KEY = "hhms.token";
 const USER_KEY = "hhms.user";
 
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "/api/v1";
-// Mocks are on unless explicitly disabled, so the app works without a backend.
-export const USE_MOCKS: boolean = (import.meta.env.VITE_USE_MOCKS ?? "true") !== "false";
+// Keep local development self-contained while requiring an explicit opt-in in production.
+export const USE_MOCKS: boolean =
+  (import.meta.env.VITE_USE_MOCKS ?? (import.meta.env.DEV ? "true" : "false")) === "true";
 
 export class ApiError extends Error {
   status: number;

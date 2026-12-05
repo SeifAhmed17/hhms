@@ -11,9 +11,13 @@ describe("App routing", () => {
 
   afterEach(cleanup);
 
-  it("redirects an unauthenticated visit to the login page", async () => {
+  it("shows the public home page to unauthenticated visitors", async () => {
     render(<App />);
 
-    expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Your care, organized in one place." }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Log in" })).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup");
   });
 });

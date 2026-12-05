@@ -33,10 +33,7 @@ export default function LoginPage() {
   const [wrong, setWrong] = useState(false);
 
   useEffect(() => {
-    if (ready && user)
-      navigate(user.mustChangePassword ? "/change-password" : LANDING[user.role], {
-        replace: true,
-      });
+    if (ready && user) navigate(LANDING[user.role], { replace: true });
   }, [ready, user, navigate]);
 
   async function submit({ email, password }: LoginValues) {
