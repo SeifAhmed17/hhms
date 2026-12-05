@@ -63,7 +63,7 @@ export default function ReceptionShell() {
   if (user.role !== "Receptionist") return <NotAllowed />;
   return (
     <div className="min-h-screen bg-background lg:flex">
-      <aside className="hidden w-64 shrink-0 border-r bg-white p-5 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 overflow-y-auto border-r bg-white p-5 lg:block">
         <Link to="/reception/checkin" className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-white">
             <HeartPulse className="size-5" />
@@ -82,7 +82,7 @@ export default function ReceptionShell() {
           ))}
         </nav>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 lg:ml-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <Button

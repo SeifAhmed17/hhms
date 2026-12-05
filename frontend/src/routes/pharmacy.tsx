@@ -83,7 +83,7 @@ export default function PharmacyShell() {
   return (
     <Guard role="Pharmacist">
       <div className="min-h-screen bg-background lg:flex">
-        <aside className="no-print hidden w-[272px] shrink-0 flex-col border-r border-border bg-white px-5 py-7 lg:flex">
+        <aside className="no-print fixed inset-y-0 left-0 z-40 hidden h-screen w-[272px] shrink-0 flex-col overflow-y-auto border-r border-border bg-white px-5 py-7 lg:flex">
           <Link to="/pharmacy/queue" className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-white shadow-md shadow-primary/20">
               <HeartPulse className="size-5" aria-hidden />
@@ -113,7 +113,7 @@ export default function PharmacyShell() {
             </p>
           </div>
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]">
           <header className="no-print sticky top-0 z-30 border-b border-border bg-white/90 backdrop-blur-xl">
             <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
               <div className="flex items-center gap-3">
