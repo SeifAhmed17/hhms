@@ -7,6 +7,63 @@ import { FieldError } from "./common";
 
 export type PersonForm = PersonFields & { idType: "national" | "passport" };
 
+const COUNTRIES = [
+  "Egypt",
+  "Iraq",
+  "Jordan",
+  "Kuwait",
+  "Lebanon",
+  "Libya",
+  "Mauritania",
+  "Morocco",
+  "Oman",
+  "Palestine",
+  "Qatar",
+  "SaudiArabia",
+  "France",
+  "Germany",
+  "UnitedKingdom",
+  "Italy",
+  "UnitedStates",
+  "Canada",
+  "Brazil",
+  "Mexico",
+  "Japan",
+  "China",
+  "India",
+  "Pakistan",
+];
+
+const GOVERNORATES = [
+  "Cairo",
+  "Giza",
+  "Alexandria",
+  "Qalyubia",
+  "Monufia",
+  "Gharbia",
+  "KafrElSheikh",
+  "Dakahlia",
+  "Damietta",
+  "Sharqia",
+  "Beheira",
+  "Ismailia",
+  "PortSaid",
+  "Suez",
+  "Fayoum",
+  "BeniSuef",
+  "Minya",
+  "Assiut",
+  "Sohag",
+  "Qena",
+  "Luxor",
+  "Aswan",
+  "RedSea",
+  "NewValley",
+  "Matrouh",
+  "NorthSinai",
+  "SouthSinai",
+];
+
 export const emptyPerson = (): PersonForm => ({
   firstName: "",
   lastName: "",
@@ -121,11 +178,13 @@ export function PersonFieldsEditor({
   onChange,
   errors,
   lockIdentity,
+  fixedLocations = false,
 }: {
   value: PersonForm;
   onChange: (v: PersonForm) => void;
   errors: Record<string, string[]>;
   lockIdentity?: boolean;
+  fixedLocations?: boolean;
 }) {
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) =>
     onChange({ ...value, [k]: v });
@@ -231,19 +290,50 @@ export function PersonFieldsEditor({
           />
         </Field>
         <Field id="country" label="Country" required errors={errors["country"]}>
-          <Input
-            id="country"
-            value={value.country}
-            onChange={(e) => set("country", e.target.value)}
-            autoComplete="country-name"
-          />
+          {fixedLocations ? (
+            <select
+              id="country"
+              value={value.country}
+              onChange={(e) => set("country", e.target.value)}
+              className="h-10 w-full rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+            >
+              {COUNTRIES.map((country) => (
+                <option key={country} value={country}>
+                  {country.replace(/([a-z])([A-Z])/g, "$1 $2")}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <Input
+              id="country"
+              value={value.country}
+              onChange={(e) => set("country", e.target.value)}
+              autoComplete="country-name"
+            />
+          )}
         </Field>
         <Field id="governorate" label="Governorate" errors={errors["governorate"]}>
-          <Input
-            id="governorate"
-            value={value.governorate}
-            onChange={(e) => set("governorate", e.target.value)}
-          />
+          {fixedLocations ? (
+            <select
+              id="governorate"
+              value={value.governorate}
+              onChange={(e) => set("governorate", e.target.value)}
+              className="h-10 w-full rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+            >
+              <option value="">Choose a governorate</option>
+              {GOVERNORATES.map((governorate) => (
+                <option key={governorate} value={governorate}>
+                  {governorate.replace(/([a-z])([A-Z])/g, "$1 $2")}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <Input
+              id="governorate"
+              value={value.governorate}
+              onChange={(e) => set("governorate", e.target.value)}
+            />
+          )}
         </Field>
       </div>
 

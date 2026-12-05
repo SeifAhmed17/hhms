@@ -1,7 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { TbReload } from "react-icons/tb";
 import { AuthProvider } from "@/lib/auth";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
@@ -15,6 +15,12 @@ import PharmacyShell from "@/routes/pharmacy";
 import PharmacyQueuePage from "@/routes/pharmacy.queue";
 import PharmacyDispensePage from "@/routes/pharmacy.dispense";
 import PharmacyStockPage from "@/routes/pharmacy.stock";
+import AdminShell from "@/routes/admin";
+import AdminStaffPage from "@/routes/admin.staff";
+import AdminDepartmentsPage from "@/routes/admin.departments";
+import AdminSchedulesPage from "@/routes/admin.schedules";
+import AdminDoctorSchedulePage from "@/routes/admin.doctor-schedule";
+import { AdminPatientsPage, AdminPatientRecordPage } from "@/routes/admin.patients";
 import PortalIndex from "@/routes/portal.index";
 import AppointmentsPage from "@/routes/portal.appointments";
 import BookPage from "@/routes/portal.book";
@@ -82,6 +88,26 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: "Medicine stock - HHMS",
     description: "Review and manage hospital medicine stock.",
   },
+  "/admin/staff": {
+    title: "Staff and accounts - HHMS",
+    description: "Manage hospital staff accounts and access.",
+  },
+  "/admin/departments": {
+    title: "Departments - HHMS",
+    description: "Manage hospital departments and consultation fees.",
+  },
+  "/admin/schedules": {
+    title: "Doctor working hours - HHMS",
+    description: "Choose a doctor to view or update their weekly hours.",
+  },
+  "/admin/medicines": {
+    title: "Medicine stock - HHMS",
+    description: "Review and manage hospital medicine stock.",
+  },
+  "/admin/patients": {
+    title: "Patient records - HHMS",
+    description: "Search patient records and open their medical history.",
+  },
 };
 
 export default function App() {
@@ -118,6 +144,16 @@ export default function App() {
                 <Route path="prescriptions/:id" element={<PharmacyDispensePage />} />
                 <Route path="stock" element={<PharmacyStockPage />} />
               </Route>
+              <Route path="/admin" element={<AdminShell />}>
+                <Route index element={<Navigate to="staff" replace />} />
+                <Route path="staff" element={<AdminStaffPage />} />
+                <Route path="departments" element={<AdminDepartmentsPage />} />
+                <Route path="schedules" element={<AdminSchedulesPage />} />
+                <Route path="medicines" element={<PharmacyStockPage />} />
+                <Route path="patients" element={<AdminPatientsPage />} />
+                <Route path="patients/:patientId" element={<AdminPatientRecordPage />} />
+                <Route path="doctors/:doctorId/schedule" element={<AdminDoctorSchedulePage />} />
+              </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </ErrorBoundary>
@@ -147,11 +183,26 @@ function RouteMetadata() {
         description: "Review current medicine stock and dispense a prescription.",
       }
     : undefined;
+  const adminScheduleMetadata = pathname.startsWith("/admin/doctors/")
+    ? {
+        title: "Doctor schedule - HHMS",
+        description: "Set a doctor’s weekly working hours and review appointment conflicts.",
+      }
+    : undefined;
+  const adminPatientMetadata = pathname.startsWith("/admin/patients/")
+    ? {
+        title: "Patient record - HHMS",
+        description: "Read patient contact details and medical history.",
+      }
+    : undefined;
   const metadata = routeMetadata[pathname] ??
     doctorMetadata ??
     pharmacyMetadata ?? {
-      title: "404 Not Found - HHMS",
-      description: "The page you are looking for does not exist or has been moved.",
+      ...(adminScheduleMetadata ??
+        adminPatientMetadata ?? {
+          title: "404 Not Found - HHMS",
+          description: "The page you are looking for does not exist or has been moved.",
+        }),
     };
 
   useEffect(() => {
