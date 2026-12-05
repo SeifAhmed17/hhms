@@ -1,8 +1,16 @@
 # HHMS API & Page Specification
 
-Version 1.1 · Dec 5, 2026 · For the backend and frontend teams
+Version 1.2 · Dec 5, 2026 · For the backend and frontend teams
 
-This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.1 matches the backend as built. With the backend running in Development, the full OpenAPI description is at `http://localhost:5240/openapi/v1.json`, and Postman can import it.
+This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.2 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+
+## Changes in 1.2
+
+- New admin patient panel (section 3): `GET /admin/patients` (with the login email and account status), `GET` and `PUT /admin/patients/{id}`, and `POST /admin/patients/{id}/deactivate` and `/activate`. A patient record and its login account are separate: deactivating blocks the login only, and a walk-in has no account.
+- New enum `AccountStatus`.
+- A deactivated patient gets the same `401` "Account deactivated" as a deactivated staff member.
+- Swagger UI on the live test server and on a local backend.
+- Not in this release: the admin resetting a patient's password, recovering a forgotten password, and deleting a patient.
 
 ## Changes in 1.1
 
@@ -29,7 +37,7 @@ This document lists every page of the HHMS web app, what each page does, what in
 | Passwords | At least 8 characters, with an uppercase letter, a lowercase letter and a digit. Breaking the rule gets `400` on the password field. |
 | Medical data | Never included in any response to a Receptionist. |
 
-**Enums:** Gender: `Male`, `Female`. BloodType: `APositive`, `ANegative`, `BPositive`, `BNegative`, `ABPositive`, `ABNegative`, `OPositive`, `ONegative`. AppointmentStatus: `Booked`, `CheckedIn`, `Completed`, `Cancelled`. PrescriptionStatus: `Pending`, `Dispensed`. PaymentMethod: `Cash`, `Card`. Role: `Patient`, `Doctor`, `Receptionist`, `Pharmacist`, `Admin`. DayOfWeek: .NET names (`Saturday` ... `Friday`).
+**Enums:** Gender: `Male`, `Female`. BloodType: `APositive`, `ANegative`, `BPositive`, `BNegative`, `ABPositive`, `ABNegative`, `OPositive`, `ONegative`. AppointmentStatus: `Booked`, `CheckedIn`, `Completed`, `Cancelled`. PrescriptionStatus: `Pending`, `Dispensed`. PaymentMethod: `Cash`, `Card`. AccountStatus: `Active`, `Deactivated`, `NoAccount`. Role: `Patient`, `Doctor`, `Receptionist`, `Pharmacist`, `Admin`. DayOfWeek: .NET names (`Saturday` ... `Friday`).
 
 **Country:** `Egypt`, `Iraq`, `Jordan`, `Kuwait`, `Lebanon`, `Libya`, `Mauritania`, `Morocco`, `Oman`, `Palestine`, `Qatar`, `SaudiArabia`, `France`, `Germany`, `UnitedKingdom`, `Italy`, `UnitedStates`, `Canada`, `Brazil`, `Mexico`, `Japan`, `China`, `India`, `Pakistan`.
 
@@ -52,7 +60,7 @@ Forms use dropdowns for country and governorate that send these exact names.
 | Endpoint | Roles | Request | Response and rules |
 | --- | --- | --- | --- |
 | `POST /auth/register` | Public | `email, password` + Person fields | `201` with no body; the patient then logs in. Creates the account (Patient role), Person and Patient together. If the national ID or passport belongs to a walk-in patient with no account yet, the account joins that record instead of creating a duplicate. `409` if the email already has an account, the ID already has an account, or the ID belongs to a staff member. |
-| `POST /auth/login` | Public | `email, password` | `{ token, expiresAt, user: { id, email, role, displayName, profileId } }`. `displayName` is the full name (doctors get "Dr." in front; the admin is "Administrator"). `profileId` is null for the admin. `401` on bad credentials, same message for wrong email or password. `401` "Account deactivated" for a deactivated staff account. |
+| `POST /auth/login` | Public | `email, password` | `{ token, expiresAt, user: { id, email, role, displayName, profileId } }`. `displayName` is the full name (doctors get "Dr." in front; the admin is "Administrator"). `profileId` is null for the admin. `401` on bad credentials, same message for wrong email or password. `401` "Account deactivated" for a deactivated account (staff, or a patient the admin deactivated). |
 | `GET /auth/me` | Any | none | The same `user` object; used on page reload to restore the session. |
 | `POST /auth/change-password` | Patient | `currentPassword, newPassword` | `204`. `400` on `currentPassword` if it is wrong, on `newPassword` if it breaks the password rule. Staff get `403`; the admin resets their passwords (section 3). |
 
@@ -66,6 +74,8 @@ Logout is client-side (delete the token). The token is a single JWT that lasts 8
 | --- | --- | --- | --- |
 | Staff `/admin/staff` | Admin | Lists staff with filters; create, edit, deactivate, reactivate, reset password | Table shows name, role, department, email, phones, salary, active status. Create form: role (Doctor/Receptionist/Pharmacist), email, first password, Person fields, salary; doctors also need department and appointment duration in minutes. Edit uses the same form without role and password. If deactivating a doctor or changing their appointment duration is refused, shows the list of upcoming appointments. |
 | Departments `/admin/departments` | Admin | List, add, edit, delete departments | name, consultation fee |
+| Patients `/admin/patients` | Admin | Search all patients and filter by account status | Table shows name, email, account status, ID/passport, phones, date of birth. Search box (name, email, phone, national ID or passport) and a status filter (Active, Deactivated, No account). No medical data. |
+| Patient detail `/admin/patients/[id]` | Admin | Edit contact details and the login email, deactivate or reactivate the login, read the medical history | Person fields; email and the Deactivate/Activate button only when the patient has an account. Medical history read-only, from `GET /patients/{id}/medical-history` (section 6). No password reset. |
 | Working hours `/admin/doctors/[id]/schedule` | Admin | Weekly grid for one doctor: per day on/off plus start and end time, saved in one click | doctor id; up to 7 rows of day, start, end. If the save is rejected, shows the list of conflicting appointments. |
 
 ### Endpoints
@@ -78,6 +88,10 @@ Logout is client-side (delete the token). The token is a single JWT that lasts 8
 | `PUT /admin/staff/{id}` | Admin | same as create without `role` and `password` | `200` with the full record. `409` on duplicate email or national ID/passport. Changing a doctor's `appointmentDurationMinutes` is refused with `409` while the doctor has upcoming booked or checked-in appointments; the error lists them in `appointments`. |
 | `POST /admin/staff/{id}/deactivate`, `/activate` | Admin | none | `204`. Blocks or restores login (Identity lockout). Records stay because appointments reference them; no hard delete. Deactivating a doctor is refused with `409` while they have upcoming booked or checked-in appointments, listed in `appointments`. A deactivated doctor drops out of `GET /doctors` and has no free slots. |
 | `POST /admin/staff/{id}/reset-password` | Admin | `newPassword` | `204`. `400` if it breaks the password rule. |
+| `GET /admin/patients?search=&accountStatus=&page=&pageSize=` | Admin | query only | Paged `{ id, fullName, email, accountStatus, nationalId, passportNumber, gender, dateOfBirth, country, governorate, phoneNumbers }`, sorted by name. `search` matches name, email, national ID, passport or phone. `accountStatus` filters by `Active`, `Deactivated` or `NoAccount` (`400` for anything else). A walk-in without a login has `email: null` and `NoAccount`. No medical data. |
+| `GET /admin/patients/{id}` | Admin | none | Person fields + `id, rowVersion, account`. `account` is `{ email, status }` with status `Active` or `Deactivated`, or null when the patient has no login. `404` if not found. |
+| `PUT /admin/patients/{id}` | Admin | Person fields + `email?, rowVersion` | `200` with the same shape as `GET`. Leave `email` out (or null) to keep the login email. A new email is also the new login name, so the patient logs in with it from then on. The record and the email are saved together or not at all. `422` if an email is sent for a patient with no login; no account is created here. `409` if stale, if the email already has an account, or if the national ID or passport belongs to someone else (with `patientId`). |
+| `POST /admin/patients/{id}/deactivate`, `/activate` | Admin | none | `204`. Blocks or restores the patient's login (Identity lockout), as for staff. The patient record, appointments, receipts and medical history don't change; booked appointments stay booked. Repeating the call for the current state also returns `204`. `422` if the patient has no login, `404` if not found. A token already issued keeps working until it expires. |
 | `GET /departments` | Any logged in | none | `[{ id, name, consultationFee }]`, sorted by name; also used by the booking screens |
 | `POST /departments` | Admin | `name, consultationFee` | `201` with the department. `409` if the name already exists. |
 | `PUT /departments/{id}` | Admin | `name, consultationFee` | `200` with the department. `409` if the name already exists. |
@@ -108,7 +122,7 @@ Logout is client-side (delete the token). The token is a single JWT that lasts 8
 | `GET /patients/{id}` | Receptionist, Admin | none | Contact-only record |
 | `PUT /patients/{id}` | Receptionist | Person fields + `rowVersion` | `200` with the contact-only record. `409` if stale, or if the ID belongs to someone else (with `patientId`). |
 
-Contact-only shape: `{ id, fullName, firstName, lastName, nationalId, passportNumber, gender, dateOfBirth, country, governorate, phoneNumbers[], rowVersion }`.
+Contact-only shape: `{ id, fullName, firstName, lastName, nationalId, passportNumber, gender, dateOfBirth, country, governorate, phoneNumbers[], rowVersion }`. The admin's patient pages use `/admin/patients` (section 3), which adds the login email and account status.
 
 ## 5. Appointments (Sprints 5 and 6)
 
