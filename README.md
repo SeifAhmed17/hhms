@@ -96,7 +96,7 @@ Our SQL Server database has 14 main tables, plus the standard ASP.NET Core Ident
 
 | Group | Table | Columns |
 |---|---|---|
-| People | **Person** | Id, FirstName, LastName, NationalId, PassportNumber, Gender, DateOfBirth, Country, Governorate |
+| Persons | **Person** | Id, FirstName, LastName, NationalId, PassportNumber, Gender, DateOfBirth, Country, Governorate |
 | | **PhoneNumber** | Id, Number, PersonId |
 | | **ApplicationUser** | Id, Email, PasswordHash, UserType *(ASP.NET Core Identity)* |
 | Roles | **Doctor** | Id, UserId, PersonId, DepartmentId, AppointmentDurationMinutes, Salary |

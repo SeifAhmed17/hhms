@@ -22,7 +22,7 @@ namespace HHMS.Api.Services
             var nationalId = Clean(req.NationalId);
             var passport = Clean(req.PassportNumber);
 
-            var existing = await _uow.People.FindByIdentityAsync(nationalId, passport);
+            var existing = await _uow.Persons.FindByIdentityAsync(nationalId, passport);
             if (existing is not null)
                 throw await IdentityTakenAsync(existing);
 
@@ -41,7 +41,7 @@ namespace HHMS.Api.Services
                 person.PhoneNumbers.Add(new ClsPhoneNumber { Number = number.Trim() });
 
             var patient = new ClsPatient { Person = person };
-            await _uow.People.AddAsync(person);
+            await _uow.Persons.AddAsync(person);
             await _uow.Patients.AddAsync(patient);
             await SaveAsync();
 
@@ -143,7 +143,7 @@ namespace HHMS.Api.Services
             person.DateOfBirth = req.DateOfBirth!.Value;
             person.Country = req.Country!.Value;
             person.Governorate = req.Governorate;
-            await _uow.People.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
             _uow.Patients.MarkChanged(patient);
 
             await SaveAsync();
@@ -195,7 +195,7 @@ namespace HHMS.Api.Services
             var nationalId = Clean(req.NationalId);
             var passport = Clean(req.PassportNumber);
 
-            var other = await _uow.People.FindOtherByIdentityAsync(nationalId, passport, patient.PersonId);
+            var other = await _uow.Persons.FindOtherByIdentityAsync(nationalId, passport, patient.PersonId);
             if (other is not null)
                 throw await IdentityTakenAsync(other);
 
@@ -208,7 +208,7 @@ namespace HHMS.Api.Services
             person.DateOfBirth = req.DateOfBirth!.Value;
             person.Country = req.Country!.Value;
             person.Governorate = req.Governorate;
-            await _uow.People.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
             _uow.Patients.MarkChanged(patient);
         }
 
