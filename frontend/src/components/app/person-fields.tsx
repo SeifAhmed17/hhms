@@ -1,12 +1,22 @@
-import { Plus, Trash2 } from "lucide-react";
-import type { Gender, PersonFields } from "@/api";
+import { Plus, Trash2 } from "@/components/ui/icons";
+import {
+  COUNTRIES,
+  GOVERNORATES,
+  type Gender,
+  type Governorate,
+  type PersonFields,
+} from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "./common";
 
-export type PersonForm = PersonFields & { idType: "national" | "passport" };
+export type PersonForm = Omit<PersonFields, "governorate"> & {
+  governorate: Governorate | "";
+  idType: "national" | "passport";
+};
 
+// أنشئ بيانات البداية الفارغة لنموذج الشخص.
 export const emptyPerson = (): PersonForm => ({
   firstName: "",
   lastName: "",
@@ -20,6 +30,7 @@ export const emptyPerson = (): PersonForm => ({
   idType: "national",
 });
 
+// جهّز بيانات النموذج للإرسال بعد إزالة المسافات والحقول غير المستخدمة.
 export function toPersonFields(f: PersonForm): PersonFields {
   return {
     firstName: f.firstName.trim(),
@@ -30,12 +41,13 @@ export function toPersonFields(f: PersonForm): PersonFields {
       : {}),
     gender: f.gender,
     dateOfBirth: f.dateOfBirth,
-    country: f.country.trim(),
-    ...(f.governorate?.trim() ? { governorate: f.governorate.trim() } : {}),
+    country: f.country,
+    ...(f.country === "Egypt" && f.governorate ? { governorate: f.governorate } : {}),
     phoneNumbers: f.phoneNumbers.map((p) => p.trim()).filter(Boolean),
   };
 }
 
+// حوّل بيانات الشخص المحفوظة إلى شكل النموذج، مع قيم فارغة للحقول الناقصة.
 export function fromPerson(p: PersonFields): PersonForm {
   return {
     ...p,
@@ -47,6 +59,7 @@ export function fromPerson(p: PersonFields): PersonForm {
   };
 }
 
+// يعرض الحقل مع عنوانه والتلميح ورسائل الخطأ المرتبطة به.
 export function Field({
   id,
   label,
@@ -80,6 +93,7 @@ export function Field({
   );
 }
 
+// يتيح اختيار قيمة واحدة، مثل نوع الهوية أو النوع.
 function ChoiceGroup({
   label,
   value,
@@ -116,6 +130,7 @@ function ChoiceGroup({
   );
 }
 
+// يعرض نموذج الشخص؛ Formik في المكوّن الأب يملك القيم، وonChange يبلّغه بكل تعديل.
 export function PersonFieldsEditor({
   value,
   onChange,
@@ -130,7 +145,7 @@ export function PersonFieldsEditor({
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) =>
     onChange({ ...value, [k]: v });
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 w-full">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="firstName" label="First name" required errors={errors["firstName"]}>
           <Input
@@ -231,20 +246,49 @@ export function PersonFieldsEditor({
           />
         </Field>
         <Field id="country" label="Country" required errors={errors["country"]}>
-          <Input
+          <select
             id="country"
-            value={value.country}
-            onChange={(e) => set("country", e.target.value)}
             autoComplete="country-name"
-          />
+            value={value.country}
+            onChange={(event) => {
+              const country = COUNTRIES.find((item) => item === event.target.value);
+              if (country) {
+                onChange({
+                  ...value,
+                  country,
+                  governorate: country === "Egypt" ? value.governorate : "",
+                });
+              }
+            }}
+            className="h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+          >
+            {COUNTRIES.map((country) => (
+              <option key={country} value={country}>
+                {country.replace(/([a-z])([A-Z])/g, "$1 $2")}
+              </option>
+            ))}
+          </select>
         </Field>
-        <Field id="governorate" label="Governorate" errors={errors["governorate"]}>
-          <Input
-            id="governorate"
-            value={value.governorate}
-            onChange={(e) => set("governorate", e.target.value)}
-          />
-        </Field>
+        {value.country === "Egypt" && (
+          <Field id="governorate" label="Governorate" errors={errors["governorate"]}>
+            <select
+              id="governorate"
+              value={value.governorate}
+              onChange={(event) => {
+                const governorate = GOVERNORATES.find((item) => item === event.target.value);
+                set("governorate", governorate ?? "");
+              }}
+              className="h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+            >
+              <option value="">Select a governorate</option>
+              {GOVERNORATES.map((governorate) => (
+                <option key={governorate} value={governorate}>
+                  {governorate.replace(/([a-z])([A-Z])/g, "$1 $2")}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
       </div>
 
       <div>

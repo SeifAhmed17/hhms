@@ -1,4 +1,4 @@
-import type { Prescription } from "@/api";
+import type { Prescription } from "@/api/types";
 import { fmtDateTime } from "@/lib/format";
 import { PrescriptionBadge } from "./badges";
 

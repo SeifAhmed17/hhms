@@ -2,7 +2,7 @@
 
 The patient-facing web application for the **Hurghada Hospital Management System (HHMS)**. It provides account access and a responsive portal for patients to manage appointments, medical history, prescriptions, profile information, and receipts.
 
-The frontend is built with React and Vite. It can run entirely with an included mock API, or connect to a HHMS REST API through environment variables.
+The frontend is built with React and Vite. It connects to a HHMS REST API using environment variables.
 
 ## Features
 
@@ -14,7 +14,6 @@ The frontend is built with React and Vite. It can run entirely with an included 
 - Prescription browsing
 - Receipt browsing
 - Responsive patient portal layout
-- Mock API support for local development
 - Toast notifications, loading states, form validation, and API error handling
 
 ## Tech Stack
@@ -23,12 +22,12 @@ The frontend is built with React and Vite. It can run entirely with an included 
 - TypeScript 5
 - Vite 8
 - React Router 7
-- TanStack React Query 5
+- Axios
 - Tailwind CSS 4
 - Formik and Yup
 - Vitest and Testing Library
-- Sonner
-- Lucide React
+- React Toastify
+- React Icons
 
 ## Getting Started
 
@@ -51,7 +50,7 @@ npm run dev
 
 Vite will print the local development URL in the terminal, usually `http://localhost:5173`.
 
-The application uses mock data by default, so no backend is required for local development.
+The application requires a running HHMS API. Set `VITE_API_BASE_URL` to the API's base URL.
 
 ## Configuration
 
@@ -59,19 +58,16 @@ Create a `.env.local` file in the project root when configuration differs from t
 
 ```env
 VITE_API_BASE_URL=/api/v1
-VITE_USE_MOCKS=true
 ```
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | `/api/v1` | Base URL for the HHMS REST API |
-| `VITE_USE_MOCKS` | `true` | Set to `false` to disable the mock API and use the REST API |
 
 For example, to connect to a backend running locally:
 
 ```env
 VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_USE_MOCKS=false
 ```
 
 Restart the Vite development server after changing environment variables.
@@ -113,13 +109,13 @@ Unknown routes render a not-found page.
 
 ```text
 src/
-  api/             API client, endpoint definitions, types, and mock responses
+  api/             Shared request and response types
   components/
     app/           HHMS application components and flows
     ui/            Reusable interface primitives
   hooks/           Reusable React hooks
-  lib/             Authentication, validation, formatting, and utilities
-  routes/          Page and route components
+  lib/             Shared Axios instance, authentication, validation, and utilities
+  routes/          Pages and route components that call the shared API instance
   test/            Vitest and Testing Library tests
   App.tsx          Application routes and providers
   main.tsx         React entry point
@@ -131,12 +127,6 @@ src/
 Authentication state is stored in browser `localStorage` under the `hhms.token` and `hhms.user` keys. The application sends the stored token in the `Authorization: Bearer` header when using the REST API.
 
 An authenticated session is refreshed from `/auth/me` when the application loads. Invalid or expired sessions are cleared and redirect to `/login`.
-
-## Mock API
-
-Mock mode is enabled by default and is implemented in `src/api/mock.ts`. It supports local authentication and the primary patient data flows without an external backend.
-
-Set `VITE_USE_MOCKS=false` to use the API client from `src/api/client.ts` instead.
 
 ## Production Build
 

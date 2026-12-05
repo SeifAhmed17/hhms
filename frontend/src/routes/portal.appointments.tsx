@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus } from "lucide-react";
-import { toast } from "sonner";
-import { appointments, type AppointmentSummary } from "@/api";
+import { CalendarPlus } from "@/components/ui/icons";
+import { toast } from "@/components/ui/toast";
+import type { AppointmentSummary, Paged } from "@/api/types";
+import { api } from "@/lib/api";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { handleApiError } from "@/lib/api-errors";
 import { AppointmentBadge, PaidBadge } from "@/components/app/badges";
@@ -22,16 +22,36 @@ export default function MyAppointments() {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [page, setPage] = useState(1);
   const [cancelling, setCancelling] = useState<AppointmentSummary | null>(null);
-  const qc = useQueryClient();
+  const [results, setResults] = useState<Paged<AppointmentSummary>>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [reload, setReload] = useState(0);
   const now = useMemo(() => new Date().toISOString(), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const q = useQuery({
-    queryKey: ["appointments", "mine", tab, page],
-    queryFn: () =>
-      appointments.mine(
-        tab === "upcoming" ? { from: now, page, pageSize: 10 } : { to: now, page, pageSize: 10 },
-      ),
-  });
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setHasError(false);
+    const res = api
+      .get<Paged<AppointmentSummary>>("/appointments/mine", {
+        params:
+          tab === "upcoming" ? { from: now, page, pageSize: 20 } : { to: now, page, pageSize: 10 },
+      })
+      .then(({ data: response }) => {
+        console.log(response);
+        if (active) setResults(response);
+      })
+      .catch(() => {
+        if (active) setHasError(true);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [tab, page, now, reload]);
 
   return (
     <>
@@ -70,11 +90,22 @@ export default function MyAppointments() {
         ))}
       </div>
 
-      {q.isLoading ? (
+      {isLoading ? (
         <Panel>
           <SkeletonRows rows={3} />
         </Panel>
-      ) : !q.data?.items.length ? (
+      ) : hasError ? (
+        <Panel className="p-5">
+          <p className="text-sm text-destructive">Appointments could not be loaded.</p>
+          <Button
+            className="mt-3"
+            variant="outline"
+            onClick={() => setReload((value) => value + 1)}
+          >
+            Try again
+          </Button>
+        </Panel>
+      ) : !results?.items.length ? (
         <Panel>
           <EmptyState
             title={tab === "upcoming" ? "No upcoming appointments" : "No past appointments"}
@@ -93,12 +124,12 @@ export default function MyAppointments() {
       ) : (
         <>
           <ul className="space-y-3">
-            {q.data.items.map((a) => (
+            {results.items.map((a) => (
               <li key={a.id} className="rounded-lg border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="tnum font-medium">
-                      {fmtDate(a.appointmentDateTime)} · {fmtTime(a.appointmentDateTime)}
+                      {fmtDate(a.appointmentDateTime)} . {fmtTime(a.appointmentDateTime)}
                     </p>
                     <p className="mt-0.5 text-sm text-fg-secondary">
                       {a.doctor.fullName} · {a.doctor.departmentName}
@@ -124,9 +155,9 @@ export default function MyAppointments() {
           </ul>
           <Panel className="mt-3 border-0 bg-transparent">
             <Pager
-              page={q.data.page}
-              pageSize={q.data.pageSize}
-              totalCount={q.data.totalCount}
+              page={results.page}
+              pageSize={results.pageSize}
+              totalCount={results.totalCount}
               onPage={setPage}
             />
           </Panel>
@@ -146,12 +177,14 @@ export default function MyAppointments() {
         onConfirm={async () => {
           if (!cancelling) return;
           try {
-            await appointments.cancel(cancelling.id, { rowVersion: cancelling.rowVersion });
+            await api.post(`/appointments/${cancelling.id}/cancel`, {
+              rowVersion: cancelling.rowVersion,
+            });
             toast.success("Appointment cancelled.");
           } catch (e) {
             handleApiError(e);
           } finally {
-            qc.invalidateQueries({ queryKey: ["appointments"] });
+            setReload((value) => value + 1);
           }
         }}
       />

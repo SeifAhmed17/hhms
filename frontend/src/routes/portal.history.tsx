@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { patients, prescriptions } from "@/api";
+import { useEffect, useState } from "react";
+import type { MedicalHistory, Prescription } from "@/api/types";
+import { api } from "@/lib/api";
 import { bloodTypeLabel, fmtDateTime } from "@/lib/format";
 import { AppointmentBadge, DangerPill } from "@/components/app/badges";
 import { EmptyState, PageHeader, Panel, SkeletonRows } from "@/components/app/common";
@@ -9,15 +9,66 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/app/modal";
 
 export default function HistoryPage() {
-  const q = useQuery({ queryKey: ["history", "me"], queryFn: patients.myHistory });
+  const [history, setHistory] = useState<MedicalHistory>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [rxId, setRxId] = useState<string | null>(null);
-  const rx = useQuery({
-    queryKey: ["prescription", rxId],
-    queryFn: () => prescriptions.get(rxId!),
-    enabled: !!rxId,
-  });
+  const [prescription, setPrescription] = useState<Prescription>();
+  const [prescriptionLoading, setPrescriptionLoading] = useState(false);
+  const [prescriptionError, setPrescriptionError] = useState(false);
+  const [prescriptionRetry, setPrescriptionRetry] = useState(0);
 
-  if (q.isLoading)
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setHasError(false);
+    api
+      .get<MedicalHistory>("/patients/me/medical-history")
+      .then(({ data: response }) => {
+        if (active) setHistory(response);
+      })
+      .catch(() => {
+        if (active) setHasError(true);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [retry]);
+
+  useEffect(() => {
+    if (!rxId) {
+      setPrescription(undefined);
+      setPrescriptionLoading(false);
+      return;
+    }
+
+    let active = true;
+    setPrescription(undefined);
+    setPrescriptionLoading(true);
+    setPrescriptionError(false);
+    api
+      .get<Prescription>(`/prescriptions/${rxId}`)
+      .then(({ data: response }) => {
+        if (active) setPrescription(response);
+      })
+      .catch(() => {
+        if (active) setPrescriptionError(true);
+      })
+      .finally(() => {
+        if (active) setPrescriptionLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [rxId, prescriptionRetry]);
+
+  if (isLoading)
     return (
       <>
         <PageHeader title="Medical history" />
@@ -26,8 +77,20 @@ export default function HistoryPage() {
         </Panel>
       </>
     );
-  if (!q.data) return null;
-  const { background: b, visits } = q.data;
+  if (hasError || !history) {
+    return (
+      <>
+        <PageHeader title="Medical history" />
+        <Panel className="p-5">
+          <p className="text-sm text-destructive">Medical history could not be loaded.</p>
+          <Button className="mt-3" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+            Try again
+          </Button>
+        </Panel>
+      </>
+    );
+  }
+  const { background: b, visits } = history;
 
   const bg: [string, string | undefined][] = [
     ["Chronic diseases", b.chronicDiseases],
@@ -126,7 +189,24 @@ export default function HistoryPage() {
         title="Prescription"
         side="right"
       >
-        {rx.data ? <PrescriptionView rx={rx.data} /> : <SkeletonRows rows={4} className="p-0" />}
+        {prescriptionLoading ? (
+          <SkeletonRows rows={4} className="p-0" />
+        ) : prescriptionError ? (
+          <div>
+            <p className="text-sm text-destructive">Prescription could not be loaded.</p>
+            <Button
+              className="mt-3"
+              variant="outline"
+              onClick={() => setPrescriptionRetry((value) => value + 1)}
+            >
+              Try again
+            </Button>
+          </div>
+        ) : prescription ? (
+          <PrescriptionView rx={prescription} />
+        ) : (
+          <SkeletonRows rows={4} className="p-0" />
+        )}
       </Modal>
     </>
   );

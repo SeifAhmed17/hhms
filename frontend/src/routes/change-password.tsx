@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { toast } from "sonner";
-import { auth } from "@/api";
+import { toast } from "@/components/ui/toast";
 import { LANDING, useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
 import { handleApiError } from "@/lib/api-errors";
 import { passwordValidation } from "@/lib/validation";
 import { AuthLayout } from "@/components/app/auth-layout";
@@ -33,7 +33,10 @@ export default function ChangePasswordPage() {
   async function submit(values: { current: string; next: string; confirm: string }) {
     setApiErrors({});
     try {
-      await auth.changePassword({ currentPassword: values.current, newPassword: values.next });
+      await api.post("/auth/change-password", {
+        currentPassword: values.current,
+        newPassword: values.next,
+      });
       const me = await refresh();
       toast.success("Password changed.");
       if (me) navigate(LANDING[me.role], { replace: true });

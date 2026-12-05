@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Printer } from "lucide-react";
-import { receipts, type Receipt } from "@/api";
+import { useEffect, useState } from "react";
+import { Printer } from "@/components/ui/icons";
+import type { Paged, Receipt } from "@/api/types";
+import { api } from "@/lib/api";
 import { fmtDate, fmtEGP } from "@/lib/format";
 import { EmptyState, PageHeader, Pager, Panel, SkeletonRows } from "@/components/app/common";
 import { ReceiptView } from "@/components/app/receipt-view";
@@ -11,18 +11,47 @@ import { Modal } from "@/components/app/modal";
 export default function ReceiptsPage() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<Receipt | null>(null);
-  const q = useQuery({
-    queryKey: ["receipts", "mine", page],
-    queryFn: () => receipts.mine({ page, pageSize: 20 }),
-  });
+  const [results, setResults] = useState<Paged<Receipt>>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setHasError(false);
+
+    api
+      .get<Paged<Receipt>>("/receipts/mine", { params: { page, pageSize: 20 } })
+      .then(({ data: response }) => {
+        if (active) setResults(response);
+      })
+      .catch(() => {
+        if (active) setHasError(true);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [page, retry]);
 
   return (
     <>
       <PageHeader title="My receipts" />
       <Panel>
-        {q.isLoading ? (
+        {isLoading ? (
           <SkeletonRows rows={4} />
-        ) : !q.data?.items.length ? (
+        ) : hasError ? (
+          <div className="p-5">
+            <p className="text-sm text-destructive">Receipts could not be loaded.</p>
+            <Button className="mt-3" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+              Try again
+            </Button>
+          </div>
+        ) : !results?.items.length ? (
           <EmptyState
             title="No receipts yet"
             description="Receipts appear here after you pay at reception."
@@ -30,7 +59,7 @@ export default function ReceiptsPage() {
         ) : (
           <>
             <ul className="divide-y">
-              {q.data.items.map((r) => (
+              {results.items.map((r) => (
                 <li key={r.id}>
                   <button
                     onClick={() => setOpen(r)}
@@ -50,9 +79,9 @@ export default function ReceiptsPage() {
               ))}
             </ul>
             <Pager
-              page={q.data.page}
-              pageSize={q.data.pageSize}
-              totalCount={q.data.totalCount}
+              page={results.page}
+              pageSize={results.pageSize}
+              totalCount={results.totalCount}
               onPage={setPage}
             />
           </>

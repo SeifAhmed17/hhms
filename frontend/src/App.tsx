@@ -1,11 +1,9 @@
-import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Component, type ReactNode } from "react";
 import { useEffect } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
 import { TbReload } from "react-icons/tb";
 import { AuthProvider } from "@/lib/auth";
-import { reportLovableError } from "@/lib/lovable-error-reporting";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
 import PatientShell from "@/routes/portal";
 import PortalIndex from "@/routes/portal.index";
 import AppointmentsPage from "@/routes/portal.appointments";
@@ -18,8 +16,13 @@ import ChangePasswordPage from "@/routes/change-password";
 import IndexPage from "@/routes/index";
 import LoginPage from "@/routes/login";
 import SignupPage from "@/routes/signup";
-
-const queryClient = new QueryClient();
+import ReceptionShell from "@/components/app/reception-shell";
+import ReceptionCheckInPage from "@/routes/reception.checkin";
+import ReceptionBookPage from "@/routes/reception.book";
+import ReceptionPatientsPage from "@/routes/reception.patients";
+import ReceptionPatientPage from "@/routes/reception.patient";
+import ReceptionWalkInPage from "@/routes/reception.walk-in";
+import ReceptionContactInfoPage from "@/routes/reception.contact-info";
 
 const routeMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -62,20 +65,47 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: "My receipts — HHMS",
     description: "Receipts for your paid hospital consultations.",
   },
+  "/reception/checkin": {
+    title: "Patient check-in — HHMS",
+    description: "Check in patients and manage today's hospital appointments.",
+  },
+  "/reception/book": {
+    title: "Book for a patient — HHMS",
+    description: "Schedule an appointment on behalf of a patient.",
+  },
+  "/reception/patients": {
+    title: "Find a patient — HHMS",
+    description: "Search the patient directory by name, phone, or identity document.",
+  },
+  "/reception/patients/new": {
+    title: "Walk-in registration — HHMS",
+    description: "Register a new walk-in patient at Hurghada Hospital.",
+  },
+  "/reception/contact-info": {
+    title: "Patient contact information — HHMS",
+    description: "Review and update a patient's contact information.",
+  },
 };
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <ErrorBoundary>
-            <RouteMetadata />
-            <Routes>
+    <AuthProvider>
+      <BrowserRouter>
+        <ErrorBoundary>
+          <RouteMetadata />
+          <Routes>
               <Route path="/" element={<IndexPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/change-password" element={<ChangePasswordPage />} />
+              <Route path="/reception" element={<ReceptionShell />}>
+                <Route path="checkin" element={<ReceptionCheckInPage />} />
+                <Route path="book" element={<ReceptionBookPage />} />
+                <Route path="patients" element={<ReceptionPatientsPage />} />
+                <Route path="patients/new" element={<ReceptionWalkInPage />} />
+                <Route path="patients/:patientId" element={<ReceptionPatientPage />} />
+                <Route path="contact-info" element={<ReceptionContactInfoPage />} />
+              </Route>
               <Route path="/portal" element={<PatientShell />}>
                 <Route index element={<PortalIndex />} />
                 <Route path="appointments" element={<AppointmentsPage />} />
@@ -86,21 +116,28 @@ export default function App() {
                 <Route path="receipts" element={<ReceiptsPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </ErrorBoundary>
-        </BrowserRouter>
-        <Toaster position="top-right" closeButton />
-      </AuthProvider>
-    </QueryClientProvider>
+          </Routes>
+        </ErrorBoundary>
+      </BrowserRouter>
+      <Toaster position="top-right" closeButton />
+    </AuthProvider>
   );
 }
 
 function RouteMetadata() {
   const { pathname } = useLocation();
-  const metadata = routeMetadata[pathname] ?? {
-    title: "404 Not Found — HHMS",
-    description: "The page you are looking for does not exist or has been moved.",
-  };
+  const patientDetail = /^\/reception\/patients\/[^/]+$/.test(pathname);
+  const metadata =
+    routeMetadata[pathname] ??
+    (patientDetail
+      ? {
+          title: "Patient contact record — HHMS",
+          description: "View a patient's contact details at Hurghada Hospital.",
+        }
+      : {
+          title: "404 Not Found — HHMS",
+          description: "The page you are looking for does not exist or has been moved.",
+        });
 
   useEffect(() => {
     document.title = metadata.title;
@@ -123,10 +160,6 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 
   static getDerivedStateFromError(error: Error) {
     return { error };
-  }
-
-  override componentDidCatch(error: Error, _info: ErrorInfo) {
-    reportLovableError(error, { boundary: "react_router_error_boundary" });
   }
 
   override render() {

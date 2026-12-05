@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "@/App";
-import { session } from "@/api";
+import { session } from "@/lib/session";
 
 describe("App routing", () => {
   beforeEach(() => {
@@ -11,9 +11,10 @@ describe("App routing", () => {
 
   afterEach(cleanup);
 
-  it("redirects an unauthenticated visit to the login page", async () => {
+  it("redirects unauthenticated users to login without demo credentials", async () => {
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
+    expect(screen.queryByText(/Demo mode/)).not.toBeInTheDocument();
   });
 });

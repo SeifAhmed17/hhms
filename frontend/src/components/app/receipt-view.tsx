@@ -1,4 +1,4 @@
-import type { Receipt } from "@/api";
+import type { Receipt } from "@/api/types";
 import { fmtDateTime, fmtEGP } from "@/lib/format";
 
 export function ReceiptView({ r }: { r: Receipt }) {

@@ -13,16 +13,16 @@ import {
   User,
   X,
   KeyRound,
-  type LucideIcon,
-} from "lucide-react";
-import type { Role } from "@/api";
+} from "@/components/ui/icons";
+import type { IconComponent } from "@/components/ui/icons";
+import type { Role } from "@/api/types";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { NotAllowed } from "./not-allowed";
 
-type NavItem = { to: string; label: string; icon: LucideIcon };
+type NavItem = { to: string; label: string; icon: IconComponent };
 
 const PATIENT_NAV: NavItem[] = [
   { to: "/portal/book", label: "Book", icon: CalendarPlus },
