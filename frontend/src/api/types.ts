@@ -69,14 +69,9 @@ export type BloodType =
 export type AppointmentStatus = "Booked" | "CheckedIn" | "Completed" | "Cancelled";
 export type PrescriptionStatus = "Pending" | "Dispensed";
 export type PaymentMethod = "Cash" | "Card";
+export type AccountStatus = "Active" | "Deactivated" | "NoAccount";
 export type DayOfWeek =
-  | "Sunday"
-  | "Monday"
-  | "Tuesday"
-  | "Wednesday"
-  | "Thursday"
-  | "Friday"
-  | "Saturday";
+  "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
 
 export interface Paged<T> {
   items: T[];
@@ -102,8 +97,8 @@ export interface AuthUser {
   email: string;
   role: Role;
   displayName: string;
-  profileId: string;
-  mustChangePassword: boolean;
+  profileId: string | null;
+  mustChangePassword?: boolean;
 }
 export interface LoginResponse {
   token: string;
@@ -154,6 +149,26 @@ export interface ContactPatient extends PersonFields {
   id: string;
   fullName: string;
   rowVersion: string;
+}
+
+export interface AdminPatientRow {
+  id: string;
+  fullName: string;
+  email: string | null;
+  accountStatus: AccountStatus;
+  nationalId?: string;
+  passportNumber?: string;
+  gender: Gender;
+  dateOfBirth: string;
+  country: string;
+  governorate?: string;
+  phoneNumbers: string[];
+}
+
+export interface AdminPatientDetail extends PersonFields {
+  id: string;
+  rowVersion: string;
+  account: { email: string; status: Exclude<AccountStatus, "NoAccount"> } | null;
 }
 
 export interface Background {

@@ -10,6 +10,7 @@ import { Modal } from "@/components/app/modal";
 
 export default function ReceiptsPage() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [open, setOpen] = useState<Receipt | null>(null);
   const [results, setResults] = useState<Paged<Receipt>>();
   const [isLoading, setIsLoading] = useState(true);
@@ -22,7 +23,7 @@ export default function ReceiptsPage() {
     setHasError(false);
 
     api
-      .get<Paged<Receipt>>("/receipts/mine", { params: { page, pageSize: 20 } })
+      .get<Paged<Receipt>>("/receipts/mine", { params: { page, pageSize } })
       .then(({ data: response }) => {
         if (active) setResults(response);
       })
@@ -36,7 +37,7 @@ export default function ReceiptsPage() {
     return () => {
       active = false;
     };
-  }, [page, retry]);
+  }, [page, pageSize, retry]);
 
   return (
     <>
@@ -83,6 +84,11 @@ export default function ReceiptsPage() {
               pageSize={results.pageSize}
               totalCount={results.totalCount}
               onPage={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+              entityLabel="Receipts"
             />
           </>
         )}

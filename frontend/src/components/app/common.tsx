@@ -27,6 +27,19 @@ export function PageHeader({
   );
 }
 
+export function SiteFooter({ className }: { className?: string }) {
+  return (
+    <footer
+      className={cn(
+        "no-print border-t border-border bg-white px-4 py-4 text-center text-xs text-muted-foreground",
+        className,
+      )}
+    >
+      Hurghada Hospital Management System
+    </footer>
+  );
+}
+
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
@@ -101,19 +114,40 @@ export function Pager({
   pageSize,
   totalCount,
   onPage,
+  onPageSizeChange,
+  entityLabel,
 }: {
   page: number;
   pageSize: number;
   totalCount: number;
   onPage: (p: number) => void;
+  onPageSizeChange: (size: number) => void;
+  entityLabel: string;
 }) {
   const pages = Math.max(1, Math.ceil(totalCount / pageSize));
   if (totalCount === 0) return null;
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-border px-5 py-4 text-sm text-muted-foreground">
-      <span className="tnum">
-        {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
-      </span>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="tnum">
+          {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, totalCount)} of {totalCount}
+        </span>
+        <label className="flex items-center gap-2">
+          {entityLabel} per page
+          <select
+            value={pageSize}
+            onChange={(event) => onPageSizeChange(Number(event.target.value))}
+            className="h-9 rounded-lg border border-input bg-white px-2 text-sm text-foreground"
+            aria-label={`${entityLabel} per page`}
+          >
+            {[10, 20, 50].map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="flex items-center gap-1">
         <Button
           variant="outline"

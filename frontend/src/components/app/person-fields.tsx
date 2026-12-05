@@ -136,11 +136,13 @@ export function PersonFieldsEditor({
   onChange,
   errors,
   lockIdentity,
+  fixedLocations = false,
 }: {
   value: PersonForm;
   onChange: (v: PersonForm) => void;
   errors: Record<string, string[]>;
   lockIdentity?: boolean;
+  fixedLocations?: boolean;
 }) {
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) =>
     onChange({ ...value, [k]: v });
@@ -260,7 +262,11 @@ export function PersonFieldsEditor({
                 });
               }
             }}
-            className="h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+            className={
+              fixedLocations
+                ? "h-10 w-full rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+                : "h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+            }
           >
             {COUNTRIES.map((country) => (
               <option key={country} value={country}>
@@ -278,7 +284,11 @@ export function PersonFieldsEditor({
                 const governorate = GOVERNORATES.find((item) => item === event.target.value);
                 set("governorate", governorate ?? "");
               }}
-              className="h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+              className={
+                fixedLocations
+                  ? "h-10 w-full rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+                  : "h-11 w-full rounded-xl border border-border-strong bg-white px-4 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
+              }
             >
               <option value="">Select a governorate</option>
               {GOVERNORATES.map((governorate) => (

@@ -38,13 +38,26 @@ export const personValidationSchema = yup.object({
       "Date of birth cannot be in the future.",
       (value) => !value || value <= new Date().toISOString().slice(0, 10),
     ),
-  country: yup.string().oneOf([...COUNTRIES]).required("Country is required."),
+  country: yup
+    .string()
+    .oneOf([...COUNTRIES])
+    .required("Country is required."),
   governorate: yup.string().oneOf([...GOVERNORATES, ""]),
   phoneNumbers: yup
     .array()
     .of(yup.string().trim())
     .test("has-phone", "Enter at least one phone number.", (phones) =>
       Boolean(phones?.some((phone) => phone?.trim())),
+    )
+    .test("valid-phones", "Enter phone numbers using 7 to 15 digits.", (phones) =>
+      Boolean(
+        phones?.every((phone) => {
+          const value = phone?.trim() ?? "";
+          if (!value) return true;
+          const digits = value.replace(/\D/g, "");
+          return /^\+?[0-9\s()-]+$/.test(value) && digits.length >= 7 && digits.length <= 15;
+        }),
+      ),
     )
     .required(),
 });

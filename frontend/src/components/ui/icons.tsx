@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode, SVGProps } from "react";
 
 export type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+export type LucideIcon = IconComponent;
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -197,3 +198,53 @@ export function UsersRound(props: IconProps) {
 export function X(props: IconProps) {
   return <SvgIcon {...props}><path d="m6 6 12 12M18 6 6 18" /></SvgIcon>;
 }
+
+export function ArrowUpRight(props: IconProps) {
+  return <SvgIcon {...props}><path d="M7 17 17 7M7 7h10v10" /></SvgIcon>;
+}
+
+export function Building2(props: IconProps) {
+  return <SvgIcon {...props}><path d="M3 21h18M5 21V5l7-3v19m7 0V9l-7-2" /><path d="M8 7h1m-1 4h1m-1 4h1m8-3h1m-1 4h1" /></SvgIcon>;
+}
+
+export function Boxes(props: IconProps) {
+  return <SvgIcon {...props}><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 12 9 5 9-5M3 16l9 5 9-5M12 8v5" /></SvgIcon>;
+}
+
+export function CircleHelp(props: IconProps) {
+  return <SvgIcon {...props}><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.3-1.8 2.7m0 3h.01" /></SvgIcon>;
+}
+
+export function ClipboardPlus(props: IconProps) {
+  return <SvgIcon {...props}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4.5h6V7H9zM12 11v6m-3-3h6" /></SvgIcon>;
+}
+
+export function FileText(props: IconProps) {
+  return <SvgIcon {...props}><path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" /><path d="M14 3v5h5m-9 4h5m-5 4h5" /></SvgIcon>;
+}
+
+export function PackageSearch(props: IconProps) {
+  return <SvgIcon {...props}><path d="m12 3 8 4.5v7M4 7.5 12 12l8-4.5M12 12v8m-8-12.5V17l8 4 3-1.5" /><circle cx="18" cy="18" r="3" /><path d="m20.2 20.2 1.3 1.3" /></SvgIcon>;
+}
+
+export function RefreshCw(props: IconProps) {
+  return <SvgIcon {...props}><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2" /></SvgIcon>;
+}
+
+export function Save(props: IconProps) {
+  return <SvgIcon {...props}><path d="M5 3h12l4 4v14H3V5a2 2 0 0 1 2-2Z" /><path d="M7 3v6h10V3M7 21v-8h10v8" /></SvgIcon>;
+}
+
+export function Stethoscope(props: IconProps) {
+  return <SvgIcon {...props}><path d="M6 3v5a4 4 0 0 0 8 0V3m-10 0h4m4 0h4m-6 9v2a4 4 0 0 0 8 0v-1" /><circle cx="18" cy="10" r="2" /><path d="M18 12v5a4 4 0 0 1-8 0v-1" /></SvgIcon>;
+}
+
+export function UserRoundCheck(props: IconProps) {
+  return <SvgIcon {...props}><circle cx="10" cy="8" r="4" /><path d="M2 21c0-4 3-7 8-7 2 0 3.5.5 4.7 1.4m1.3 2.1 2 2 4-4" /></SvgIcon>;
+}
+
+export function UserRoundX(props: IconProps) {
+  return <SvgIcon {...props}><circle cx="10" cy="8" r="4" /><path d="M2 21c0-4 3-7 8-7m6 1 6 6m0-6-6 6" /></SvgIcon>;
+}
+
+export const Users = UsersRound;

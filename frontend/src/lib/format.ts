@@ -19,12 +19,35 @@ const ymdFmt = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-/** ISO UTC -> "04 Oct 2026" in Cairo time */
+function dateParts(ymd: string) {
+  const [year, month, day] = ymd.split("-").map(Number);
+  if (
+    year === undefined ||
+    month === undefined ||
+    day === undefined ||
+    ![year, month, day].every(Number.isFinite)
+  ) {
+    throw new RangeError(`Invalid date: ${ymd}`);
+  }
+  return { year, month, day };
+}
+
+function timeParts(hhmm: string) {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  if (
+    hour === undefined ||
+    minute === undefined ||
+    ![hour, minute].every(Number.isFinite)
+  ) {
+    throw new RangeError(`Invalid time: ${hhmm}`);
+  }
+  return { hour, minute };
+}
+
 export function fmtDate(iso?: string) {
   if (!iso) return "—";
   return dateFmt.format(new Date(iso));
 }
-/** ISO UTC -> "14:30" in Cairo time */
 export function fmtTime(iso?: string) {
   if (!iso) return "—";
   return timeFmt.format(new Date(iso));
@@ -33,30 +56,27 @@ export function fmtDateTime(iso?: string) {
   if (!iso) return "—";
   return `${fmtDate(iso)}, ${fmtTime(iso)}`;
 }
-/** Plain yyyy-MM-dd -> "04 Oct 2026" (no timezone shift) */
 export function fmtPlainDate(ymd?: string) {
   if (!ymd) return "—";
-  const [y, m, d] = ymd.split("-").map(Number);
+  const { year, month, day } = dateParts(ymd);
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: "UTC",
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }).format(new Date(Date.UTC(y, m - 1, d)));
+  }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 export function fmtEGP(n: number) {
   return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n)}\u2009EGP`;
 }
-/** Date instance -> yyyy-MM-dd in Cairo */
 export function cairoYmd(d: Date = new Date()) {
   return ymdFmt.format(d);
 }
 export function addDaysYmd(ymd: string, days: number) {
-  const [y, m, d] = ymd.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const { year, month, day } = dateParts(ymd);
+  const dt = new Date(Date.UTC(year, month - 1, day + days));
   return dt.toISOString().slice(0, 10);
 }
-/** Offset of Cairo from UTC in minutes at given instant */
 function cairoOffset(at: Date) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: TZ,
@@ -71,19 +91,22 @@ function cairoOffset(at: Date) {
   const asUtc = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"));
   return Math.round((asUtc - at.getTime()) / 60000);
 }
-/** Cairo wall time -> ISO UTC */
 export function cairoToIso(ymd: string, hhmm: string) {
-  const [y, m, d] = ymd.split("-").map(Number);
-  const [h, mi] = hhmm.split(":").map(Number);
-  const guess = Date.UTC(y, m - 1, d, h, mi);
+  const { year, month, day } = dateParts(ymd);
+  const { hour, minute } = timeParts(hhmm);
+  const guess = Date.UTC(year, month - 1, day, hour, minute);
   const off = cairoOffset(new Date(guess));
   return new Date(guess - off * 60000).toISOString();
 }
 export function ageFrom(ymd: string) {
-  const [y, m, d] = ymd.split("-").map(Number);
+  const { year, month, day } = dateParts(ymd);
   const now = new Date();
-  let a = now.getFullYear() - y;
-  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) a--;
+  let a = now.getFullYear() - year;
+  if (
+    now.getMonth() + 1 < month ||
+    (now.getMonth() + 1 === month && now.getDate() < day)
+  )
+    a--;
   return a;
 }
 export const bloodTypeLabel: Record<string, string> = {

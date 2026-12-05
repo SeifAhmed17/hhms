@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<(ContactPatient & { email: string })>();
+  const [profile, setProfile] = useState<ContactPatient & { email: string }>();
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -104,18 +104,22 @@ export default function ProfilePage() {
         title="My profile"
         description="Your contact details. Medical information is kept by your doctor."
       />
-      <Panel className="max-w-[720px] p-5 sm:p-6">
+      <Panel className="w-full max-w-4xl p-6 sm:p-8">
         {isLoading ? (
           <SkeletonRows rows={6} className="p-0" />
         ) : hasError || !profile ? (
           <div>
             <p className="text-sm text-destructive">Profile could not be loaded.</p>
-            <Button className="mt-3" variant="outline" onClick={() => setReload((value) => value + 1)}>
+            <Button
+              className="mt-3"
+              variant="outline"
+              onClick={() => setReload((value) => value + 1)}
+            >
               Try again
             </Button>
           </div>
         ) : (
-          <form onSubmit={formik.handleSubmit} className="space-y-5" noValidate>
+          <form onSubmit={formik.handleSubmit} className="space-y-6" noValidate>
             <Field id="email" label="Email" hint="To change your email, please visit reception.">
               <Input id="email" value={profile.email} readOnly disabled />
             </Field>

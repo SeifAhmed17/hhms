@@ -21,12 +21,14 @@ import { cn } from "@/lib/utils";
 export default function MyAppointments() {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [page, setPage] = useState(1);
+  const [pageSizes, setPageSizes] = useState({ upcoming: 20, past: 10 });
   const [cancelling, setCancelling] = useState<AppointmentSummary | null>(null);
   const [results, setResults] = useState<Paged<AppointmentSummary>>();
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reload, setReload] = useState(0);
   const now = useMemo(() => new Date().toISOString(), [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pageSize = pageSizes[tab];
 
   useEffect(() => {
     let active = true;
@@ -34,8 +36,7 @@ export default function MyAppointments() {
     setHasError(false);
     const res = api
       .get<Paged<AppointmentSummary>>("/appointments/mine", {
-        params:
-          tab === "upcoming" ? { from: now, page, pageSize: 20 } : { to: now, page, pageSize: 10 },
+        params: tab === "upcoming" ? { from: now, page, pageSize } : { to: now, page, pageSize },
       })
       .then(({ data: response }) => {
         console.log(response);
@@ -51,7 +52,7 @@ export default function MyAppointments() {
     return () => {
       active = false;
     };
-  }, [tab, page, now, reload]);
+  }, [tab, page, pageSize, now, reload]);
 
   return (
     <>
@@ -159,6 +160,11 @@ export default function MyAppointments() {
               pageSize={results.pageSize}
               totalCount={results.totalCount}
               onPage={setPage}
+              onPageSizeChange={(size) => {
+                setPageSizes((current) => ({ ...current, [tab]: size }));
+                setPage(1);
+              }}
+              entityLabel="Appointments"
             />
           </Panel>
         </>

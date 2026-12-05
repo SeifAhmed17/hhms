@@ -96,6 +96,7 @@ export default function SignupPage() {
       title="Create a patient account"
       subtitle="Staff accounts are created by the hospital administrator."
       wide
+      showFooter={false}
     >
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         <section className="space-y-4">

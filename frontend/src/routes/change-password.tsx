@@ -8,8 +8,9 @@ import { api } from "@/lib/api";
 import { handleApiError } from "@/lib/api-errors";
 import { passwordValidation } from "@/lib/validation";
 import { AuthLayout } from "@/components/app/auth-layout";
-import { InlineAlert, SubmitButton } from "@/components/app/common";
+import { SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/person-fields";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const changePasswordSchema = yup.object({
@@ -28,6 +29,8 @@ export default function ChangePasswordPage() {
 
   useEffect(() => {
     if (ready && !user) navigate("/login", { replace: true });
+    if (ready && user?.role !== "Patient")
+      navigate(user ? LANDING[user.role] : "/login", { replace: true });
   }, [ready, user, navigate]);
 
   async function submit(values: { current: string; next: string; confirm: string }) {
@@ -54,11 +57,6 @@ export default function ChangePasswordPage() {
   return (
     <AuthLayout title="Change password">
       <form onSubmit={formik.handleSubmit} className="space-y-4" noValidate>
-        {user?.mustChangePassword && (
-          <InlineAlert tone="warning" title="Please set a new password">
-            You signed in with a temporary password. Choose your own before continuing.
-          </InlineAlert>
-        )}
         <Field
           id="current"
           label="Current password"
@@ -118,9 +116,19 @@ export default function ChangePasswordPage() {
             onBlur={formik.handleBlur}
           />
         </Field>
-        <SubmitButton type="submit" loading={formik.isSubmitting} className="w-full">
-          Change password
-        </SubmitButton>
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={formik.isSubmitting}
+            onClick={() => navigate(user ? LANDING[user.role] : "/login", { replace: true })}
+          >
+            Cancel
+          </Button>
+          <SubmitButton type="submit" loading={formik.isSubmitting}>
+            Change password
+          </SubmitButton>
+        </div>
       </form>
     </AuthLayout>
   );

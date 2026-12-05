@@ -11,6 +11,7 @@ import { Modal } from "@/components/app/modal";
 
 export default function PrescriptionsPage() {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
   const [open, setOpen] = useState<Prescription | null>(null);
   const [results, setResults] = useState<Paged<Prescription>>();
   const [isLoading, setIsLoading] = useState(true);
@@ -23,7 +24,7 @@ export default function PrescriptionsPage() {
     setHasError(false);
 
     api
-      .get<Paged<Prescription>>("/prescriptions/mine", { params: { page, pageSize: 20 } })
+      .get<Paged<Prescription>>("/prescriptions/mine", { params: { page, pageSize } })
       .then(({ data: response }) => {
         if (active) setResults(response);
       })
@@ -37,7 +38,7 @@ export default function PrescriptionsPage() {
     return () => {
       active = false;
     };
-  }, [page, retry]);
+  }, [page, pageSize, retry]);
 
   return (
     <>
@@ -86,6 +87,11 @@ export default function PrescriptionsPage() {
               pageSize={results.pageSize}
               totalCount={results.totalCount}
               onPage={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+              entityLabel="Prescriptions"
             />
           </>
         )}

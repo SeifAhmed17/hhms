@@ -1,6 +1,6 @@
 namespace HHMS.Api.Models
 {
-    public class ClsPharmacist
+    public class ClsPharmacist : IStaffMember
     {
         public Guid Id { get; set; } = Guid.CreateVersion7();
 

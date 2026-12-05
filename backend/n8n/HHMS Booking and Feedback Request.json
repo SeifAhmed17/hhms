@@ -1,0 +1,488 @@
+{
+  "name": "HHMS Booking and Feedback Request",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hhms-booking",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "088e5c9c-a2df-40c4-8a49-168464cd8727",
+      "name": "Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "780d3bc2-684f-4e28-855c-31fa7d970bd8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "name",
+              "value": "={{ $json.body.patient.fullName }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "phone",
+              "value": "={{ String($json.body.patient.phone).replace(/\\D/g, '') }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "visit_time",
+              "value": "={{ $json.body.appointmentDateTime }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "booking_id",
+              "value": "={{ $json.body.appointmentId }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f28c4e1-11f9-4ddd-870f-f2c3dceb10ed",
+      "name": "Prepare Booking Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "appointmentBooked",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e306c3a5-f70e-469d-99fc-e792d541949e",
+      "name": "Is Booked Event",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk",
+          "mode": "list",
+          "cachedResultName": "HHMS-FeedBacks",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Ne00IR_mbdn2HrYL-zvk8t4gRs9c3UZRrxkHLtkWBk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "booking_id": "={{ $('Prepare Booking Data').item.json.booking_id }}",
+            "Name": "={{ $json.name }}",
+            "Phone": "={{ $json.phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "booking_id",
+              "displayName": "booking_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FeedBack",
+              "displayName": "FeedBack",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Result",
+              "displayName": "Result",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c4e3770a-2e90-4516-af41-bc30ff08ab69",
+      "name": "Save Booking to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        -16
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HW3phuhqdoRtXCEU",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1454891157710846",
+        "recipientPhoneNumber": "={{ $('Prepare Booking Data').item.json.phone }}",
+        "textBody": "=Hello {{ $('Prepare Booking Data').item.json.name }}, your appointment is confirmed for {{ $('Prepare Booking Data').item.json.visit_time }}. Booking ID: {{ $('Prepare Booking Data').item.json.booking_id }}.",
+        "additionalFields": {}
+      },
+      "id": "39abda56-a342-406b-b87c-75d479e19fcd",
+      "name": "Send Booking Confirmation",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        -16
+      ],
+      "webhookId": "babd464d-3a88-4b13-b24e-21e206f49f1c",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "t6ptshIyHpAoYtX2",
+          "name": "WhatsApp account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "739e594b-223e-4562-8913-eed9c7b2c1a3",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ DateTime.fromISO($('Prepare Booking Data').item.json.visit_time).plus({minutes:0}).toISO() }}"
+      },
+      "id": "ba2adcfc-0575-498f-9d19-a3ad30b3a146",
+      "name": "Wait Until 1 Hour After Visit",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        -192
+      ],
+      "webhookId": "e40d6c34-f1e1-426a-86b9-f233a4c6c01c"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1454891157710846",
+        "recipientPhoneNumber": "={{ $('Prepare Booking Data').item.json.phone }}",
+        "textBody": "Thanks for visiting. Please rate your visit from 1 to 5, and tell us if there was any problem.",
+        "additionalFields": {}
+      },
+      "id": "fe3ffa35-2188-45f7-a554-15413c006502",
+      "name": "Send Feedback Request",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1536,
+        -16
+      ],
+      "webhookId": "1446dbe7-eb3a-4980-811b-b9e60bce99d0",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "t6ptshIyHpAoYtX2",
+          "name": "WhatsApp account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "bf96ac0f-6d6b-49de-ba8d-f58aea321a71",
+      "name": "Respond OK (Not Booked)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        848,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1454891157710846",
+        "recipientPhoneNumber": "={{ $('Prepare Booking Data').item.json.phone }}",
+        "textBody": "=Hi {{ $('Booking Webhook').item.json.body.patient.fullName }}, your appointment (ID: {{ $('Booking Webhook').item.json.body.appointmentId }}) with {{ $('Booking Webhook').item.json.body.doctorName }} has been cancelled. Could you tell us why you decided to cancel? Your feedback helps us improve.",
+        "additionalFields": {}
+      },
+      "id": "bc721d94-f135-4051-bcad-1acac1cbf1f0",
+      "name": "Send Why is canceld",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        608,
+        272
+      ],
+      "webhookId": "4856d19a-4cd0-4516-94c9-f8acc8950bfa",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "t6ptshIyHpAoYtX2",
+          "name": "WhatsApp account 5"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Booking Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "hhms.app.n8n.cloud",
+            "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+            "content-length": "249",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "en-US,en;q=0.9",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "156.202.229.12",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "EG",
+            "cf-ray": "a64c593b6a2cf940-MXP",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "origin": "https://www.google.com.eg",
+            "priority": "u=1, i",
+            "referer": "https://www.google.com.eg/",
+            "sec-ch-ua": "\"Chromium\";v=\"158\", \"Not.A/Brand\";v=\"24\", \"Google Chrome\";v=\"158\"",
+            "sec-ch-ua-mobile": "?0",
+            "sec-ch-ua-platform": "\"Windows\"",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "cross-site",
+            "x-forwarded-for": "156.202.229.12, 172.69.68.90",
+            "x-forwarded-host": "hhms.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-86-846d9c6d66-fghpg",
+            "x-is-trusted": "yes",
+            "x-real-ip": "156.202.229.12"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "event": "cancel",
+            "appointmentId": "APT-1001",
+            "appointmentDateTime": "2026-12-05T14:30:00Z",
+            "doctorName": "Dr. Ahmed Mansour",
+            "departmentName": "Cardiology",
+            "patient": {
+              "fullName": "Marwan Saber",
+              "email": "marwan.test@example.com",
+              "phone": "+201119470160"
+            }
+          },
+          "webhookUrl": "https://hhms.app.n8n.cloud/webhook/hhms-booking",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Booking Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Booking Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Booking Data": {
+      "main": [
+        [
+          {
+            "node": "Is Booked Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Booked Event": {
+      "main": [
+        [
+          {
+            "node": "Save Booking to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Why is canceld",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Booking to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Booking Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Booking Confirmation": {
+      "main": [
+        [
+          {
+            "node": "Respond OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond OK": {
+      "main": [
+        [
+          {
+            "node": "Wait Until 1 Hour After Visit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Until 1 Hour After Visit": {
+      "main": [
+        [
+          {
+            "node": "Send Feedback Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Why is canceld": {
+      "main": [
+        [
+          {
+            "node": "Respond OK (Not Booked)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "13289fc1-b7e4-40d7-8ce6-0e87a5da419b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9c134b787d38cbd121ba1a422b7b13d31db4295111bf52e28f5d03946a250f29"
+  },
+  "nodeGroups": [],
+  "id": "6oJp7OvM323oOgkc",
+  "tags": []
+}

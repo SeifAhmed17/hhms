@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { CalendarCheck2, HeartPulse, ShieldCheck } from "@/components/ui/icons";
+import { SiteFooter } from "@/components/app/common";
 
 export function AuthLayout({
   title,
   subtitle,
   children,
   wide,
+  showFooter = true,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   wide?: boolean;
+  showFooter?: boolean;
 }) {
   const features = [
     { icon: CalendarCheck2, label: "Appointments, all in one place" },
@@ -19,11 +22,11 @@ export function AuthLayout({
   ];
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-6 sm:px-6 lg:py-10">
+    <div className="relative flex min-h-screen flex-col items-center overflow-x-clip bg-slate-50 px-4 py-6 sm:px-6 lg:py-10">
       <div className="pointer-events-none absolute -left-32 -top-32 size-96 rounded-full bg-primary/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -right-32 size-[30rem] rounded-full bg-teal/10 blur-3xl" />
       <div
-        className={`relative grid w-full overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-slate-900/10 ${
+        className={`relative my-auto grid w-full overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-slate-900/10 ${
           wide ? "max-w-7xl lg:grid-cols-[0.8fr_1.2fr]" : "max-w-5xl lg:grid-cols-2"
         }`}
       >
@@ -81,6 +84,7 @@ export function AuthLayout({
           </div>
         </section>
       </div>
+      {showFooter && <SiteFooter className="relative mt-8 w-full max-w-7xl" />}
     </div>
   );
 }

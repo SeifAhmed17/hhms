@@ -61,8 +61,8 @@ export default function ReceptionWalkInPage() {
         toast.success("Walk-in patient registered.");
       } catch (error) {
         const problem = getApiProblem(error);
-        if (isStatus(error, 409) && typeof problem?.patientId === "string") {
-          setDuplicateId(problem.patientId);
+        if (isStatus(error, 409) && typeof problem?.["patientId"] === "string") {
+          setDuplicateId(problem["patientId"]);
         } else {
           setApiErrors(handleApiError(error));
         }

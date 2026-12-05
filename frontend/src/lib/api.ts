@@ -1,7 +1,8 @@
 import axios from "axios";
 import { session } from "./session";
 
-const API_BASE_URL = "https://hhms-api.runasp.net/api/v1";
+const API_BASE_URL =
+  import.meta.env["VITE_API_BASE_URL"] ?? "https://hhms-api.runasp.net/api/v1";
 
 function isPublicAuthRequest(url: string | undefined) {
   return url === "/auth/login" || url === "/auth/register";
