@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { COUNTRIES, GOVERNORATES } from "@/api/types";
 
 export const emailValidation = yup
   .string()
@@ -37,8 +38,8 @@ export const personValidationSchema = yup.object({
       "Date of birth cannot be in the future.",
       (value) => !value || value <= new Date().toISOString().slice(0, 10),
     ),
-  country: yup.string().trim().required("Country is required."),
-  governorate: yup.string(),
+  country: yup.string().oneOf([...COUNTRIES]).required("Country is required."),
+  governorate: yup.string().oneOf([...GOVERNORATES, ""]),
   phoneNumbers: yup
     .array()
     .of(yup.string().trim())

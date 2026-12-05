@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getIn, useFormik } from "formik";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { patients } from "@/api";
+import { toast } from "@/components/ui/toast";
+import type { ContactPatient } from "@/api/types";
+import { api } from "@/lib/api";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { personValidationSchema } from "@/lib/validation";
 import { PageHeader, Panel, SkeletonRows, SubmitButton } from "@/components/app/common";
@@ -14,33 +14,63 @@ import {
   toPersonFields,
   type PersonForm,
 } from "@/components/app/person-fields";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export default function ProfilePage() {
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["patients", "me"], queryFn: patients.me });
+  const [profile, setProfile] = useState<(ContactPatient & { email: string })>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [reload, setReload] = useState(0);
   const [apiErrors, setApiErrors] = useState<Record<string, string[]>>({});
 
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    setHasError(false);
+    api
+      .get<ContactPatient & { email: string }>("/patients/me")
+      .then(({ data: response }) => {
+        if (active) setProfile(response);
+      })
+      .catch(() => {
+        if (active) setHasError(true);
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+
   async function save(form: PersonForm) {
-    if (!q.data) return;
+    if (!profile) return;
     setApiErrors({});
     try {
       const { nationalId: _n, passportNumber: _p, ...editable } = toPersonFields(form);
-      await patients.updateMe({ ...editable, rowVersion: q.data.rowVersion });
+      const { data: updatedProfile } = await api.put<ContactPatient & { email: string }>(
+        "/patients/me",
+        {
+          ...editable,
+          rowVersion: profile.rowVersion,
+        },
+      );
+      setProfile(updatedProfile);
       toast.success("Profile saved.");
-      qc.invalidateQueries({ queryKey: ["patients", "me"] });
     } catch (err) {
       if (isStatus(err, 409)) {
         toast.error("Someone else changed this record. It has been reloaded, please try again.", {
           duration: Infinity,
         });
-        qc.invalidateQueries({ queryKey: ["patients", "me"] });
+        setReload((value) => value + 1);
       } else setApiErrors(handleApiError(err));
     }
   }
 
   const formik = useFormik<PersonForm>({
-    initialValues: q.data ? fromPerson(q.data) : emptyPerson(),
+    initialValues: profile ? fromPerson(profile) : emptyPerson(),
     enableReinitialize: true,
     validationSchema: personValidationSchema,
     onSubmit: save,
@@ -75,12 +105,19 @@ export default function ProfilePage() {
         description="Your contact details. Medical information is kept by your doctor."
       />
       <Panel className="max-w-[720px] p-5 sm:p-6">
-        {!q.data ? (
+        {isLoading ? (
           <SkeletonRows rows={6} className="p-0" />
+        ) : hasError || !profile ? (
+          <div>
+            <p className="text-sm text-destructive">Profile could not be loaded.</p>
+            <Button className="mt-3" variant="outline" onClick={() => setReload((value) => value + 1)}>
+              Try again
+            </Button>
+          </div>
         ) : (
           <form onSubmit={formik.handleSubmit} className="space-y-5" noValidate>
             <Field id="email" label="Email" hint="To change your email, please visit reception.">
-              <Input id="email" value={q.data.email} readOnly disabled />
+              <Input id="email" value={profile.email} readOnly disabled />
             </Field>
             <PersonFieldsEditor
               value={formik.values}

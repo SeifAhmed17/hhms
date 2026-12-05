@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "@/components/ui/icons";
 import { BookingFlow } from "@/components/app/booking-flow";
 import { PageHeader, Panel } from "@/components/app/common";
 import { buttonVariants } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { fmtDateTime } from "@/lib/format";
 export default function BookPage() {
   return (
     <>
-      <PageHeader title="Book an appointment" />
+      <PageHeader title="Book an appointment"/>
       <BookingFlow
         onDone={(a) => (
           <Panel className="max-w-xl p-6">

@@ -2,8 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getIn, useFormik } from "formik";
 import * as yup from "yup";
-import { toast } from "sonner";
-import { auth } from "@/api";
+import { toast } from "@/components/ui/toast";
+import { api } from "@/lib/api";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { emailValidation, passwordValidation, personValidationSchema } from "@/lib/validation";
 import { AuthLayout } from "@/components/app/auth-layout";
@@ -37,7 +37,6 @@ const personFieldNames = [
   "governorate",
   "phoneNumbers",
 ];
-
 export default function SignupPage() {
   const navigate = useNavigate();
   const [apiErrors, setApiErrors] = useState<Record<string, string[]>>({});
@@ -50,13 +49,13 @@ export default function SignupPage() {
   }) {
     setApiErrors({});
     try {
-      await auth.register({
+      await api.post("/auth/register", {
         email: values.email.trim(),
         password: values.password,
         ...toPersonFields(values.person),
       });
       toast.success("Account created. You can log in now.");
-      navigate("/login");
+      navigate("/portal/appointments");
     } catch (err) {
       if (isStatus(err, 409)) {
         toast.error("Account exists, please log in.", { duration: Infinity });

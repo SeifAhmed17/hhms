@@ -1,5 +1,62 @@
 export type Role = "Patient" | "Doctor" | "Receptionist" | "Pharmacist" | "Admin";
 export type Gender = "Male" | "Female";
+export const COUNTRIES = [
+  "Egypt",
+  "Iraq",
+  "Jordan",
+  "Kuwait",
+  "Lebanon",
+  "Libya",
+  "Mauritania",
+  "Morocco",
+  "Oman",
+  "Palestine",
+  "Qatar",
+  "SaudiArabia",
+  "France",
+  "Germany",
+  "UnitedKingdom",
+  "Italy",
+  "UnitedStates",
+  "Canada",
+  "Brazil",
+  "Mexico",
+  "Japan",
+  "China",
+  "India",
+  "Pakistan",
+] as const;
+export type Country = (typeof COUNTRIES)[number];
+export const GOVERNORATES = [
+  "Monufia",
+  "Giza",
+  "Alexandria",
+  "Qalyubia",
+  "PortSaid",
+  "Suez",
+  "Damietta",
+  "Dakahlia",
+  "Sharqia",
+  "KafrElSheikh",
+  "Gharbia",
+  "Cairo",
+  "Beheira",
+  "Ismailia",
+  "Fayoum",
+  "BeniSuef",
+  "Minya",
+  "Assiut",
+  "Sohag",
+  "Qena",
+  "Luxor",
+  "Aswan",
+  "RedSea",
+  "NewValley",
+  "Matrouh",
+  "NorthSinai",
+  "SouthSinai",
+] as const;
+export type Governorate = (typeof GOVERNORATES)[number];
 export type BloodType =
   | "APositive"
   | "ANegative"
