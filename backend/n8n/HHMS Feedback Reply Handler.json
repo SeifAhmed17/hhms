@@ -99,7 +99,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
       "position": [
-        -32,
+        -64,
         288
       ],
       "id": "c036791c-be53-4d9d-9578-9d89dbaf1fb4",
@@ -232,7 +232,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ $json.output }}",
+              "leftValue": "={{ $('AI Agent').item.json.output }}",
               "rightValue": "Positive",
               "operator": {
                 "type": "string",
@@ -283,7 +283,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        384,
+        448,
         96
       ],
       "id": "6552098f-cf64-4bd2-a93f-b62425fba04d",
@@ -388,7 +388,7 @@
     "binaryMode": "separate",
     "availableInMCP": true
   },
-  "versionId": "a46ce85b-450d-4c8d-96ed-f123495a12d9",
+  "versionId": "86ad8098-3828-4eef-aa97-c1d40f26f9bc",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "9c134b787d38cbd121ba1a422b7b13d31db4295111bf52e28f5d03946a250f29"
