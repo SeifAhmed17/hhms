@@ -178,7 +178,7 @@ export function PersonFieldsEditor({
   onChange,
   errors,
   lockIdentity,
-  fixedLocations = false,
+  fixedLocations = true,
 }: {
   value: PersonForm;
   onChange: (v: PersonForm) => void;

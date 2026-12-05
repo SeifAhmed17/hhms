@@ -2,7 +2,7 @@
 
 The role-based web application for the **Hurghada Hospital Management System (HHMS)**. It provides a public home page and responsive workspaces for patients, receptionists, doctors, pharmacists, and administrators.
 
-The frontend is built with React and Vite. It can run entirely with an included mock API, or connect to a HHMS REST API through environment variables.
+The frontend is built with React and Vite. It connects to a HHMS REST API using environment variables.
 
 ## Features
 
@@ -18,7 +18,7 @@ The frontend is built with React and Vite. It can run entirely with an included 
 - Pharmacy dispensing and medicine-stock management
 - Admin staff, department, and doctor-hours management
 - Responsive layouts for each role
-- Mock API support for local development
+- Patient portal pages connected to the REST API, with prescription printing
 - Toast notifications, loading states, form validation, and API error handling
 
 ## Tech Stack
@@ -27,12 +27,12 @@ The frontend is built with React and Vite. It can run entirely with an included 
 - TypeScript 5
 - Vite 8
 - React Router 7
-- TanStack React Query 5
+- TanStack React Query 5 and Axios
 - Tailwind CSS 4
 - Formik and Yup
 - Vitest and Testing Library
 - Sonner
-- Lucide React
+- Lucide React and React Icons
 
 ## Getting Started
 
@@ -55,27 +55,25 @@ npm run dev
 
 Vite will print the local development URL in the terminal, usually `http://localhost:5173`.
 
-The application uses mock data by default in development, so no backend is required for local development. Production builds use the REST API unless `VITE_USE_MOCKS=true` is explicitly set.
+The application requires a running HHMS API. It uses the live test API by default; set `VITE_API_BASE_URL` to use another one (for a local backend: `http://localhost:5240/api/v1`).
 
 ## Configuration
 
 Create a `.env.local` file in the project root when configuration differs from the defaults:
 
 ```env
-VITE_API_BASE_URL=/api/v1
-VITE_USE_MOCKS=true
+VITE_API_BASE_URL=http://localhost:5240/api/v1
 ```
 
-| Variable            | Default                                      | Description                                                             |
-| ------------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `/api/v1`                                    | Base URL for the HHMS REST API                                          |
-| `VITE_USE_MOCKS`    | `true` in development, `false` in production | Set to `true` to use the mock API; set to `false` to force the REST API |
+| Variable            | Default                               | Description                                          |
+| ------------------- | ------------------------------------- | ---------------------------------------------------- |
+| `VITE_API_BASE_URL` | `https://hhms-api.runasp.net/api/v1`  | Base URL for the HHMS REST API                       |
+| `VITE_USE_MOCKS`    | `false`                               | Tests only: `true` sends `src/api` calls to `src/api/mock.ts` |
 
 For example, to connect to a backend running locally:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_USE_MOCKS=false
+VITE_API_BASE_URL=http://localhost:5240/api/v1
 ```
 
 Restart the Vite development server after changing environment variables.
@@ -137,7 +135,7 @@ src/
     app/           HHMS application components and flows
     ui/            Reusable interface primitives
   hooks/           Reusable React hooks
-  lib/             Authentication, validation, formatting, and utilities
+  lib/             Axios instance, session, authentication, validation, and utilities
   routes/          Page and route components
   test/            Vitest and Testing Library tests
   App.tsx          Application routes and providers
@@ -147,15 +145,9 @@ src/
 
 ## Authentication
 
-Authentication state is stored in browser `localStorage` under the `hhms.token` and `hhms.user` keys. The application sends the stored token in the `Authorization: Bearer` header when using the REST API.
+The token is stored in the `hhms.token` cookie (it expires with the token) and the signed-in user in `localStorage` under `hhms.user`. The application sends the stored token in the `Authorization: Bearer` header when using the REST API.
 
 An authenticated session is refreshed from `/auth/me` when the application loads. Invalid or expired sessions are cleared and redirect to `/login`.
-
-## Mock API
-
-Mock mode is enabled by default and is implemented in `src/api/mock.ts`. It supports local authentication and the primary patient data flows without an external backend.
-
-Set `VITE_USE_MOCKS=false` to use the API client from `src/api/client.ts` instead.
 
 ## Production Build
 

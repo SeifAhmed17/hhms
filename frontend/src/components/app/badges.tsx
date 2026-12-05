@@ -7,9 +7,9 @@ import {
   Clock,
   LogIn,
   PackageCheck,
-  type LucideIcon,
-} from "lucide-react";
-import type { AppointmentStatus, PrescriptionStatus } from "@/api";
+} from "@/components/ui/icons";
+import type { IconComponent } from "@/components/ui/icons";
+import type { AppointmentStatus, PrescriptionStatus } from "@/api/types";
 import { cn } from "@/lib/utils";
 
 export type Tone = "info" | "teal" | "success" | "warning" | "danger" | "neutral";
@@ -29,7 +29,7 @@ export function StatusPill({
   className,
 }: {
   tone: Tone;
-  icon: LucideIcon;
+  icon: IconComponent;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -47,7 +47,7 @@ export function StatusPill({
   );
 }
 
-const APPT: Record<AppointmentStatus, { tone: Tone; icon: LucideIcon; label: string }> = {
+const APPT: Record<AppointmentStatus, { tone: Tone; icon: IconComponent; label: string }> = {
   Booked: { tone: "info", icon: CalendarClock, label: "Booked" },
   CheckedIn: { tone: "teal", icon: LogIn, label: "Checked-in" },
   Completed: { tone: "success", icon: CheckCircle2, label: "Completed" },

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CalendarCheck2, HeartPulse, ShieldCheck } from "lucide-react";
+import { CalendarCheck2, HeartPulse, ShieldCheck } from "@/components/ui/icons";
 
 export function AuthLayout({
   title,
@@ -24,7 +24,7 @@ export function AuthLayout({
       <div className="pointer-events-none absolute -bottom-40 -right-32 size-[30rem] rounded-full bg-teal/10 blur-3xl" />
       <div
         className={`relative grid w-full overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-slate-900/10 ${
-          wide ? "max-w-6xl lg:grid-cols-[0.8fr_1.2fr]" : "max-w-5xl lg:grid-cols-2"
+          wide ? "max-w-7xl lg:grid-cols-[0.8fr_1.2fr]" : "max-w-5xl lg:grid-cols-2"
         }`}
       >
         <aside className="relative hidden min-h-[660px] flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-primary p-10 text-white lg:flex xl:p-14">

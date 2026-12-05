@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useFormik } from "formik";
 import * as yup from "yup";
-import { auth, USE_MOCKS, type Role } from "@/api";
+import type { LoginResponse } from "@/api/types";
+import { api } from "@/lib/api";
 import { LANDING, useAuth } from "@/lib/auth";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { emailValidation } from "@/lib/validation";
@@ -10,19 +11,13 @@ import { AuthLayout } from "@/components/app/auth-layout";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/person-fields";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-
-const DEMO: { role: Role; email: string }[] = [
-  { role: "Patient", email: "patient@hhms.test" },
-  { role: "Receptionist", email: "reception@hhms.test" },
-  { role: "Doctor", email: "doctor@hhms.test" },
-  { role: "Pharmacist", email: "pharmacy@hhms.test" },
-  { role: "Admin", email: "admin@hhms.test" },
-];
 
 const loginSchema = yup.object({
   email: emailValidation,
-  password: yup.string().required("Password is required."),
+  password: yup
+    .string()
+    .min(8, "password must  at least 8 characters.")
+    .required("Password is required."),
 });
 
 type LoginValues = { email: string; password: string };
@@ -39,8 +34,11 @@ export default function LoginPage() {
   async function submit({ email, password }: LoginValues) {
     setWrong(false);
     try {
-      const res = await auth.login({ email: email.trim(), password });
-      login(res.token, res.user);
+      const { data } = await api.post<LoginResponse>("/auth/login", {
+        email: email.trim(),
+        password,
+      });
+      login(data.token, data.user, data.expiresAt);
     } catch (err) {
       if (isStatus(err, 401)) setWrong(true);
       else handleApiError(err);
@@ -94,30 +92,6 @@ export default function LoginPage() {
         <SubmitButton type="submit" loading={formik.isSubmitting} className="w-full">
           Log in
         </SubmitButton>
-        {USE_MOCKS && (
-          <div className="mt-6 border-t pt-4">
-            <p className="text-xs text-muted-foreground">
-              Demo mode · password <span className="mono-id">Password1</span>
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {DEMO.map((d) => (
-                <Button
-                  key={d.role}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    void formik.setFieldValue("email", d.email);
-                    void formik.setFieldValue("password", "Password1");
-                    setWrong(false);
-                  }}
-                >
-                  {d.role}
-                </Button>
-              ))}
-            </div>
-          </div>
-        )}
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New patient?{" "}

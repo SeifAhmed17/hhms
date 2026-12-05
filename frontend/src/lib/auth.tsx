@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { auth, session, type AuthUser, type Role } from "@/api";
+import type { AuthUser, Role } from "@/api/types";
+import { api } from "./api";
+import { session } from "./session";
 
 export const LANDING: Record<Role, string> = {
   Patient: "/portal/appointments",
@@ -12,7 +14,7 @@ export const LANDING: Record<Role, string> = {
 interface AuthState {
   user: AuthUser | null;
   ready: boolean;
-  login: (token: string, user: AuthUser) => void;
+  login: (token: string, user: AuthUser, expiresAt: string) => void;
   refresh: () => Promise<AuthUser | null>;
   logout: () => void;
 }
@@ -29,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
     try {
-      const me = await auth.me();
+      const { data: me } = await api.get<AuthUser>("/auth/me");
       session.setUser(me);
       setUser(me);
       return me;
@@ -46,8 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh().finally(() => setReady(true));
   }, [refresh]);
 
-  const login = useCallback((token: string, u: AuthUser) => {
-    session.set(token, u);
+  const login = useCallback((token: string, u: AuthUser, expiresAt: string) => {
+    session.set(token, u, expiresAt);
     setUser(u);
   }, []);
   const logout = useCallback(() => {

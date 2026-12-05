@@ -1,4 +1,4 @@
-import { ArrowLeft, Home, ShieldX } from "lucide-react";
+import { ArrowLeft, Home, ShieldX } from "@/components/ui/icons";
 import { Link } from "react-router-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

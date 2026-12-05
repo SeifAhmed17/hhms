@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2 } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl">{title}</h1>
+        <h1 className="text-3xl leading-tight tracking-tight sm:text-4xl capitalize">{title}</h1>
         {description && (
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
         )}

@@ -1,12 +1,9 @@
+import { session } from "@/lib/session";
 import type { AuthUser, ProblemDetails } from "./types";
 
-const TOKEN_KEY = "hhms.token";
-const USER_KEY = "hhms.user";
-
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "/api/v1";
-// Keep local development self-contained while requiring an explicit opt-in in production.
-export const USE_MOCKS: boolean =
-  (import.meta.env.VITE_USE_MOCKS ?? (import.meta.env.DEV ? "true" : "false")) === "true";
+export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "https://hhms-api.runasp.net/api/v1";
+// Mocks only with VITE_USE_MOCKS=true: the patient pages and login always use the real API.
+export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS === "true";
 
 export class ApiError extends Error {
   status: number;
@@ -21,28 +18,8 @@ export class ApiError extends Error {
   }
 }
 
-export const session = {
-  getToken(): string | null {
-    if (typeof window === "undefined") return null;
-    return localStorage.getItem(TOKEN_KEY);
-  },
-  getUser(): AuthUser | null {
-    if (typeof window === "undefined") return null;
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
-  },
-  set(token: string, user: AuthUser) {
-    localStorage.setItem(TOKEN_KEY, token);
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-  },
-  setUser(user: AuthUser) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
-  },
-  clear() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-  },
-};
+// One session for both API clients (this one and @/lib/api).
+export { session };
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
