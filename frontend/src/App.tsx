@@ -7,6 +7,14 @@ import { AuthProvider } from "@/lib/auth";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import PatientShell from "@/routes/portal";
+import DoctorShell from "@/routes/doctor";
+import DoctorSchedulePage from "@/routes/doctor.schedule";
+import DoctorPatientHistoryPage from "@/routes/doctor.patient-history";
+import DoctorPrescriptionPage from "@/routes/doctor.prescription";
+import PharmacyShell from "@/routes/pharmacy";
+import PharmacyQueuePage from "@/routes/pharmacy.queue";
+import PharmacyDispensePage from "@/routes/pharmacy.dispense";
+import PharmacyStockPage from "@/routes/pharmacy.stock";
 import PortalIndex from "@/routes/portal.index";
 import AppointmentsPage from "@/routes/portal.appointments";
 import BookPage from "@/routes/portal.book";
@@ -62,6 +70,18 @@ const routeMetadata: Record<string, { title: string; description: string }> = {
     title: "My receipts — HHMS",
     description: "Receipts for your paid hospital consultations.",
   },
+  "/doctor/schedule": {
+    title: "My schedule - HHMS",
+    description: "Review your appointments and open patient visits.",
+  },
+  "/pharmacy/queue": {
+    title: "Prescription queue - HHMS",
+    description: "Review pending prescriptions and dispense medicines.",
+  },
+  "/pharmacy/stock": {
+    title: "Medicine stock - HHMS",
+    description: "Review and manage hospital medicine stock.",
+  },
 };
 
 export default function App() {
@@ -85,6 +105,19 @@ export default function App() {
                 <Route path="profile" element={<ProfilePage />} />
                 <Route path="receipts" element={<ReceiptsPage />} />
               </Route>
+              <Route path="/doctor" element={<DoctorShell />}>
+                <Route path="schedule" element={<DoctorSchedulePage />} />
+                <Route path="patients/:patientId/history" element={<DoctorPatientHistoryPage />} />
+                <Route
+                  path="appointments/:appointmentId/prescription"
+                  element={<DoctorPrescriptionPage />}
+                />
+              </Route>
+              <Route path="/pharmacy" element={<PharmacyShell />}>
+                <Route path="queue" element={<PharmacyQueuePage />} />
+                <Route path="prescriptions/:id" element={<PharmacyDispensePage />} />
+                <Route path="stock" element={<PharmacyStockPage />} />
+              </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </ErrorBoundary>
@@ -97,10 +130,29 @@ export default function App() {
 
 function RouteMetadata() {
   const { pathname } = useLocation();
-  const metadata = routeMetadata[pathname] ?? {
-    title: "404 Not Found — HHMS",
-    description: "The page you are looking for does not exist or has been moved.",
-  };
+  const doctorMetadata = pathname.startsWith("/doctor/patients/")
+    ? {
+        title: "Patient medical history - HHMS",
+        description: "Review and update a patient’s medical history and visit details.",
+      }
+    : pathname.startsWith("/doctor/appointments/")
+      ? {
+          title: "Write prescription - HHMS",
+          description: "Write or update a prescription for a patient visit.",
+        }
+      : undefined;
+  const pharmacyMetadata = pathname.startsWith("/pharmacy/prescriptions/")
+    ? {
+        title: "Dispense prescription - HHMS",
+        description: "Review current medicine stock and dispense a prescription.",
+      }
+    : undefined;
+  const metadata = routeMetadata[pathname] ??
+    doctorMetadata ??
+    pharmacyMetadata ?? {
+      title: "404 Not Found - HHMS",
+      description: "The page you are looking for does not exist or has been moved.",
+    };
 
   useEffect(() => {
     document.title = metadata.title;

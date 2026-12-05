@@ -10,6 +10,7 @@ import { passwordValidation } from "@/lib/validation";
 import { AuthLayout } from "@/components/app/auth-layout";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/person-fields";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const changePasswordSchema = yup.object({
@@ -115,9 +116,19 @@ export default function ChangePasswordPage() {
             onBlur={formik.handleBlur}
           />
         </Field>
-        <SubmitButton type="submit" loading={formik.isSubmitting} className="w-full">
-          Change password
-        </SubmitButton>
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={formik.isSubmitting}
+            onClick={() => navigate(user ? LANDING[user.role] : "/login", { replace: true })}
+          >
+            Cancel
+          </Button>
+          <SubmitButton type="submit" loading={formik.isSubmitting}>
+            Change password
+          </SubmitButton>
+        </div>
       </form>
     </AuthLayout>
   );
