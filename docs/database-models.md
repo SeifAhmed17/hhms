@@ -20,7 +20,7 @@ This document explains every entity (table) in our database and every one of its
 
 | Group | Entities |
 |---|---|
-| People | [ClsPerson](#clsperson) · [ClsPhoneNumber](#clsphonenumber) · [ClsApplicationUser](#clsapplicationuser) |
+| Persons | [ClsPerson](#clsperson) · [ClsPhoneNumber](#clsphonenumber) · [ClsApplicationUser](#clsapplicationuser) |
 | Roles | [ClsDoctor](#clsdoctor) · [ClsPatient](#clspatient) · [ClsReceptionist](#clsreceptionist) · [ClsPharmacist](#clspharmacist) |
 | Hospital setup | [ClsDepartment](#clsdepartment) · [ClsDoctorSchedule](#clsdoctorschedule) |
 | Visits | [ClsAppointment](#clsappointment) · [ClsPrescription](#clsprescription) · [ClsPrescriptionItem](#clsprescriptionitem) |
@@ -29,7 +29,7 @@ This document explains every entity (table) in our database and every one of its
 
 ---
 
-## People
+## Persons
 
 ### ClsPerson
 

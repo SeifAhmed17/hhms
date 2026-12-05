@@ -7,7 +7,7 @@ namespace HHMS.Api.Services
 {
     /// <summary>
     /// The rules of sign-up, login and password change (SRS AUTH-01 to AUTH-09).
-    /// Accounts are stored by ASP.NET Core Identity (UserManager); people and patients through the Unit of Work.
+    /// Accounts are stored by ASP.NET Core Identity (UserManager); persons and patients through the Unit of Work.
     /// </summary>
     public class AuthService
     {
@@ -33,7 +33,7 @@ namespace HHMS.Api.Services
 
             // Is this person already known to the hospital (for example a walk-in patient)?
             ClsPatient? walkIn = null;
-            var person = await _uow.People.FindByIdentityAsync(nationalId, passport);
+            var person = await _uow.Persons.FindByIdentityAsync(nationalId, passport);
             if (person is not null)
             {
                 walkIn = await _uow.Patients.GetByPersonIdAsync(person.Id);
@@ -71,7 +71,7 @@ namespace HHMS.Api.Services
                 foreach (var number in req.PhoneNumbers)
                     newPerson.PhoneNumbers.Add(new ClsPhoneNumber { Number = number.Trim() });
 
-                await _uow.People.AddAsync(newPerson);
+                await _uow.Persons.AddAsync(newPerson);
                 await _uow.Patients.AddAsync(new ClsPatient { Person = newPerson, UserId = user.Id });
             }
 

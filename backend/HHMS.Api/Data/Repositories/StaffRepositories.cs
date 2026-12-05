@@ -213,7 +213,7 @@ namespace HHMS.Api.Data.Repositories
 
             var now = DateTimeOffset.UtcNow;
             return from job in jobs.AsNoTracking()
-                   join person in _db.People on job.PersonId equals person.Id
+                   join person in _db.Persons on job.PersonId equals person.Id
                    join user in _db.Users on job.UserId equals user.Id
                    select new StaffFlat
                    {

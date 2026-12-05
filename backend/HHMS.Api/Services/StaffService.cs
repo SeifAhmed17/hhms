@@ -9,7 +9,7 @@ namespace HHMS.Api.Services
     /// <summary>
     /// The admin's staff management (SRS ADM-01 to ADM-06): create, list, open and edit doctors, receptionists
     /// and pharmacists, deactivate and reactivate their accounts, and set a new password.
-    /// Accounts are stored by ASP.NET Core Identity (UserManager); people and job records through the Unit of Work.
+    /// Accounts are stored by ASP.NET Core Identity (UserManager); persons and job records through the Unit of Work.
     /// </summary>
     public class StaffService
     {
@@ -44,7 +44,7 @@ namespace HHMS.Api.Services
 
             var nationalId = Clean(req.NationalId);
             var passport = Clean(req.PassportNumber);
-            if (await _uow.People.FindByIdentityAsync(nationalId, passport) is not null)
+            if (await _uow.Persons.FindByIdentityAsync(nationalId, passport) is not null)
                 throw IdentityTaken();
 
             // Account, person and job record are saved together: if one part fails, nothing is saved.
@@ -103,7 +103,7 @@ namespace HHMS.Api.Services
 
             var nationalId = Clean(req.NationalId);
             var passport = Clean(req.PassportNumber);
-            if (await _uow.People.FindOtherByIdentityAsync(nationalId, passport, staff.Person.Id) is not null)
+            if (await _uow.Persons.FindOtherByIdentityAsync(nationalId, passport, staff.Person.Id) is not null)
                 throw IdentityTaken();
 
             if (staff is ClsDoctor doctor)
@@ -122,7 +122,7 @@ namespace HHMS.Api.Services
 
             staff.Salary = req.Salary!.Value;
             CopyPersonFields(staff.Person, req, nationalId, passport);
-            await _uow.People.ReplacePhoneNumbersAsync(staff.Person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(staff.Person, req.PhoneNumbers.Select(n => n.Trim()));
 
             // UserManager saves at once, so the email change and the rest are kept together in one transaction.
             await using var transaction = await _uow.BeginTransactionAsync();
