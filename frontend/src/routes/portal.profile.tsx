@@ -104,7 +104,7 @@ export default function ProfilePage() {
         title="My profile"
         description="Your contact details. Medical information is kept by your doctor."
       />
-      <Panel className="max-w-[720px] p-5 sm:p-6">
+      <Panel className="p-5 sm:p-6">
         {isLoading ? (
           <SkeletonRows rows={6} className="p-0" />
         ) : hasError || !profile ? (

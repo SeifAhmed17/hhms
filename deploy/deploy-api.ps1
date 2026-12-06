@@ -1,6 +1,7 @@
 # Builds the frontend and the API into one site and publishes it to MonsterASP with Web Deploy.
 # Needs, next to this script (both stay out of git):
-#   api-settings.json  - the database connection string
+#   api-settings.json  - the database connection string, and N8nWebhookUrl (the n8n booking
+#                        webhook; booking WhatsApp messages are sent only when it is set)
 #   *.publishsettings  - the Web Deploy profile downloaded from the MonsterASP panel
 # -BuildOnly stops after the build, to try the site locally.
 param([switch]$BuildOnly)
@@ -54,12 +55,15 @@ $publish = ([xml](Get-Content $profileFile.FullName)).publishData.publishProfile
   Where-Object { $_.publishMethod -eq 'MSDeploy' } | Select-Object -First 1
 
 # Server-only settings: migrate and load demo data on start (both skip work already done).
-@{
+$serverSettings = @{
   ConnectionStrings        = @{ DefaultConnection = $settings.ConnectionString }
   Jwt                      = @{ Key = $settings.JwtKey }
   MigrateDatabaseOnStartup = $true
   SeedDemoData             = $true
-} | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'appsettings.Production.json') -Encoding UTF8
+}
+if ($settings.N8nWebhookUrl) { $serverSettings.N8n = @{ AppointmentWebhookUrl = $settings.N8nWebhookUrl } }
+else { Write-Warning 'N8nWebhookUrl is empty in api-settings.json: no booking messages will be sent.' }
+$serverSettings | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $out 'appsettings.Production.json') -Encoding UTF8
 
 $msdeploy = 'C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe'
 $site = $publish.msdeploySite

@@ -471,3 +471,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Interface fixes: medicine names on a new prescription, 10 rows per page in every list table, the footer at the bottom of short pages, the user menu closing on an outside click, aligned admin filters | Seif Ahmed | Dec 7, 2026 |
 | Phone numbers in one format with a country code list, 14-digit national IDs, the ID optional for walk-in patients, wider booking steps and the app icon | Seif Ahmed | Dec 7, 2026 |
 | Booking: a patient can't hold two overlapping appointments; the walk-in form uses the full page width; the System Design follows the required section order | Seif Ahmed | Dec 7, 2026 |
+| Full-width booking confirmation and patient profile; the deploy script passes the n8n webhook address to the hosted site | Seif Ahmed | Dec 7, 2026 |
