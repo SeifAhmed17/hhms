@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/app/modal";
 import { useDebounced } from "@/hooks/use-debounced";
+import { validatePhoneNumbers } from "@/lib/validation";
 import { fmtDateTime, fmtEGP, fmtPlainDate, cairoYmd } from "@/lib/format";
 import { getApiProblem, handleApiError, isStatus } from "@/lib/api-errors";
 import { toast } from "@/components/ui/toast";
@@ -243,8 +244,8 @@ export function ReceptionPatientFormPage() {
     if (!fields.nationalId && !fields.passportNumber)
       next["nationalId"] = ["National ID or passport is required."];
     if (!fields.dateOfBirth) next["dateOfBirth"] = ["Date of birth is required."];
-    if (!fields.phoneNumbers.length)
-      next["phoneNumbers"] = ["At least one phone number is required."];
+    const phoneError = validatePhoneNumbers(fields.country, fields.phoneNumbers);
+    if (phoneError) next["phoneNumbers"] = [phoneError];
     if (Object.keys(next).length) {
       setErrors(next);
       return;

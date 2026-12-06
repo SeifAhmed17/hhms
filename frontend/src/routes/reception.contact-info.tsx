@@ -188,6 +188,9 @@ export default function ReceptionContactInfoPage() {
                 value={formik.values}
                 onChange={(value) => void formik.setValues(value)}
                 errors={personErrors}
+                onFieldBlur={(field) =>
+                  void formik.setFieldTouched(field, true, true)
+                }
               />
               <div className="flex flex-wrap justify-between gap-2 border-t pt-5">
                 <Link

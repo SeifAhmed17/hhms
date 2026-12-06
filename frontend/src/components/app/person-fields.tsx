@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "./common";
+import { getPhonePlaceholder, validatePhoneNumbers } from "@/lib/validation";
+import { useState } from "react";
 
 export type PersonForm = Omit<PersonFields, "governorate"> & {
   governorate: Governorate | "";
@@ -135,33 +137,69 @@ export function PersonFieldsEditor({
   value,
   onChange,
   errors,
+  onFieldBlur,
   lockIdentity,
   fixedLocations = false,
 }: {
   value: PersonForm;
   onChange: (v: PersonForm) => void;
   errors: Record<string, string[]>;
+  onFieldBlur?: (field: keyof PersonForm) => void;
   lockIdentity?: boolean;
   fixedLocations?: boolean;
 }) {
+  const [blurErrors, setBlurErrors] = useState<Record<string, string[]>>({});
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) =>
     onChange({ ...value, [k]: v });
+  const blur = (field: keyof PersonForm) => {
+    let message: string | undefined;
+    if (field === "firstName" && !value.firstName.trim())
+      message = "First name is required.";
+    if (field === "lastName" && !value.lastName.trim())
+      message = "Last name is required.";
+    if (field === "nationalId" && value.idType === "national" && !value.nationalId.trim())
+      message = "National ID is required.";
+    if (field === "passportNumber" && value.idType === "passport" && !value.passportNumber.trim())
+      message = "Passport number is required.";
+    if (field === "dateOfBirth" && !value.dateOfBirth)
+      message = "Date of birth is required.";
+    if (field === "dateOfBirth" && value.dateOfBirth > new Date().toISOString().slice(0, 10))
+      message = "Date of birth cannot be in the future.";
+    if (field === "country" && !value.country)
+      message = "Country is required.";
+    if (field === "phoneNumbers") {
+      const phoneError = validatePhoneNumbers(value.country, value.phoneNumbers);
+      if (phoneError) message = phoneError;
+    }
+
+    setBlurErrors((current) => ({
+      ...current,
+      [field]: message ? [message] : [],
+    }));
+    onFieldBlur?.(field);
+  };
+  const mergedErrors = (field: string) =>
+    [...(errors[field] ?? []), ...(blurErrors[field] ?? [])].filter(
+      (message, index, messages) => message && messages.indexOf(message) === index,
+    );
   return (
     <div className="space-y-5 w-full">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="firstName" label="First name" required errors={errors["firstName"]}>
+        <Field id="firstName" label="First name" required errors={mergedErrors("firstName")}>
           <Input
             id="firstName"
             value={value.firstName}
             onChange={(e) => set("firstName", e.target.value)}
+            onBlur={() => blur("firstName")}
             autoComplete="given-name"
           />
         </Field>
-        <Field id="lastName" label="Last name" required errors={errors["lastName"]}>
+        <Field id="lastName" label="Last name" required errors={mergedErrors("lastName")}>
           <Input
             id="lastName"
             value={value.lastName}
             onChange={(e) => set("lastName", e.target.value)}
+            onBlur={() => blur("lastName")}
             autoComplete="family-name"
           />
         </Field>
@@ -185,7 +223,12 @@ export function PersonFieldsEditor({
             </span>
           </p>
         ) : (
-          <div className="space-y-2">
+            <div
+              className="space-y-2"
+              onBlur={() =>
+                blur(value.idType === "national" ? "nationalId" : "passportNumber")
+              }
+            >
             <ChoiceGroup
               label="Identity document type"
               value={value.idType}
@@ -201,6 +244,7 @@ export function PersonFieldsEditor({
                 className="mono-id"
                 value={value.nationalId}
                 onChange={(e) => set("nationalId", e.target.value)}
+                  onBlur={() => blur("nationalId")}
                 placeholder="14-digit national ID"
               />
             ) : (
@@ -209,16 +253,23 @@ export function PersonFieldsEditor({
                 className="mono-id"
                 value={value.passportNumber}
                 onChange={(e) => set("passportNumber", e.target.value)}
+                onBlur={() => blur("passportNumber")}
                 placeholder="Passport number"
               />
             )}
-            <FieldError messages={errors["nationalId"] ?? errors["passportNumber"]} />
+            <FieldError
+              messages={
+                value.idType === "national"
+                  ? mergedErrors("nationalId")
+                  : mergedErrors("passportNumber")
+              }
+            />
           </div>
         )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
+        <div onBlur={() => blur("gender")}>
           <Label className="mb-1.5 block">
             Gender{" "}
             <span className="text-destructive" aria-label="required">
@@ -235,9 +286,14 @@ export function PersonFieldsEditor({
               { value: "Female", label: "Female" },
             ]}
           />
-          <FieldError messages={errors["gender"]} />
+          <FieldError messages={mergedErrors("gender")} />
         </div>
-        <Field id="dateOfBirth" label="Date of birth" required errors={errors["dateOfBirth"]}>
+        <Field
+          id="dateOfBirth"
+          label="Date of birth"
+          required
+          errors={mergedErrors("dateOfBirth")}
+        >
           <Input
             id="dateOfBirth"
             type="date"
@@ -245,13 +301,15 @@ export function PersonFieldsEditor({
             max={new Date().toISOString().slice(0, 10)}
             value={value.dateOfBirth}
             onChange={(e) => set("dateOfBirth", e.target.value)}
+            onBlur={() => blur("dateOfBirth")}
           />
         </Field>
-        <Field id="country" label="Country" required errors={errors["country"]}>
+        <Field id="country" label="Country" required errors={mergedErrors("country")}>
           <select
             id="country"
             autoComplete="country-name"
             value={value.country}
+            onBlur={() => blur("country")}
             onChange={(event) => {
               const country = COUNTRIES.find((item) => item === event.target.value);
               if (country) {
@@ -276,10 +334,15 @@ export function PersonFieldsEditor({
           </select>
         </Field>
         {value.country === "Egypt" && (
-          <Field id="governorate" label="Governorate" errors={errors["governorate"]}>
+          <Field
+            id="governorate"
+            label="Governorate"
+            errors={mergedErrors("governorate")}
+          >
             <select
               id="governorate"
               value={value.governorate}
+              onBlur={() => blur("governorate")}
               onChange={(event) => {
                 const governorate = GOVERNORATES.find((item) => item === event.target.value);
                 set("governorate", governorate ?? "");
@@ -303,7 +366,7 @@ export function PersonFieldsEditor({
 
       <div>
         <p className="mb-1.5 text-sm font-medium">
-          Phone numbers
+          Phone number
           <span className="text-destructive" aria-label="required">
             {" "}
             *
@@ -315,15 +378,18 @@ export function PersonFieldsEditor({
               <Input
                 aria-label={`Phone number ${i + 1}`}
                 type="tel"
+                inputMode="tel"
+                required={i === 0}
                 className="tnum"
                 value={ph}
+                onBlur={() => blur("phoneNumbers")}
                 onChange={(e) =>
                   set(
                     "phoneNumbers",
                     value.phoneNumbers.map((x, j) => (j === i ? e.target.value : x)),
                   )
                 }
-                placeholder="+20 100 000 0000"
+                placeholder={getPhonePlaceholder(value.country)}
               />
               {value.phoneNumbers.length > 1 && (
                 <Button
@@ -352,7 +418,7 @@ export function PersonFieldsEditor({
             <Plus /> Add phone number
           </Button>
         </div>
-        <FieldError messages={errors["phoneNumbers"]} />
+        <FieldError messages={mergedErrors("phoneNumbers")} />
       </div>
     </div>
   );

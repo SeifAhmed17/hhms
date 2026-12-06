@@ -23,6 +23,7 @@ import {
 } from "@/components/app/person-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { validatePhoneNumbers } from "@/lib/validation";
 import { bloodTypeLabel, fmtDateTime } from "@/lib/format";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { toast } from "@/components/ui/toast";
@@ -153,8 +154,8 @@ export default function AdminPatientRecordPage() {
     if (!fields.nationalId && !fields.passportNumber)
       nextErrors["nationalId"] = ["National ID or passport is required."];
     if (!fields.dateOfBirth) nextErrors["dateOfBirth"] = ["Date of birth is required."];
-    if (!fields.phoneNumbers.length)
-      nextErrors["phoneNumbers"] = ["At least one phone number is required."];
+    const phoneError = validatePhoneNumbers(fields.country, fields.phoneNumbers);
+    if (phoneError) nextErrors["phoneNumbers"] = [phoneError];
 
     const normalizedEmail = email.trim();
     if (patient.account && !normalizedEmail) nextErrors["email"] = ["Login email is required."];

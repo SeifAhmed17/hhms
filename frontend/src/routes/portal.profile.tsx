@@ -127,6 +127,9 @@ export default function ProfilePage() {
               value={formik.values}
               onChange={(person) => void formik.setValues(person)}
               errors={fieldErrors}
+              onFieldBlur={(field) =>
+                void formik.setFieldTouched(field, true, true)
+              }
               lockIdentity
             />
             <div className="flex justify-end border-t pt-5">

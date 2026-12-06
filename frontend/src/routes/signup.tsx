@@ -76,7 +76,6 @@ export default function SignupPage() {
     handleChange,
     handleBlur,
     setFieldValue,
-    handleSubmit,
     isSubmitting,
   } = formik;
   const personErrors = Object.fromEntries(
@@ -98,7 +97,7 @@ export default function SignupPage() {
       wide
       showFooter={false}
     >
-      <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <form onSubmit={formik.handleSubmit} className="space-y-6" noValidate>
         <section className="space-y-4">
           <h2 className="text-lg">Login details</h2>
           <Field
@@ -161,6 +160,7 @@ export default function SignupPage() {
             value={values.person}
             onChange={(person) => void setFieldValue("person", person)}
             errors={personErrors}
+            onFieldBlur={(field) => void formik.setFieldTouched(`person.${field}`, true, true)}
           />
         </section>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">

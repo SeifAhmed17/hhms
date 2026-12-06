@@ -233,6 +233,9 @@ export default function ReceptionWalkInPage() {
                 void formik.setFieldValue("person", person);
               }}
               errors={personErrors}
+              onFieldBlur={(field) =>
+                void formik.setFieldTouched(`person.${field}`, true, true)
+              }
             />
             {apiErrors["patientId"] && <FieldError messages={apiErrors["patientId"]} />}
           </section>

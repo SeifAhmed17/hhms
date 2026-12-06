@@ -25,7 +25,14 @@ export default function DoctorSchedulePage() {
         params: { date },
         signal: controller.signal,
       })
-      .then(({ data }) => setAppointments(data))
+      .then(({ data }) =>
+        setAppointments(
+          [...data].sort(
+            (first, second) =>
+              Date.parse(second.appointmentDateTime) - Date.parse(first.appointmentDateTime),
+          ),
+        ),
+      )
       .catch(() => {
         if (!controller.signal.aborted) {
           setAppointments(undefined);

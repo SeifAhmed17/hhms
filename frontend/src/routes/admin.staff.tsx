@@ -23,6 +23,7 @@ import {
 } from "@/components/app/person-fields";
 import { Modal } from "@/components/app/modal";
 import { Button } from "@/components/ui/button";
+import { validatePhoneNumbers } from "@/lib/validation";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -107,8 +108,8 @@ function validateForm(form: StaffForm, editing: boolean): Record<string, string[
   else if (person.dateOfBirth > new Date().toISOString().slice(0, 10))
     errors["dateOfBirth"] = ["Date of birth cannot be in the future."];
   if (!person.country) errors["country"] = ["Choose a country."];
-  if (!person.phoneNumbers.some((phone) => phone.trim()))
-    errors["phoneNumbers"] = ["Enter at least one phone number."];
+  const phoneError = validatePhoneNumbers(person.country, person.phoneNumbers);
+  if (phoneError) errors["phoneNumbers"] = [phoneError];
   return errors;
 }
 
