@@ -54,6 +54,11 @@ export default function PharmacyQueuePage() {
         }
       />
 
+      {lowStock.isError && (
+        <Panel className="mb-5 p-4 text-sm text-destructive">
+          Could not check current medicine stock.
+        </Panel>
+      )}
       {lowStock.data?.totalCount ? (
         <Panel className="mb-5 border-warning-border bg-warning-tint/60 p-4 sm:p-5">
           <div className="flex items-start gap-3">

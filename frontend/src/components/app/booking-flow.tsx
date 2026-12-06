@@ -152,6 +152,8 @@ export function BookingFlow({
                 <Skeleton key={i} className="h-20" />
               ))}
             </div>
+          ) : deps.isError ? (
+            <LoadError what="Departments" onRetry={() => deps.refetch()} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {deps.data?.map((d) => (
@@ -188,6 +190,8 @@ export function BookingFlow({
                 <Skeleton key={i} className="h-16" />
               ))}
             </div>
+          ) : docs.isError ? (
+            <LoadError what="Doctors" onRetry={() => docs.refetch()} />
           ) : docs.data?.length ? (
             <div className="space-y-2">
               {docs.data.map((d) => (
@@ -272,6 +276,8 @@ export function BookingFlow({
                 <Skeleton key={i} className="h-10" />
               ))}
             </div>
+          ) : avail.isError ? (
+            <LoadError what="Available times" onRetry={() => avail.refetch()} />
           ) : !avail.data?.slots.length ? (
             <Panel>
               <EmptyState title="Doctor does not work this day" description="Try another date." />
@@ -357,6 +363,22 @@ export function BookingFlow({
         </section>
       )}
     </div>
+  );
+}
+
+function LoadError({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <Panel>
+      <EmptyState
+        title={`${what} could not be loaded`}
+        description="Check your connection and try again."
+        action={
+          <Button variant="outline" onClick={onRetry}>
+            Retry
+          </Button>
+        }
+      />
+    </Panel>
   );
 }
 

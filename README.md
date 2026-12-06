@@ -460,3 +460,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Pharmacy screens: prescription queue, dispensing and medicine stock | Patrick Hany | Nov 29, 2026 |
 | Patient portal rebuilt with React Router, Formik and Yup and connected to the backend, with prescription printing | Mohammed Hany | Dec 4, 2026 |
 | Frontend branches merged: one login session and error handling for all pages, the real API by default, and country and governorate lists that match the API | Seif Ahmed | Dec 7, 2026 |
+| Frontend fixes from the deployment branch: load errors with Retry (staff editing, booking, medicine search, low-stock banner, filters), field errors when a doctor saves the medical background, the governorate only for Egypt, and phone number checks | Mohammed Hany, Seif Ahmed | Dec 7, 2026 |

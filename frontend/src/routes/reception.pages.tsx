@@ -494,6 +494,9 @@ export function ReceptionCheckinPage() {
               </option>
             ))}
           </select>
+          {docQuery.isError && (
+            <span className="mt-1 block text-destructive">Could not load doctors.</span>
+          )}
         </label>
         <label className="text-sm">
           Patient search

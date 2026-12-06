@@ -283,6 +283,7 @@ export default function AdminStaffPage() {
 
   const queryError = listQuery.isError;
   const detailLoading = Boolean(editing && detailQuery.isLoading);
+  const detailError = Boolean(editing && detailQuery.isError);
   const personErrors = Object.fromEntries(
     [
       "firstName",
@@ -360,6 +361,11 @@ export default function AdminStaffPage() {
             ))}
           </select>
         </div>
+        {departmentsQuery.isError && (
+          <p className="mt-2 text-sm text-destructive">
+            Could not load departments for the filter.
+          </p>
+        )}
       </Panel>
 
       {conflicts.length > 0 && (
@@ -548,6 +554,18 @@ export default function AdminStaffPage() {
       >
         {detailLoading ? (
           <SkeletonRows rows={8} />
+        ) : detailError ? (
+          <Panel className="p-5 text-sm text-destructive">
+            Could not load this staff member.
+            <Button
+              variant="outline"
+              size="sm"
+              className="ml-3"
+              onClick={() => detailQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </Panel>
         ) : (
           <form
             className="space-y-6"

@@ -44,6 +44,7 @@ export default function DoctorPatientHistoryPage() {
     pastSurgeries: "",
     familyHistory: "",
   });
+  const [backgroundErrors, setBackgroundErrors] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     if (!initialBackground) return;
@@ -68,6 +69,7 @@ export default function DoctorPatientHistoryPage() {
         rowVersion: history.background.rowVersion,
       });
     },
+    onMutate: () => setBackgroundErrors({}),
     onSuccess: async () => {
       toast.success("Medical background saved.");
       await qc.invalidateQueries({ queryKey: ["medical-history", patientId] });
@@ -78,7 +80,7 @@ export default function DoctorPatientHistoryPage() {
         toast.error(
           "This medical history changed elsewhere. The latest version has been reloaded.",
         );
-      } else handleApiError(error);
+      } else setBackgroundErrors(handleApiError(error));
     },
   });
 
@@ -205,6 +207,13 @@ export default function DoctorPatientHistoryPage() {
               </div>
             ))}
           </div>
+          {Object.values(backgroundErrors)
+            .flat()
+            .map((message) => (
+              <p key={message} className="mt-3 text-sm text-destructive">
+                {message}
+              </p>
+            ))}
           <div className="mt-5 flex justify-end">
             <SubmitButton loading={backgroundMutation.isPending}>
               <Save aria-hidden /> Save background

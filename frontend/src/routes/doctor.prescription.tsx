@@ -219,6 +219,8 @@ export default function DoctorPrescriptionPage() {
                 <div className="mt-2 overflow-hidden rounded-xl border border-border bg-white shadow-sm">
                   {medicineQuery.isLoading ? (
                     <div className="p-4 text-sm text-muted-foreground">Searching medicines…</div>
+                  ) : medicineQuery.isError ? (
+                    <div className="p-4 text-sm text-destructive">Could not search medicines.</div>
                   ) : medicineQuery.data?.items.length ? (
                     medicineQuery.data.items.map((medicine) => {
                       const added = items.some((item) => item.medicineId === medicine.id);
