@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import type { Gender, PersonFields } from "@/api";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { codeForCountry, DIAL_CODES, joinPhone, localDigits, splitPhone } from "@/lib/phone";
@@ -302,10 +303,8 @@ export function PersonFieldsEditor({
           <FieldError messages={errors["gender"]} />
         </div>
         <Field id="dateOfBirth" label="Date of birth" required errors={errors["dateOfBirth"]}>
-          <Input
+          <DateInput
             id="dateOfBirth"
-            type="date"
-            className="tnum"
             max={new Date().toISOString().slice(0, 10)}
             value={value.dateOfBirth}
             onChange={(e) => set("dateOfBirth", e.target.value)}

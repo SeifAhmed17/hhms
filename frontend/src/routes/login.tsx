@@ -11,6 +11,7 @@ import { AuthLayout } from "@/components/app/auth-layout";
 import { InlineAlert, SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/person-fields";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 const loginSchema = yup.object({
   email: emailValidation,
@@ -79,10 +80,9 @@ export default function LoginPage() {
             formik.touched.password && formik.errors.password ? [formik.errors.password] : undefined
           }
         >
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="current-password"
             value={formik.values.password}
             onChange={formik.handleChange}

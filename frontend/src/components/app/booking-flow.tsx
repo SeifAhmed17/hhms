@@ -13,7 +13,7 @@ import { addDaysYmd, cairoYmd, fmtDateTime, fmtEGP, fmtPlainDate, fmtTime } from
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -246,10 +246,9 @@ export function BookingFlow({
             >
               <ChevronLeft />
             </Button>
-            <Input
-              type="date"
+            <DateInput
               aria-label="Date"
-              className="tnum w-44"
+              className="w-44"
               min={cairoYmd()}
               value={date}
               onChange={(e) => {

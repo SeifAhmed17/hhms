@@ -11,7 +11,7 @@ import { AuthLayout } from "@/components/app/auth-layout";
 import { SubmitButton } from "@/components/app/common";
 import { Field } from "@/components/app/person-fields";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 const changePasswordSchema = yup.object({
   current: yup.string().required("Enter your current password."),
@@ -67,10 +67,9 @@ export default function ChangePasswordPage() {
               : apiErrors["currentPassword"]
           }
         >
-          <Input
+          <PasswordInput
             id="current"
             name="current"
-            type="password"
             autoComplete="current-password"
             value={formik.values.current}
             onChange={formik.handleChange}
@@ -88,10 +87,9 @@ export default function ChangePasswordPage() {
           }
           hint="At least 8 characters."
         >
-          <Input
+          <PasswordInput
             id="next"
             name="next"
-            type="password"
             autoComplete="new-password"
             value={formik.values.next}
             onChange={formik.handleChange}
@@ -106,10 +104,9 @@ export default function ChangePasswordPage() {
             formik.touched.confirm && formik.errors.confirm ? [formik.errors.confirm] : undefined
           }
         >
-          <Input
+          <PasswordInput
             id="confirm"
             name="confirm"
-            type="password"
             autoComplete="new-password"
             value={formik.values.confirm}
             onChange={formik.handleChange}

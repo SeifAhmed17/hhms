@@ -30,6 +30,7 @@ import {
 } from "@/components/app/person-fields";
 import { ReceiptView } from "@/components/app/receipt-view";
 import { Button } from "@/components/ui/button";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/app/modal";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -492,9 +493,8 @@ export function ReceptionCheckinPage() {
       <Panel className="mb-5 grid gap-3 p-4 sm:grid-cols-3">
         <label className="text-sm">
           Date
-          <Input
+          <DateInput
             className="mt-1"
-            type="date"
             value={date}
             onChange={(e) => {
               setDate(e.target.value);

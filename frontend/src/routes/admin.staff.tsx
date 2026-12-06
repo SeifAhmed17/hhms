@@ -24,6 +24,7 @@ import {
 import { Modal } from "@/components/app/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { useDebounced } from "@/hooks/use-debounced";
 import { handleApiError, isStatus } from "@/lib/api-errors";
@@ -636,9 +637,8 @@ export default function AdminStaffPage() {
                   errors={errors["password"]}
                   hint="At least 8 characters, including uppercase, lowercase and a number."
                 >
-                  <Input
+                  <PasswordInput
                     id="staffPassword"
-                    type="password"
                     autoComplete="new-password"
                     value={form.password}
                     onChange={(event) =>
@@ -759,9 +759,8 @@ export default function AdminStaffPage() {
             errors={passwordErrors["newPassword"]}
             hint="At least 8 characters, including uppercase, lowercase and a number."
           >
-            <Input
+            <PasswordInput
               id="resetStaffPassword"
-              type="password"
               autoComplete="new-password"
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
