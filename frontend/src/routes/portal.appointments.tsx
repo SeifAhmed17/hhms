@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CalendarPlus } from "@/components/ui/icons";
 import { toast } from "@/components/ui/toast";
-import type { AppointmentSummary, Paged } from "@/api/types";
+import type { AppointmentStatus, AppointmentSummary, Paged } from "@/api/types";
 import { api } from "@/lib/api";
 import { fmtDate, fmtTime } from "@/lib/format";
 import { handleApiError } from "@/lib/api-errors";
@@ -18,8 +18,21 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+const STATUSES: { value: AppointmentStatus; label: string }[] = [
+  { value: "Booked", label: "Booked" },
+  { value: "CheckedIn", label: "Checked-in" },
+  { value: "Completed", label: "Completed" },
+  { value: "Cancelled", label: "Cancelled" },
+];
+
+const FILTER_CLASS =
+  "h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10";
+
 export default function MyAppointments() {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
+  const [status, setStatus] = useState<AppointmentStatus | "">("");
+  const [paid, setPaid] = useState<"" | "true" | "false">("");
+  const filtered = status !== "" || paid !== "";
   const [page, setPage] = useState(1);
   const [cancelling, setCancelling] = useState<AppointmentSummary | null>(null);
   const [results, setResults] = useState<Paged<AppointmentSummary>>();
@@ -34,11 +47,15 @@ export default function MyAppointments() {
     setHasError(false);
     const res = api
       .get<Paged<AppointmentSummary>>("/appointments/mine", {
-        params:
-          tab === "upcoming" ? { from: now, page, pageSize: 10 } : { to: now, page, pageSize: 10 },
+        params: {
+          ...(tab === "upcoming" ? { from: now } : { to: now }),
+          ...(status ? { status } : {}),
+          ...(paid ? { isPaid: paid } : {}),
+          page,
+          pageSize: 10,
+        },
       })
       .then(({ data: response }) => {
-        console.log(response);
         if (active) setResults(response);
       })
       .catch(() => {
@@ -51,7 +68,7 @@ export default function MyAppointments() {
     return () => {
       active = false;
     };
-  }, [tab, page, now, reload]);
+  }, [tab, status, paid, page, now, reload]);
 
   return (
     <>
@@ -63,31 +80,64 @@ export default function MyAppointments() {
           </Link>
         }
       />
-      <div
-        role="tablist"
-        aria-label="Appointment list"
-        className="mb-5 inline-flex gap-1 rounded-2xl border border-border bg-white p-1.5 shadow-sm"
-      >
-        {(["upcoming", "past"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => {
-              setTab(value);
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Appointment list"
+          className="inline-flex gap-1 rounded-2xl border border-border bg-white p-1.5 shadow-sm"
+        >
+          {(["upcoming", "past"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => {
+                setTab(value);
+                setPage(1);
+              }}
+              className={cn(
+                "rounded-xl px-5 py-2.5 text-sm font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
+                tab === value
+                  ? "bg-primary text-white shadow-sm"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900",
+              )}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <select
+            aria-label="Filter appointments by status"
+            className={FILTER_CLASS}
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value as AppointmentStatus | "");
               setPage(1);
             }}
-            className={cn(
-              "rounded-xl px-5 py-2.5 text-sm font-semibold capitalize transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15",
-              tab === value
-                ? "bg-primary text-white shadow-sm"
-                : "text-slate-500 hover:bg-slate-50 hover:text-slate-900",
-            )}
           >
-            {value}
-          </button>
-        ))}
+            <option value="">All statuses</option>
+            {STATUSES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter appointments by payment"
+            className={FILTER_CLASS}
+            value={paid}
+            onChange={(event) => {
+              setPaid(event.target.value as "" | "true" | "false");
+              setPage(1);
+            }}
+          >
+            <option value="">Paid and unpaid</option>
+            <option value="true">Paid</option>
+            <option value="false">Unpaid</option>
+          </select>
+        </div>
       </div>
 
       {isLoading ? (
@@ -108,12 +158,31 @@ export default function MyAppointments() {
       ) : !results?.items.length ? (
         <Panel>
           <EmptyState
-            title={tab === "upcoming" ? "No upcoming appointments" : "No past appointments"}
+            title={
+              filtered
+                ? "No appointments match these filters"
+                : tab === "upcoming"
+                  ? "No upcoming appointments"
+                  : "No past appointments"
+            }
             description={
-              tab === "upcoming" ? "When you book an appointment it will appear here." : undefined
+              !filtered && tab === "upcoming"
+                ? "When you book an appointment it will appear here."
+                : undefined
             }
             action={
-              tab === "upcoming" ? (
+              filtered ? (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setStatus("");
+                    setPaid("");
+                    setPage(1);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : tab === "upcoming" ? (
                 <Link to="/portal/book" className={buttonVariants()}>
                   Book an appointment
                 </Link>

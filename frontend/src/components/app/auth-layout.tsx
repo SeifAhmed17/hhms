@@ -62,10 +62,9 @@ export function AuthLayout({
               ))}
             </ul>
           </div>
-          <p className="relative text-xs text-white/50">Secure patient access · Hurghada, Egypt</p>
         </aside>
         <section
-          className={`px-6 py-8 sm:px-10 sm:py-10 xl:px-14 xl:py-14 ${wide ? "lg:px-12" : ""}`}
+          className={`flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-10 xl:px-14 xl:py-14 ${wide ? "lg:px-12" : ""}`}
         >
           <div className="mb-8 flex items-center justify-center gap-2 text-sm font-semibold text-slate-500 lg:hidden">
             <HeartPulse className="size-5 text-primary" aria-hidden />

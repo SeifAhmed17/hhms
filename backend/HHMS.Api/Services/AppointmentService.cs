@@ -78,10 +78,12 @@ namespace HHMS.Api.Services
             {
                 PatientId = patientId,
                 Status = query.Status,
+                IsPaid = query.IsPaid,
                 FromUtc = query.From?.UtcDateTime,
                 ToUtc = query.To?.UtcDateTime,
             };
-            return _uow.Appointments.SearchAsync(filter, query.Page, query.PageSize, newestFirst: query.From is null);
+            // Latest date first, upcoming and past alike.
+            return _uow.Appointments.SearchAsync(filter, query.Page, query.PageSize, newestFirst: true);
         }
 
         public Task<PagedResult<AppointmentSummaryDto>> SearchAsync(AppointmentSearchQuery query)

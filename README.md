@@ -472,3 +472,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Phone numbers in one format with a country code list, 14-digit national IDs, the ID optional for walk-in patients, wider booking steps and the app icon | Seif Ahmed | Dec 7, 2026 |
 | Booking: a patient can't hold two overlapping appointments; the walk-in form uses the full page width; the System Design follows the required section order | Seif Ahmed | Dec 7, 2026 |
 | Full-width booking confirmation and patient profile; the deploy script passes the n8n webhook address to the hosted site | Seif Ahmed | Dec 7, 2026 |
+| My appointments: latest date first, with status and paid/unpaid filters; the login form centered in its card | Seif Ahmed | Dec 7, 2026 |
