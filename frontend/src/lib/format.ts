@@ -1,3 +1,4 @@
+import type { PrescriptionItem } from "@/api/types";
 export const TZ = "Africa/Cairo";
 
 const dateFmt = new Intl.DateTimeFormat("en-GB", {
@@ -96,3 +97,11 @@ export const bloodTypeLabel: Record<string, string> = {
   OPositive: "O+",
   ONegative: "O−",
 };
+/** What the pharmacy gave for one prescription item. */
+export function givenLabel(item: PrescriptionItem) {
+  const quantity = item.dispensedQuantity ?? 0;
+  if (!quantity || !item.dispensedMedicineId) return "Not given here";
+  if (item.dispensedMedicineId !== item.medicineId)
+    return `Substitute: ${item.dispensedMedicineName ?? "another medicine"} × ${quantity}`;
+  return quantity < item.quantity ? `${quantity} of ${item.quantity} given` : "Given in full";
+}

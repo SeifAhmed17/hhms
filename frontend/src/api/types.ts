@@ -213,6 +213,16 @@ export interface PrescriptionItem {
   quantity: number;
   unitPrice: number;
   stockQuantity?: number;
+  /** Set when dispensed: the medicine given (prescribed or a substitute); null = not given here. */
+  dispensedMedicineId?: string | null;
+  dispensedMedicineName?: string | null;
+  dispensedQuantity?: number;
+}
+/** One line of a dispense request: what the pharmacy gives for one prescription item. */
+export interface DispenseItem {
+  itemId: string;
+  medicineId: string;
+  quantity: number;
 }
 export interface Prescription {
   id: string;

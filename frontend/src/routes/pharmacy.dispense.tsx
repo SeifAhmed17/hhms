@@ -1,30 +1,60 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CheckCircle2, PackageCheck, RefreshCw } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Info, PackageCheck, RefreshCw } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, prescriptions, type Medicine } from "@/api";
+import { ApiError, medicines, prescriptions, type Medicine, type PrescriptionItem } from "@/api";
 import { PrescriptionBadge } from "@/components/app/badges";
 import { EmptyState, PageHeader, Panel, SkeletonRows, SubmitButton } from "@/components/app/common";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { fmtDateTime } from "@/lib/format";
+import { Input } from "@/components/ui/input";
+import { fmtDateTime, givenLabel } from "@/lib/format";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+
+type Line = { medicineId: string; quantity: number };
 
 export default function PharmacyDispensePage() {
   const { id = "" } = useParams();
   const qc = useQueryClient();
   const [dispenseErrors, setDispenseErrors] = useState<Record<string, string[]>>({});
   const [lowStockMedicines, setLowStockMedicines] = useState<Medicine[]>([]);
+  // What the pharmacist chose per item; items not touched use the default from lineFor.
+  const [chosen, setChosen] = useState<Record<string, Line>>({});
   const queryKey = ["prescription", id];
   const q = useQuery({ queryKey, queryFn: () => prescriptions.get(id), enabled: !!id });
+  const stock = useQuery({
+    queryKey: ["medicines", "all"],
+    queryFn: () => medicines.list({ page: 1, pageSize: 100 }),
+  });
+  const allMedicines = stock.data?.items ?? [];
+
+  // Default: the prescribed medicine, as much as the stock allows.
+  const lineFor = (item: PrescriptionItem): Line =>
+    chosen[item.id] ?? {
+      medicineId: item.medicineId,
+      quantity: Math.min(item.quantity, item.stockQuantity ?? 0),
+    };
+  const stockOf = (item: PrescriptionItem, medicineId: string) =>
+    medicineId === item.medicineId
+      ? (item.stockQuantity ?? 0)
+      : (allMedicines.find((m) => m.id === medicineId)?.quantity ?? 0);
+  const maxFor = (item: PrescriptionItem, line: Line) =>
+    line.medicineId === item.medicineId
+      ? Math.min(item.quantity, stockOf(item, line.medicineId))
+      : stockOf(item, line.medicineId);
+
   const dispense = useMutation({
     mutationFn: () => {
       if (!q.data) throw new Error("Prescription is not loaded.");
-      return prescriptions.dispense(id, { rowVersion: q.data.rowVersion });
+      return prescriptions.dispense(id, {
+        rowVersion: q.data.rowVersion,
+        items: q.data.items.map((item) => ({ itemId: item.id, ...lineFor(item) })),
+      });
     },
     onSuccess: async (result) => {
       setDispenseErrors({});
+      setChosen({});
       setLowStockMedicines(result.lowStockMedicines ?? []);
       qc.setQueryData(queryKey, result);
       toast.success("Prescription dispensed. Medicine quantities were updated.");
@@ -36,16 +66,15 @@ export default function PharmacyDispensePage() {
     onError: (error) => {
       if (error instanceof ApiError && error.status === 422) {
         setDispenseErrors(error.problem.errors ?? {});
-        toast.error(
-          error.problem.detail || "Dispensing was blocked. Review the item warnings below.",
-        );
+        toast.error(error.problem.detail || "Dispensing was blocked. Review the warnings below.");
         void q.refetch();
+        void stock.refetch();
       } else if (isStatus(error, 409)) {
         void q.refetch();
         toast.error(
           "This prescription changed or was already dispensed. The latest version has been reloaded.",
         );
-      } else handleApiError(error);
+      } else setDispenseErrors(handleApiError(error));
     },
   });
 
@@ -73,16 +102,34 @@ export default function PharmacyDispensePage() {
   }
 
   const rx = q.data;
-  const blockedItems = rx.items.filter(
-    (item) => item.stockQuantity === undefined || item.stockQuantity < item.quantity,
+  const pending = rx.status === "Pending";
+  const lines = rx.items.map((item) => ({ item, line: lineFor(item) }));
+  const invalid = lines.some(
+    ({ item, line }) =>
+      !Number.isInteger(line.quantity) || line.quantity < 0 || line.quantity > maxFor(item, line),
   );
-  const canDispense = rx.status === "Pending" && blockedItems.length === 0;
+  const notInFull = lines.some(
+    ({ item, line }) => line.medicineId !== item.medicineId || line.quantity < item.quantity,
+  );
+  const errorMessages = Object.entries(dispenseErrors).flatMap(([key, messages]) =>
+    messages.map((message) => (key === "items" ? message : `${key}: ${message}`)),
+  );
+
+  const resultOf = (item: PrescriptionItem, line: Line) => {
+    if (!Number.isInteger(line.quantity) || line.quantity < 0 || line.quantity > maxFor(item, line))
+      return { text: "Check quantity", tone: "text-destructive" };
+    if (line.quantity === 0) return { text: "Not given", tone: "text-warning" };
+    if (line.medicineId !== item.medicineId) return { text: "Substitute", tone: "text-primary" };
+    if (line.quantity < item.quantity)
+      return { text: `Partly (${line.quantity} of ${item.quantity})`, tone: "text-warning" };
+    return { text: "In full", tone: "text-success" };
+  };
 
   return (
     <>
       <PageHeader
         title="Dispense prescription"
-        description="Verify available quantities before dispensing."
+        description="Give what is in stock or a substitute. Anything not given here, the patient buys elsewhere."
         actions={
           <Link to="/pharmacy/queue" className={cn(buttonVariants({ variant: "outline" }))}>
             <ArrowLeft aria-hidden /> Back to queue
@@ -114,7 +161,7 @@ export default function PharmacyDispensePage() {
               </div>
             </dl>
           </div>
-          {rx.status === "Dispensed" && (
+          {!pending && (
             <span className="flex size-12 items-center justify-center rounded-2xl bg-success-tint text-success">
               <PackageCheck className="size-6" aria-hidden />
             </span>
@@ -128,18 +175,27 @@ export default function PharmacyDispensePage() {
         )}
       </Panel>
 
-      {rx.status === "Pending" && blockedItems.length > 0 && (
+      {pending && notInFull && (
         <Panel className="mb-5 border-warning-border bg-warning-tint/60 p-4 sm:p-5">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+            <Info className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
             <div>
-              <p className="font-semibold text-warning">Dispensing is blocked</p>
+              <p className="font-semibold text-warning">Not everything is given in full</p>
               <p className="mt-1 text-sm text-slate-700">
-                Resolve insufficient-stock items before dispensing. No stock will change unless the
-                whole prescription can be filled.
+                The prescription is still closed when you dispense. It records what was given here,
+                partly or as a substitute. The patient gets the rest from another pharmacy, and it
+                is not followed up.
               </p>
             </div>
           </div>
+        </Panel>
+      )}
+
+      {errorMessages.length > 0 && (
+        <Panel className="mb-5 border-destructive-border bg-destructive-tint/40 p-4 text-sm text-destructive">
+          {errorMessages.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
         </Panel>
       )}
 
@@ -165,57 +221,126 @@ export default function PharmacyDispensePage() {
               {rx.items.length} {rx.items.length === 1 ? "item" : "items"}
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setDispenseErrors({});
-              void q.refetch();
-            }}
-          >
-            <RefreshCw aria-hidden /> Refresh availability
-          </Button>
+          {pending && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDispenseErrors({});
+                setChosen({});
+                void q.refetch();
+                void stock.refetch();
+              }}
+            >
+              <RefreshCw aria-hidden /> Refresh availability
+            </Button>
+          )}
         </div>
         {!rx.items.length ? (
           <EmptyState title="No medicines listed" />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table
+              className={cn(
+                "w-full text-left text-sm",
+                pending ? "min-w-[760px]" : "min-w-[640px]",
+              )}
+            >
               <thead className="bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3">Medicine</th>
                   <th className="px-5 py-3">Dosage</th>
-                  <th className="px-5 py-3 text-right">Requested</th>
-                  <th className="px-5 py-3 text-right">Available</th>
-                  <th className="px-5 py-3">Check</th>
+                  <th className="px-5 py-3 text-right">Prescribed</th>
+                  {pending ? (
+                    <>
+                      <th className="px-5 py-3 text-right">In stock</th>
+                      <th className="px-5 py-3">Give</th>
+                      <th className="px-5 py-3">Result</th>
+                    </>
+                  ) : (
+                    <th className="px-5 py-3">From our pharmacy</th>
+                  )}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {rx.items.map((item) => {
-                  const itemErrors = dispenseErrors[item.medicineName] ?? [];
-                  const insufficient =
-                    item.stockQuantity === undefined || item.stockQuantity < item.quantity;
+                {lines.map(({ item, line }) => {
+                  if (!pending)
+                    return (
+                      <tr key={item.id}>
+                        <td className="px-5 py-4 font-semibold">{item.medicineName}</td>
+                        <td className="px-5 py-4">{item.dosage}</td>
+                        <td className="tnum px-5 py-4 text-right">{item.quantity}</td>
+                        <td className="px-5 py-4">{givenLabel(item)}</td>
+                      </tr>
+                    );
+                  const max = maxFor(item, line);
+                  const result = resultOf(item, line);
+                  const setLine = (next: Partial<Line>) =>
+                    setChosen((current) => ({ ...current, [item.id]: { ...line, ...next } }));
                   return (
-                    <tr key={item.id} className={insufficient ? "bg-destructive-tint/40" : ""}>
+                    <tr key={item.id}>
                       <td className="px-5 py-4 font-semibold">{item.medicineName}</td>
                       <td className="px-5 py-4">{item.dosage}</td>
                       <td className="tnum px-5 py-4 text-right">{item.quantity}</td>
-                      <td className="tnum px-5 py-4 text-right">
-                        {item.stockQuantity ?? "Unavailable"}
-                      </td>
-                      <td className="px-5 py-4">
-                        {insufficient ? (
-                          <span className="font-semibold text-destructive">Insufficient stock</span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 font-medium text-success">
-                            <CheckCircle2 className="size-4" aria-hidden /> Available
-                          </span>
-                        )}
-                        {itemErrors.map((message) => (
-                          <p key={message} className="mt-1 max-w-xs text-xs text-destructive">
-                            {message}
+                      <td className="tnum px-5 py-4 text-right">{item.stockQuantity ?? "—"}</td>
+                      <td className="px-5 py-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            aria-label={`Medicine to give for ${item.medicineName}`}
+                            value={line.medicineId}
+                            onChange={(event) => {
+                              const medicineId = event.target.value;
+                              const quantity =
+                                medicineId === item.medicineId
+                                  ? Math.min(item.quantity, item.stockQuantity ?? 0)
+                                  : Math.min(
+                                      item.quantity,
+                                      allMedicines.find((m) => m.id === medicineId)?.quantity ?? 0,
+                                    );
+                              setLine({ medicineId, quantity });
+                            }}
+                            className="h-10 w-48 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
+                          >
+                            <option value={item.medicineId}>
+                              {item.medicineName} (prescribed)
+                            </option>
+                            {allMedicines
+                              .filter((m) => m.id !== item.medicineId)
+                              .map((m) => (
+                                <option key={m.id} value={m.id} disabled={m.quantity === 0}>
+                                  {m.name} ({m.quantity} in stock)
+                                </option>
+                              ))}
+                          </select>
+                          <Input
+                            type="number"
+                            min={0}
+                            max={max}
+                            aria-label={`Quantity to give for ${item.medicineName}`}
+                            className="tnum w-20"
+                            value={line.quantity}
+                            onChange={(event) => setLine({ quantity: Number(event.target.value) })}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setLine({ medicineId: item.medicineId, quantity: 0 })}
+                          >
+                            Not available
+                          </Button>
+                        </div>
+                        {line.quantity > max && (
+                          <p className="mt-1 text-xs text-destructive">
+                            At most {max} can be given.
                           </p>
-                        ))}
+                        )}
+                      </td>
+                      <td className={cn("px-5 py-4 font-medium", result.tone)}>
+                        {result.text === "In full" && (
+                          <CheckCircle2 className="mr-1.5 inline size-4" aria-hidden />
+                        )}
+                        {result.text}
                       </td>
                     </tr>
                   );
@@ -224,24 +349,25 @@ export default function PharmacyDispensePage() {
             </table>
           </div>
         )}
-        {rx.status === "Pending" && (
+        {pending && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-slate-50/70 px-5 py-4">
             <p className="text-sm text-muted-foreground">
-              Dispensing updates the prescription and stock together.
+              Dispensing closes the prescription and updates the stock together.
             </p>
             <SubmitButton
               type="button"
               loading={dispense.isPending}
-              disabled={!canDispense || !rx.items.length}
+              disabled={invalid || !rx.items.length}
               onClick={() => dispense.mutate()}
             >
               <PackageCheck aria-hidden /> Dispense prescription
             </SubmitButton>
           </div>
         )}
-        {rx.status === "Dispensed" && (
+        {!pending && (
           <div className="flex items-center gap-2 border-t border-success-border bg-success-tint/50 px-5 py-4 text-sm font-medium text-success">
             <CheckCircle2 className="size-4" aria-hidden /> This prescription has been dispensed.
+            Anything not given here, the patient buys elsewhere.
           </div>
         )}
       </Panel>

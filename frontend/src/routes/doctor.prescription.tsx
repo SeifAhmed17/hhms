@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { fmtDateTime, fmtEGP } from "@/lib/format";
+import { fmtDateTime, fmtEGP, givenLabel } from "@/lib/format";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { useDebounced } from "@/hooks/use-debounced";
 import { toast } from "sonner";
@@ -146,7 +146,7 @@ export default function DoctorPrescriptionPage() {
   const selectedItems = items.map((item) => {
     const saved = existing?.items.find((entry) => entry.medicineId === item.medicineId);
     const medicine = medicineById.get(item.medicineId);
-    return { item, medicine, name: medicine?.name ?? saved?.medicineName ?? "Medicine" };
+    return { item, medicine, saved, name: medicine?.name ?? saved?.medicineName ?? "Medicine" };
   });
 
   return (
@@ -282,18 +282,20 @@ export default function DoctorPrescriptionPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {selectedItems.map(({ item, medicine, name }, index) => (
+              {selectedItems.map(({ item, medicine, saved, name }, index) => (
                 <div key={item.medicineId} className="rounded-2xl border border-border p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold">{name}</p>
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <PackageSearch className="size-3.5" aria-hidden />
-                        {medicine
-                          ? medicine.quantity > 0
-                            ? `${medicine.quantity} in stock`
-                            : "Out of stock"
-                          : "Stock shown in search results"}
+                        {existing?.status === "Dispensed" && saved
+                          ? `From our pharmacy: ${givenLabel(saved)}`
+                          : medicine
+                            ? medicine.quantity > 0
+                              ? `${medicine.quantity} in stock`
+                              : "Out of stock"
+                            : "Stock shown in search results"}
                       </p>
                     </div>
                     {canEdit && (
