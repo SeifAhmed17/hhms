@@ -13,5 +13,10 @@ namespace HHMS.Api.Models
         public string Dosage { get; set; } = "";
         public int Quantity { get; set; }
 
+        // Set when dispensed: the medicine given (prescribed or substitute) and how much. Null and 0 = not given here.
+        public Guid? DispensedMedicineId { get; set; }
+        public ClsMedicine? DispensedMedicine { get; set; }
+        public int DispensedQuantity { get; set; }
+
     }
 }

@@ -11,6 +11,7 @@ import type {
   Background,
   ContactPatient,
   Department,
+  DispenseItem,
   Doctor,
   LoginResponse,
   MedicalHistory,
@@ -133,7 +134,7 @@ export const prescriptions = {
   mine: (q: PageQ = {}) => request<Paged<Prescription>>("/prescriptions/mine", { query: q }),
   list: (q: { status?: "Pending" | "Dispensed"; search?: string } & PageQ) =>
     request<Paged<Prescription>>("/prescriptions", { query: q }),
-  dispense: (id: string, body: { rowVersion: string }) =>
+  dispense: (id: string, body: { rowVersion: string; items?: DispenseItem[] }) =>
     request<Prescription & { lowStockMedicines: Medicine[] }>(`/prescriptions/${id}/dispense`, {
       method: "POST",
       body,

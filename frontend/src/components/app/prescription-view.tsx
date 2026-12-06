@@ -1,8 +1,9 @@
 import type { Prescription } from "@/api/types";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, givenLabel } from "@/lib/format";
 import { PrescriptionBadge } from "./badges";
 
 export function PrescriptionView({ rx }: { rx: Prescription }) {
+  const dispensed = rx.status === "Dispensed";
   return (
     <div className="print-area rounded-lg border bg-card p-6">
       <div className="space-y-5">
@@ -33,6 +34,7 @@ export function PrescriptionView({ rx }: { rx: Prescription }) {
                 <th className="px-3 py-2">Medicine</th>
                 <th className="px-3 py-2">Dosage</th>
                 <th className="px-3 py-2 text-right">Qty</th>
+                {dispensed && <th className="px-3 py-2">From our pharmacy</th>}
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -41,6 +43,7 @@ export function PrescriptionView({ rx }: { rx: Prescription }) {
                   <td className="px-3 py-2 font-medium">{i.medicineName}</td>
                   <td className="mono-id px-3 py-2">{i.dosage}</td>
                   <td className="tnum px-3 py-2 text-right">{i.quantity}</td>
+                  {dispensed && <td className="px-3 py-2">{givenLabel(i)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -52,10 +55,11 @@ export function PrescriptionView({ rx }: { rx: Prescription }) {
             <p className="mt-0.5 whitespace-pre-wrap">{rx.additionalNotes}</p>
           </div>
         )}
-        {rx.status === "Dispensed" && (
+        {dispensed && (
           <p className="text-sm text-muted-foreground">
             Dispensed {rx.dispensedAt ? fmtDateTime(rx.dispensedAt) : ""}
-            {rx.dispensedBy ? ` by ${rx.dispensedBy}` : ""}
+            {rx.dispensedBy ? ` by ${rx.dispensedBy}` : ""}. Anything not given here can be bought
+            from another pharmacy.
           </p>
         )}
       </div>

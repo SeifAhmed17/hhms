@@ -67,7 +67,14 @@ interface MRx {
   createdAt: string;
   status: "Pending" | "Dispensed";
   additionalNotes?: string;
-  items: { id: string; medicineId: string; dosage: string; quantity: number }[];
+  items: {
+    id: string;
+    medicineId: string;
+    dosage: string;
+    quantity: number;
+    dispensedMedicineId?: string | undefined;
+    dispensedQuantity?: number;
+  }[];
   dispensedAt?: string;
   dispensedBy?: string;
   rowVersion: string;
@@ -402,7 +409,16 @@ function seed(): DB {
       createdAt: appointments[0].dt,
       status: "Dispensed",
       additionalNotes: "Take with food.",
-      items: [{ id: "rxi-1", medicineId: "med-4", dosage: "1 tablet at night", quantity: 30 }],
+      items: [
+        {
+          id: "rxi-1",
+          medicineId: "med-4",
+          dosage: "1 tablet at night",
+          quantity: 30,
+          dispensedMedicineId: "med-4",
+          dispensedQuantity: 30,
+        },
+      ],
       dispensedAt: appointments[0].dt,
       dispensedBy: "Youssef Ali",
       rowVersion: rv(),
@@ -613,6 +629,10 @@ function toRx(d: DB, r: MRx, forPharmacist = false): Prescription {
         dosage: i.dosage,
         quantity: i.quantity,
         unitPrice: m?.price ?? 0,
+        dispensedMedicineId: i.dispensedMedicineId ?? null,
+        dispensedMedicineName:
+          d.medicines.find((x) => x.id === i.dispensedMedicineId)?.name ?? null,
+        dispensedQuantity: i.dispensedQuantity ?? 0,
       };
       return forPharmacist
         ? {
@@ -1198,18 +1218,29 @@ on("POST", "/prescriptions/:id/dispense", ["Pharmacist"], ({ d, user, p, body })
   if (!r) return err(404, "Not found");
   if (r.rowVersion !== body?.rowVersion || r.status !== "Pending")
     return err(409, "Conflict", "Already dispensed or edited.");
-  const problems = r.items.filter((i) => {
-    const m = d.medicines.find((x) => x.id === i.medicineId);
-    return !m || m.quantity < i.quantity;
+  // Same rules as the API: each item once, the given medicine (or a substitute) and quantity.
+  const asked =
+    (body?.items as { itemId: string; medicineId: string; quantity: number }[]) ??
+    r.items.map((i) => ({ itemId: i.id, medicineId: i.medicineId, quantity: i.quantity }));
+  const lines = r.items.map((i) => ({ i, a: asked.find((a) => a.itemId === i.id) }));
+  if (asked.length !== r.items.length || lines.some((l) => !l.a))
+    return err(400, "Invalid", "Send each item of this prescription exactly once.");
+  const problems = lines.filter(({ a }) => {
+    const m = d.medicines.find((x) => x.id === a!.medicineId);
+    return a!.quantity > 0 && (!m || m.quantity < a!.quantity);
   });
   if (problems.length)
-    return err(422, "Cannot dispense", "Some items are short on stock.", {
-      items: problems.map((i) => i.id),
+    return err(422, "Cannot dispense", "One or more medicines have insufficient stock.", {
+      items: problems.map(({ i }) => i.id),
     });
-  for (const i of r.items) {
-    const m = d.medicines.find((x) => x.id === i.medicineId)!;
-    m.quantity -= i.quantity;
-    m.rowVersion = rv();
+  for (const { i, a } of lines) {
+    i.dispensedMedicineId = a!.quantity > 0 ? a!.medicineId : undefined;
+    i.dispensedQuantity = a!.quantity;
+    const m = d.medicines.find((x) => x.id === a!.medicineId);
+    if (m && a!.quantity > 0) {
+      m.quantity -= a!.quantity;
+      m.rowVersion = rv();
+    }
   }
   const ph = d.staff.find((s) => s.id === user!.profileId);
   r.status = "Dispensed";

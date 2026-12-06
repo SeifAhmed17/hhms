@@ -13,7 +13,10 @@ namespace HHMS.Api.DTOs
         string Dosage,
         int Quantity,
         decimal UnitPrice,
-        int? StockQuantity);
+        int? StockQuantity,
+        Guid? DispensedMedicineId,
+        string? DispensedMedicineName,
+        int DispensedQuantity);
 
     public record PrescriptionDto(
         Guid Id,
@@ -59,9 +62,26 @@ namespace HHMS.Api.DTOs
         public string RowVersion { get; init; } = "";
     }
 
+    public record DispenseItemRequest
+    {
+        [Required]
+        public Guid ItemId { get; init; }
+
+        // The prescribed medicine or a substitute.
+        [Required]
+        public Guid MedicineId { get; init; }
+
+        // 0 = not given here; the patient gets it elsewhere.
+        [Range(0, int.MaxValue, ErrorMessage = "Quantity cannot be negative.")]
+        public int Quantity { get; init; }
+    }
+
     public record DispensePrescriptionRequest
     {
         [Required]
         public string RowVersion { get; init; } = "";
+
+        // One entry per prescription item. Left out = every item in full.
+        public List<DispenseItemRequest>? Items { get; init; }
     }
 }
