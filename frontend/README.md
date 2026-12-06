@@ -67,7 +67,7 @@ VITE_API_BASE_URL=http://localhost:5240/api/v1
 
 | Variable            | Default                               | Description                                          |
 | ------------------- | ------------------------------------- | ---------------------------------------------------- |
-| `VITE_API_BASE_URL` | `https://hhms-api.runasp.net/api/v1`  | Base URL for the HHMS REST API                       |
+| `VITE_API_BASE_URL` | `https://hhms.runasp.net/api/v1`      | Base URL for the HHMS REST API                       |
 | `VITE_USE_MOCKS`    | `false`                               | Tests only: `true` sends `src/api` calls to `src/api/mock.ts` |
 
 For example, to connect to a backend running locally:
@@ -156,6 +156,6 @@ npm run build
 npm run preview
 ```
 
-The production bundle is generated in `dist/`. Deploy this folder behind a static host or web server that supports client-side routing.
+The production bundle is generated in `dist/`. Deploy this folder behind a static host or web server that supports client-side routing. The live site is built by `deploy/deploy-api.ps1`, which places it in the API's `wwwroot` so both run at `https://hhms.runasp.net`.
 
 For React Router routes such as `/portal/appointments`, the server should rewrite unknown paths to `index.html`.
