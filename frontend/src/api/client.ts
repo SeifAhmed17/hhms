@@ -1,7 +1,8 @@
 import { session } from "@/lib/session";
 import type { AuthUser, ProblemDetails } from "./types";
 
-export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || "https://hhms-api.runasp.net/api/v1";
+export const API_BASE_URL: string =
+  import.meta.env.VITE_API_BASE_URL || "https://hhms.runasp.net/api/v1";
 // Mocks only with VITE_USE_MOCKS=true: the patient pages and login always use the real API.
 export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS === "true";
 
