@@ -200,7 +200,7 @@ The medicines a doctor prescribes during an appointment. The medicines themselve
 | `Id` | `Guid` | ✅ | Primary key. | `3f2a9c1e-…` |
 | `AppointmentId` | `Guid` | ✅ | The visit this prescription came from → `ClsAppointment.Id`. | `3f2a9c1e-…` |
 | `AdditionalNotes` | `string` | ❌ | General instructions for the whole prescription. | `Take after meals.` |
-| `Status` | `EnPrescriptionStatus` | ✅ | `Pending` until the pharmacist dispenses it, then `Dispensed`. The pharmacy queue shows all `Pending` prescriptions. | `Pending` |
+| `Status` | `EnPrescriptionStatus` | ✅ | `Pending` until the pharmacist dispenses it, then `Dispensed`, even when some items were given only in part or not at all. The pharmacy queue shows all `Pending` prescriptions. | `Pending` |
 | `CreatedAt` | `DateTime` | ✅ | When the doctor wrote it (UTC), set automatically. Patients see it on their prescriptions, and the pharmacy queue lists the oldest first. | `2026-11-08 10:40` |
 | `DispensedAt` | `DateTime` | ❌ | When it was dispensed. Empty while pending. | `2026-11-08 11:15` |
 | `PharmacistId` | `Guid` | ❌ | Who dispensed it → `ClsPharmacist.Id`. Empty while pending. | `3f2a9c1e-…` |
@@ -218,7 +218,9 @@ One medicine line on a prescription.
 | `PrescriptionId` | `Guid` | ✅ | The prescription this line belongs to → `ClsPrescription.Id`. | `3f2a9c1e-…` |
 | `MedicineId` | `Guid` | ✅ | The medicine → `ClsMedicine.Id`. | `3f2a9c1e-…` |
 | `Dosage` | `string` | ✅ | How to take it. | `2 tablets per day for 5 days` |
-| `Quantity` | `int` | ✅ | How many units the pharmacist hands over. This is the amount taken off `ClsMedicine.Quantity` on dispensing. | `2` |
+| `Quantity` | `int` | ✅ | How many units the doctor prescribes. | `2` |
+| `DispensedMedicineId` | `Guid` | ❌ | The medicine actually given → `ClsMedicine.Id`: the prescribed one or a substitute. Empty while pending, or when nothing was given here. | `3f2a9c1e-…` |
+| `DispensedQuantity` | `int` | ✅ | How many units were given. This is the amount taken off that medicine's `ClsMedicine.Quantity`. `0` while pending or when nothing was given; the patient buys the rest elsewhere. | `1` |
 
 ---
 
@@ -237,7 +239,7 @@ A medicine the pharmacy stocks, with its current stock level.
 | `LowStockThreshold` | `int` | ✅ | When `Quantity` falls below this number, the pharmacist gets a low-stock alert (sent by n8n). | `20` |
 | `RowVersion` | `byte[]` | ✅ | Concurrency token. Two pharmacists dispensing the last units at the same time can't push stock below zero. | *(automatic)* |
 
-**Relationships:** appears in many `ClsPrescriptionItem`s.
+**Relationships:** prescribed in many `ClsPrescriptionItem`s · given in many `ClsPrescriptionItem`s (as prescribed or as a substitute).
 
 ---
 
@@ -287,5 +289,5 @@ All enums live in `Data/Models/Enums.cs` and start at `1`, so `0` always means "
 | 4. Arrive | Receptionist | `ClsAppointment.AppointmentStatus` → `CheckedIn` |
 | 5. Visit | Doctor | `ClsAppointment.Complaint`, `Diagnosis`, `Notes` filled in · `AppointmentStatus` → `Completed` · may update `ClsPatient` background (e.g. a new allergy) |
 | 6. Prescribe | Doctor | New `ClsPrescription` (`Status = Pending`) + one `ClsPrescriptionItem` per medicine |
-| 7. Dispense | Pharmacist | `ClsPrescription.Status` → `Dispensed`, `DispensedAt` and `PharmacistId` set · each `ClsMedicine.Quantity` reduced by the item's `Quantity` |
+| 7. Dispense | Pharmacist | `ClsPrescription.Status` → `Dispensed`, `DispensedAt` and `PharmacistId` set · each item's `DispensedMedicineId` and `DispensedQuantity` set (in full, in part, a substitute, or nothing) · that medicine's `ClsMedicine.Quantity` reduced by `DispensedQuantity` |
 | 8. Low stock | System (n8n) | If `ClsMedicine.Quantity` < `LowStockThreshold`, the pharmacist is alerted |

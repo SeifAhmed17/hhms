@@ -1,8 +1,14 @@
 # HHMS API & Page Specification
 
-Version 1.3 · Dec 6, 2026 · For the backend and frontend teams
+Version 1.4 · Dec 6, 2026 · For the backend and frontend teams
 
-This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.3 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.4 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+
+## Changes in 1.4
+
+- Short stock no longer blocks a prescription. `POST /prescriptions/{id}/dispense` takes an optional `items` list: for each prescription item, the medicine given (the prescribed one or a substitute) and how much, `0` for nothing. The prescription is then `Dispensed`, and the patient buys the rest elsewhere.
+- Prescription items add `dispensedMedicineId`, `dispensedMedicineName` and `dispensedQuantity`: what the pharmacy gave.
+- The dispense page lets the pharmacist give less, pick a substitute, or mark an item as not available. The doctor's and the patient's prescription views show what was given.
 
 ## Changes in 1.3
 
@@ -185,7 +191,7 @@ One prescription per appointment. It starts as `Pending` and is filled later by 
 | Page | Who | What it does | Info it needs |
 | --- | --- | --- | --- |
 | Write prescription `/doctor/appointments/[id]/prescription` | Doctor | Search medicines and add rows; edit while still pending | Per item: medicine (search by name, shows in-stock indicator), dosage text, quantity; plus additional notes |
-| My prescriptions `/portal/prescriptions` | Patient | List of own prescriptions with detail view | Date, doctor, items (medicine, dosage, quantity), status, dispensed date |
+| My prescriptions `/portal/prescriptions` | Patient | List of own prescriptions with detail view | Date, doctor, items (medicine, dosage, quantity, and once dispensed what our pharmacy gave), status, dispensed date |
 
 ### Endpoints
 
@@ -197,9 +203,9 @@ One prescription per appointment. It starts as `Pending` and is filled later by 
 | `GET /prescriptions/mine?page=&pageSize=` | Patient | query only | Paged Prescription list, newest first |
 | `GET /medicines?search=&inStockOnly=` | Doctor, Pharmacist, Admin | query only | Paged medicine list (shape in section 8); used by the doctor's autocomplete. `inStockOnly` keeps medicines with quantity above 0. |
 
-Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: { id, fullName }, patient: { id, fullName }, items: [{ id, medicineId, medicineName, dosage, quantity, unitPrice, stockQuantity }], dispensedAt, dispensedBy, rowVersion }`.
+Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: { id, fullName }, patient: { id, fullName }, items: [{ id, medicineId, medicineName, dosage, quantity, unitPrice, stockQuantity, dispensedMedicineId, dispensedMedicineName, dispensedQuantity }], dispensedAt, dispensedBy, rowVersion }`.
 
-`stockQuantity` on each item is filled only for pharmacists (null for everyone else), so the dispense screen can show current stock. `lowStockMedicines` appears only in the dispense response.
+`stockQuantity` on each item is filled only for pharmacists (null for everyone else), so the dispense screen can show current stock. `dispensedMedicineId` and `dispensedMedicineName` are the medicine actually given (the prescribed one or a substitute) and `dispensedQuantity` how much; while pending, or when nothing was given here, they are null and `0`. `lowStockMedicines` appears only in the dispense response.
 
 ## 8. Pharmacy (Sprint 9)
 
@@ -208,7 +214,7 @@ Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: 
 | Page | Who | What it does | Info it needs |
 | --- | --- | --- | --- |
 | Queue `/pharmacy/queue` | Pharmacist | Pending prescriptions, oldest first, with search by patient name; low-stock banner on top | Patient name, doctor, date, item count |
-| Dispense `/pharmacy/prescriptions/[id]` | Pharmacist | Shows the items with current stock beside each; Dispense button, blocked and highlighted if any item lacks stock | Prescription detail + current quantity per medicine |
+| Dispense `/pharmacy/prescriptions/[id]` | Pharmacist | Shows the items with current stock beside each. Per item the pharmacist gives the prescribed medicine or a substitute, up to the prescribed quantity, or marks it not available; a note lists what is not given in full. Once dispensed, shows what was given. | Prescription detail + current quantity per medicine + the medicine list for substitutes |
 | Stock `/pharmacy/stock` | Pharmacist | Medicine table with search, low-stock filter, add and edit. Stock is corrected by editing the quantity. | name, price, quantity, low-stock threshold |
 
 ### Endpoints
@@ -216,7 +222,7 @@ Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: 
 | Endpoint | Roles | Request | Response and rules |
 | --- | --- | --- | --- |
 | `GET /prescriptions?status=Pending&search=&page=&pageSize=` | Pharmacist, Admin | query only | Paged Prescription list for the queue, oldest first. `search` matches the patient's name; `status` is optional. |
-| `POST /prescriptions/{id}/dispense` | Pharmacist | `rowVersion` | `200` with the dispensed Prescription. One transaction: lowers each `Medicine.Quantity` by the item quantity, sets `Status=Dispensed`, `DispensedAt`, and the pharmacist from the token. `409` if stale or already dispensed. `422` if any medicine is short, and nothing changes; `errors` is keyed by medicine name, each with its reasons, for example `{ "Paracetamol": ["Insufficient stock: requested 5, available 2."] }`. The response adds `lowStockMedicines: [...]`, every dispensed medicine now below its threshold. Their `rowVersion` is from before the dispense, so reload the stock list before editing one. |
+| `POST /prescriptions/{id}/dispense` | Pharmacist | `rowVersion, items?: [{ itemId, medicineId, quantity }]` | `200` with the dispensed Prescription. Leave `items` out to give every item in full. Otherwise send each item of the prescription exactly once (`400` if one is missing or repeated): `medicineId` is the prescribed medicine or a substitute, and `quantity` is how much is given, `0` for nothing (the patient gets it elsewhere). The prescribed medicine can be given up to the prescribed quantity (`400` above it); `400` for a negative quantity; `404` for an unknown substitute. One transaction: saves what was given on each item, lowers each given medicine's `Quantity`, sets `Status=Dispensed`, `DispensedAt`, and the pharmacist from the token. The prescription is closed even if some items were given in part or not at all. `409` if stale or already dispensed. `422` if a medicine is short for what was asked, and nothing changes; `errors` is keyed by medicine name, each with its reasons, for example `{ "Paracetamol": ["Insufficient stock: requested 5, available 2."] }`. The response adds `lowStockMedicines: [...]`, every given medicine now below its threshold. Their `rowVersion` is from before the dispense, so reload the stock list before editing one. |
 | `GET /medicines?search=&lowStockOnly=&inStockOnly=&page=&pageSize=` | Pharmacist, Admin (Doctor read-only) | query only | Paged `{ id, name, price, quantity, lowStockThreshold, isLowStock, rowVersion }`, sorted by name. Low stock means quantity below threshold. |
 | `POST /medicines` | Pharmacist, Admin | `name, price, quantity, lowStockThreshold` | `201` with the medicine. `409` if the name already exists. |
 | `PUT /medicines/{id}` | Pharmacist, Admin | same fields + `rowVersion` | `200` with the medicine. `409` if stale or the name already exists. |

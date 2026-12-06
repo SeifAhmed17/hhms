@@ -34,7 +34,7 @@ The system has five user roles. Each role only sees what it needs.
 | **Patient** | Sign up online and manage their profile · Book and cancel their own appointments · View their own medical history (read-only) · View their own prescriptions · View their own receipts |
 | **Doctor** | See their own appointment schedule · Read and write the medical history of **their own patients only** · Write prescriptions |
 | **Receptionist** | Register walk-in patients · Book and cancel appointments on a patient's behalf · Check patients in · Record appointment payments and issue receipts · Search patients (contact details only, no medical data) |
-| **Pharmacist** | See prescriptions waiting to be filled · Dispense medication (stock updates automatically) · Manage medicine stock · Receive low-stock alerts |
+| **Pharmacist** | See prescriptions waiting to be filled · Dispense medication, in full or with what is in stock or a substitute (stock updates automatically) · Manage medicine stock · Receive low-stock alerts |
 | **Admin** | Full access to the system · Manage staff accounts and departments · Set doctors' working hours |
 
 **Modules:** Patient registration & medical history · Doctor & department management · Appointment scheduling & cancellation · Prescriptions & medication records · Pharmacy inventory · Billing (appointment fees)
@@ -107,7 +107,7 @@ Our SQL Server database has 14 main tables, plus the standard ASP.NET Core Ident
 | | **DoctorSchedule** | Id, DoctorId, DayOfWeek, StartTime, EndTime |
 | Visits | **Appointment** | Id, DoctorId, PatientId, AppointmentDateTime, Status, Complaint, Diagnosis, Notes, RowVersion |
 | | **Prescription** | Id, AppointmentId, AdditionalNotes, Status, CreatedAt, DispensedAt, PharmacistId, RowVersion |
-| | **PrescriptionItem** | Id, PrescriptionId, MedicineId, Dosage, Quantity |
+| | **PrescriptionItem** | Id, PrescriptionId, MedicineId, Dosage, Quantity, DispensedMedicineId, DispensedQuantity |
 | Pharmacy | **Medicine** | Id, Name, Price, Quantity, LowStockThreshold, RowVersion |
 | Billing | **Receipt** | Id, AppointmentId, PaymentMethod, Amount, PaidAt, ReceptionistId |
 
@@ -130,6 +130,7 @@ erDiagram
     Appointment ||--o| Receipt : "is paid by"
     Prescription ||--|{ PrescriptionItem : contains
     Medicine ||--o{ PrescriptionItem : "is prescribed in"
+    Medicine ||--o{ PrescriptionItem : "is given as"
     Pharmacist ||--o{ Prescription : dispenses
     Receptionist ||--o{ Receipt : issues
 ```
@@ -144,7 +145,8 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 - **Doctor schedules** are stored as one row per working day, so each doctor can have different hours on different days.
 - **Concurrent updates:** `Patient`, `Appointment`, `Prescription` and `Medicine` have a `RowVersion` column. If two users edit the same record at the same time, the second save is rejected instead of silently overwriting the first.
 - **Billing:** each department has a consultation fee. The amount is copied into the `Receipt` at payment time, so old receipts stay correct if the fee changes.
-- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by each item's quantity. When stock falls below `LowStockThreshold`, the pharmacist is alerted. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
+- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by what is actually given. When stock falls below `LowStockThreshold`, the pharmacist is alerted. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
+- **Short stock:** when a medicine is short, the pharmacist gives what is in stock, a substitute, or nothing for that item. Each item records what was given (`DispensedMedicineId`, `DispensedQuantity`), the prescription is closed as dispensed, and the patient buys the rest from another pharmacy. HHMS does not follow up on the missing part.
 
 ## How We Work
 
@@ -461,3 +463,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Patient portal rebuilt with React Router, Formik and Yup and connected to the backend, with prescription printing | Mohammed Hany | Dec 4, 2026 |
 | Frontend branches merged: one login session and error handling for all pages, the real API by default, and country and governorate lists that match the API | Seif Ahmed | Dec 7, 2026 |
 | Frontend fixes from the deployment branch: load errors with Retry (staff editing, booking, medicine search, low-stock banner, filters), field errors when a doctor saves the medical background, the governorate only for Egypt, and phone number checks | Mohammed Hany, Seif Ahmed | Dec 7, 2026 |
+| Short stock: partial dispensing and substitutes, with what was given saved on each prescription item (database, API, pharmacy, doctor and patient screens, documents) | Seif Ahmed | Dec 7, 2026 |
