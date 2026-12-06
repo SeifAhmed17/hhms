@@ -80,7 +80,9 @@ export function BookingFlow({
       setDone(a);
     } catch (e) {
       if (isStatus(e, 409)) {
-        toast.error("That time was just taken. Please pick another slot.", { duration: Infinity });
+        toast.error(e.problem.detail ?? "That time was just taken. Please pick another slot.", {
+          duration: Infinity,
+        });
         setSlot(null);
         setStep("time");
         qc.invalidateQueries({ queryKey: ["availability"] });

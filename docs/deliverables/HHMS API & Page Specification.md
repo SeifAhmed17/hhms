@@ -13,6 +13,7 @@ This document lists every page of the HHMS web app, what each page does, what in
 - Phone numbers are saved in one format, `+<country code><number>`, for example `+201001234567`. The forms have a country code list next to each number, and a leading `0` typed before an Egyptian number is dropped. Numbers already saved were converted.
 - `nationalId` must be exactly 14 digits.
 - A patient registered or edited at reception (or by the admin) may have no national ID or passport, for example a child or a one-time visit. Sign-up and staff accounts still need one.
+- A patient can't hold two appointments at the same time, even with different doctors. `POST /appointments` returns `409` ("Overlapping appointment") when the new visit overlaps a `Booked` or `CheckedIn` one; the message names that doctor and time.
 
 ## Changes in 1.3
 
@@ -156,7 +157,7 @@ Contact-only shape: `{ id, fullName, firstName, lastName, nationalId, passportNu
 | Endpoint | Roles | Request | Response and rules |
 | --- | --- | --- | --- |
 | `GET /doctors/{id}/availability?date=yyyy-MM-dd` | Any logged in | query only | `{ date, slotMinutes, slots: [{ start, isAvailable }] }`. Slots come from the doctor's schedule for that weekday, stepped by `appointmentDurationMinutes`, minus non-cancelled appointments; past slots are unavailable. An empty list means the doctor doesn't work that day or is deactivated. `404` if the doctor doesn't exist. |
-| `POST /appointments` | Patient, Receptionist | `doctorId, appointmentDateTime` (a slot start), `complaint?`, `patientId` (required for a Receptionist; for a Patient it comes from the token) | `201` AppointmentSummary with status `Booked`. `404` if the doctor or patient doesn't exist. `409` slot taken. `422` not a valid slot, in the past, or the doctor is deactivated. Sends the `appointmentBooked` event to n8n (section 10). |
+| `POST /appointments` | Patient, Receptionist | `doctorId, appointmentDateTime` (a slot start), `complaint?`, `patientId` (required for a Receptionist; for a Patient it comes from the token) | `201` AppointmentSummary with status `Booked`. `404` if the doctor or patient doesn't exist. `409` slot taken, or the patient already has a `Booked` or `CheckedIn` appointment that overlaps this one (any doctor). `422` not a valid slot, in the past, or the doctor is deactivated. Sends the `appointmentBooked` event to n8n (section 10). |
 | `GET /appointments/mine?status=&from=&to=&page=&pageSize=` | Patient | query only | Paged AppointmentSummary. `from` and `to` are date-times. Newest first; when `from` is given (the upcoming tab), soonest first. |
 | `GET /appointments?date=&doctorId=&patientId=&status=&isPaid=&page=&pageSize=` | Receptionist, Admin | query only | Paged AppointmentSummary in time order, no diagnosis or notes |
 | `GET /doctors/me/appointments?date=` (or `from`/`to`) | Doctor | query only | AppointmentSummary list (not paged) for the logged-in doctor, in time order. Dates are `yyyy-MM-dd`; with none given it returns today. |

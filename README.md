@@ -145,6 +145,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 - **Walk-in patients** have no login, so `Patient.UserId` is optional.
 - **Medical history** has two parts: the patient's background (allergies, chronic diseases, blood type, past surgeries, family history) on `Patient`, and each visit's complaint, diagnosis and notes on its `Appointment`.
 - **Doctor schedules** are stored as one row per working day, so each doctor can have different hours on different days.
+- **One visit at a time:** a patient can't book two appointments that overlap, even with different doctors.
 - **Concurrent updates:** `Patient`, `Appointment`, `Prescription` and `Medicine` have a `RowVersion` column. If two users edit the same record at the same time, the second save is rejected instead of silently overwriting the first.
 - **Billing:** each department has a consultation fee. The amount is copied into the `Receipt` at payment time, so old receipts stay correct if the fee changes.
 - **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by what is actually given. When stock falls below `LowStockThreshold`, the pharmacist is alerted. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
@@ -469,3 +470,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Hosting: the web app and the API at one address on MonsterASP (hhms.runasp.net), with a one-step deploy script | Seif Ahmed | Dec 7, 2026 |
 | Interface fixes: medicine names on a new prescription, 10 rows per page in every list table, the footer at the bottom of short pages, the user menu closing on an outside click, aligned admin filters | Seif Ahmed | Dec 7, 2026 |
 | Phone numbers in one format with a country code list, 14-digit national IDs, the ID optional for walk-in patients, wider booking steps and the app icon | Seif Ahmed | Dec 7, 2026 |
+| Booking: a patient can't hold two overlapping appointments; the walk-in form uses the full page width; the System Design follows the required section order | Seif Ahmed | Dec 7, 2026 |

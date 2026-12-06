@@ -223,7 +223,7 @@ export function ReceptionPatientFormPage() {
         <ArrowLeft className="size-4" />
         Back to patients
       </Link>
-      <Panel className="max-w-3xl p-5 sm:p-7">
+      <Panel className="p-5 sm:p-7">
         <form onSubmit={submit} className="space-y-6">
           <PersonFieldsEditor
             value={form}
