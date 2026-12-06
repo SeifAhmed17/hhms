@@ -452,6 +452,12 @@ namespace HHMS.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("DispensedMedicineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DispensedQuantity")
+                        .HasColumnType("int");
+
                     b.Property<string>("Dosage")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -468,12 +474,16 @@ namespace HHMS.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DispensedMedicineId");
+
                     b.HasIndex("MedicineId");
 
                     b.HasIndex("PrescriptionId");
 
                     b.ToTable("PrescriptionItems", null, t =>
                         {
+                            t.HasCheckConstraint("CK_PrescriptionItems_DispensedQuantity", "[DispensedQuantity] >= 0");
+
                             t.HasCheckConstraint("CK_PrescriptionItems_Quantity", "[Quantity] > 0");
                         });
                 });
@@ -792,6 +802,11 @@ namespace HHMS.Api.Data.Migrations
 
             modelBuilder.Entity("HHMS.Api.Models.ClsPrescriptionItem", b =>
                 {
+                    b.HasOne("HHMS.Api.Models.ClsMedicine", "DispensedMedicine")
+                        .WithMany()
+                        .HasForeignKey("DispensedMedicineId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("HHMS.Api.Models.ClsMedicine", "Medicine")
                         .WithMany()
                         .HasForeignKey("MedicineId")
@@ -803,6 +818,8 @@ namespace HHMS.Api.Data.Migrations
                         .HasForeignKey("PrescriptionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DispensedMedicine");
 
                     b.Navigation("Medicine");
 

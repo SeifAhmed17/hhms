@@ -104,6 +104,8 @@ namespace HHMS.Api.Data.Repositories
                 .Include(p => p.Pharmacist)
                     .ThenInclude(ph => ph!.Person)
                 .Include(p => p.Items)
-                    .ThenInclude(i => i.Medicine);
+                    .ThenInclude(i => i.Medicine)
+                .Include(p => p.Items)
+                    .ThenInclude(i => i.DispensedMedicine);
     }
 }

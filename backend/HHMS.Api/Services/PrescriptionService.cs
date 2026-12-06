@@ -167,19 +167,16 @@ namespace HHMS.Api.Services
             if (!RowVersionMatches(prescription.RowVersion, req.RowVersion))
                 throw AppException.Conflict("Stale record", "This prescription was modified by another user. Reload and try again.");
 
-            var problemItems = new Dictionary<string, string[]>();
+            var lines = await BuildDispenseLinesAsync(prescription, req.Items);
 
-            foreach (var item in prescription.Items)
-            {
-                var med = item.Medicine;
-                var reasons = new List<string>();
-
-                if (med.Quantity < item.Quantity)
-                    reasons.Add($"Insufficient stock: requested {item.Quantity}, available {med.Quantity}.");
-
-                if (reasons.Count > 0)
-                    problemItems[med.Name] = reasons.ToArray();
-            }
+            // A medicine can be given on more than one line (as a substitute), so stock is checked per medicine.
+            var problemItems = lines
+                .Where(l => l.Quantity > 0)
+                .GroupBy(l => l.Medicine)
+                .Where(g => g.Key.Quantity < g.Sum(l => l.Quantity))
+                .ToDictionary(
+                    g => g.Key.Name,
+                    g => new[] { $"Insufficient stock: requested {g.Sum(l => l.Quantity)}, available {g.Key.Quantity}." });
 
             if (problemItems.Count > 0)
             {
@@ -190,17 +187,20 @@ namespace HHMS.Api.Services
                     problemItems);
             }
 
-            var lowStockMedicines = new List<MedicineDto>();
-            foreach (var item in prescription.Items)
+            foreach (var (item, med, quantity) in lines)
             {
-                var med = item.Medicine;
-                med.Quantity -= item.Quantity;
-
-                if (med.Quantity < med.LowStockThreshold)
-                {
-                    lowStockMedicines.Add(MedicineService.ToDto(med));
-                }
+                item.DispensedMedicineId = quantity > 0 ? med.Id : null;
+                item.DispensedQuantity = quantity;
+                med.Quantity -= quantity;
             }
+
+            var lowStockMedicines = lines
+                .Where(l => l.Quantity > 0)
+                .Select(l => l.Medicine)
+                .Distinct()
+                .Where(m => m.Quantity < m.LowStockThreshold)
+                .Select(MedicineService.ToDto)
+                .ToList();
 
             prescription.PrescriptionStatus = EnPrescriptionStatus.Dispensed;
             prescription.DispensedAt = DateTime.UtcNow;
@@ -239,6 +239,47 @@ namespace HHMS.Api.Services
                 throw AppException.NotFound("Medicine not found", $"Medicine(s) not found: {string.Join(", ", missing)}");
         }
 
+        // Pairs each prescription item with the medicine and quantity to give.
+        private async Task<List<(ClsPrescriptionItem Item, ClsMedicine Medicine, int Quantity)>> BuildDispenseLinesAsync(
+            ClsPrescription prescription,
+            List<DispenseItemRequest>? requested)
+        {
+            if (requested is null)
+                return prescription.Items.Select(i => (i, i.Medicine, i.Quantity)).ToList();
+
+            var itemsById = prescription.Items.ToDictionary(i => i.Id);
+            if (requested.Count != itemsById.Count
+                || requested.Select(r => r.ItemId).Distinct().Count() != requested.Count
+                || requested.Any(r => !itemsById.ContainsKey(r.ItemId)))
+            {
+                throw AppException.Invalid("items", ["Send each item of this prescription exactly once."]);
+            }
+
+            var substituteIds = requested
+                .Where(r => r.MedicineId != itemsById[r.ItemId].MedicineId)
+                .Select(r => r.MedicineId)
+                .Distinct()
+                .ToList();
+            var medicines = prescription.Items.Select(i => i.Medicine)
+                .Concat(await _uow.Medicines.GetByIdsAsync(substituteIds))
+                .DistinctBy(m => m.Id)
+                .ToDictionary(m => m.Id);
+
+            var missing = substituteIds.Where(id => !medicines.ContainsKey(id)).ToList();
+            if (missing.Count > 0)
+                throw AppException.NotFound("Medicine not found", $"Medicine(s) not found: {string.Join(", ", missing)}");
+
+            var tooMuch = requested
+                .Select(r => (Item: itemsById[r.ItemId], Request: r))
+                .Where(x => x.Request.MedicineId == x.Item.MedicineId && x.Request.Quantity > x.Item.Quantity)
+                .Select(x => $"{x.Item.Medicine.Name}: at most {x.Item.Quantity} can be given, as prescribed.")
+                .ToList();
+            if (tooMuch.Count > 0)
+                throw AppException.Invalid("items", tooMuch);
+
+            return requested.Select(r => (itemsById[r.ItemId], medicines[r.MedicineId], r.Quantity)).ToList();
+        }
+
         private static bool RowVersionMatches(byte[] current, string providedBase64)
         {
             try
@@ -268,7 +309,10 @@ namespace HHMS.Api.Services
                 i.Dosage,
                 i.Quantity,
                 i.Medicine.Price,
-                StockQuantity: includeStockInfo ? i.Medicine.Quantity : null)).ToList();
+                StockQuantity: includeStockInfo ? i.Medicine.Quantity : null,
+                i.DispensedMedicineId,
+                i.DispensedMedicine?.Name,
+                i.DispensedQuantity)).ToList();
 
             return new PrescriptionDto(
                 p.Id,
