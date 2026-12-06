@@ -23,7 +23,7 @@ export default function PrescriptionsPage() {
     setHasError(false);
 
     api
-      .get<Paged<Prescription>>("/prescriptions/mine", { params: { page, pageSize: 20 } })
+      .get<Paged<Prescription>>("/prescriptions/mine", { params: { page, pageSize: 10 } })
       .then(({ data: response }) => {
         if (active) setResults(response);
       })
@@ -48,7 +48,11 @@ export default function PrescriptionsPage() {
         ) : hasError ? (
           <div className="p-5">
             <p className="text-sm text-destructive">Prescriptions could not be loaded.</p>
-            <Button className="mt-3" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+            <Button
+              className="mt-3"
+              variant="outline"
+              onClick={() => setRetry((value) => value + 1)}
+            >
               Try again
             </Button>
           </div>

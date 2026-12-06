@@ -50,7 +50,7 @@ export function EmptyState({
   action?: ReactNode | undefined;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-14 text-center">
+    <div data-empty className="flex flex-col items-center px-6 py-14 text-center">
       <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-tint text-primary">
         <Inbox className="size-6" aria-hidden />
       </span>

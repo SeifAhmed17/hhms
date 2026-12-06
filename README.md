@@ -467,3 +467,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Frontend fixes from the deployment branch: load errors with Retry (staff editing, booking, medicine search, low-stock banner, filters), field errors when a doctor saves the medical background, the governorate only for Egypt, and phone number checks | Mohammed Hany, Seif Ahmed | Dec 7, 2026 |
 | Short stock: partial dispensing and substitutes, with what was given saved on each prescription item (database, API, pharmacy, doctor and patient screens, documents) | Seif Ahmed | Dec 7, 2026 |
 | Hosting: the web app and the API at one address on MonsterASP (hhms.runasp.net), with a one-step deploy script | Seif Ahmed | Dec 7, 2026 |
+| Interface fixes: medicine names on a new prescription, 10 rows per page in every list table, the footer at the bottom of short pages, the user menu closing on an outside click, aligned admin filters | Seif Ahmed | Dec 7, 2026 |

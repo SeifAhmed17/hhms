@@ -311,7 +311,13 @@ export default function AdminStaffPage() {
       />
 
       <Panel className="mb-4 p-4">
-        <div className="grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_14rem]">
+        <div
+          className={
+            role === "Doctor"
+              ? "grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem_14rem]"
+              : "grid gap-3 md:grid-cols-[minmax(14rem,1fr)_12rem]"
+          }
+        >
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -332,10 +338,12 @@ export default function AdminStaffPage() {
             value={role}
             onChange={(event) => {
               setRole(event.target.value);
+              // Only doctors have a department.
+              if (event.target.value !== "Doctor") setDepartmentId("");
               setPage(1);
             }}
             aria-label="Filter by role"
-            className="h-10 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
+            className="h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
           >
             <option value="">All roles</option>
             {STAFF_ROLES.map((item) => (
@@ -344,24 +352,26 @@ export default function AdminStaffPage() {
               </option>
             ))}
           </select>
-          <select
-            value={departmentId}
-            onChange={(event) => {
-              setDepartmentId(event.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by department"
-            className="h-10 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
-          >
-            <option value="">All departments</option>
-            {(departmentsQuery.data ?? []).map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </select>
+          {role === "Doctor" && (
+            <select
+              value={departmentId}
+              onChange={(event) => {
+                setDepartmentId(event.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by department"
+              className="h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
+            >
+              <option value="">All departments</option>
+              {(departmentsQuery.data ?? []).map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
-        {departmentsQuery.isError && (
+        {role === "Doctor" && departmentsQuery.isError && (
           <p className="mt-2 text-sm text-destructive">
             Could not load departments for the filter.
           </p>
@@ -704,7 +714,8 @@ export default function AdminStaffPage() {
                 fixedLocations
               />
             </section>
-            <div className="sticky bottom-0 flex flex-col-reverse gap-3 border-t border-border bg-white py-4 sm:flex-row sm:justify-end">
+            {/* -bottom-6/-mb-6 cancel the dialog's p-6, so no text shows under the buttons. */}
+            <div className="sticky -bottom-6 -mb-6 flex flex-col-reverse gap-3 border-t border-border bg-white py-4 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"

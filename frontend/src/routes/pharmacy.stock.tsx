@@ -188,67 +188,57 @@ export default function PharmacyStockPage() {
           />
         </Panel>
       ) : (
-        <>
-          <Panel className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead className="bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-5 py-3">Medicine</th>
-                    <th className="px-5 py-3 text-right">Price</th>
-                    <th className="px-5 py-3 text-right">Quantity</th>
-                    <th className="px-5 py-3 text-right">Low-stock threshold</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">
-                      <span className="sr-only">Actions</span>
-                    </th>
+        <Panel className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left text-sm">
+              <thead className="bg-muted text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-5 py-3">Medicine</th>
+                  <th className="px-5 py-3 text-right">Price</th>
+                  <th className="px-5 py-3 text-right">Quantity</th>
+                  <th className="px-5 py-3 text-center">Low-stock threshold</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">
+                    <span className="sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {q.data.items.map((medicine) => (
+                  <tr key={medicine.id} className={medicine.isLowStock ? "bg-warning-tint/30" : ""}>
+                    <td className="px-5 py-4 font-semibold">{medicine.name}</td>
+                    <td className="tnum px-5 py-4 text-right">{fmtEGP(medicine.price)}</td>
+                    <td className="tnum px-5 py-4 text-right font-semibold">{medicine.quantity}</td>
+                    <td className="tnum px-5 py-4 text-center">{medicine.lowStockThreshold}</td>
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap gap-1.5">
+                        {medicine.isLowStock && (
+                          <span className="rounded-full border border-warning-border bg-warning-tint px-2.5 py-1 text-xs font-semibold text-warning">
+                            Low stock
+                          </span>
+                        )}
+                        {!medicine.isLowStock && (
+                          <span className="text-xs text-muted-foreground">In stock</span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      <Button variant="outline" size="sm" onClick={() => openEdit(medicine)}>
+                        <Pencil aria-hidden /> Edit
+                      </Button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {q.data.items.map((medicine) => (
-                    <tr
-                      key={medicine.id}
-                      className={medicine.isLowStock ? "bg-warning-tint/30" : ""}
-                    >
-                      <td className="px-5 py-4 font-semibold">{medicine.name}</td>
-                      <td className="tnum px-5 py-4 text-right">{fmtEGP(medicine.price)}</td>
-                      <td className="tnum px-5 py-4 text-right font-semibold">
-                        {medicine.quantity}
-                      </td>
-                      <td className="tnum px-5 py-4 text-right">{medicine.lowStockThreshold}</td>
-                      <td className="px-5 py-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {medicine.isLowStock && (
-                            <span className="rounded-full border border-warning-border bg-warning-tint px-2.5 py-1 text-xs font-semibold text-warning">
-                              Low stock
-                            </span>
-                          )}
-                          {!medicine.isLowStock && (
-                            <span className="text-xs text-muted-foreground">In stock</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-5 py-4 text-right">
-                        <Button variant="outline" size="sm" onClick={() => openEdit(medicine)}>
-                          <Pencil aria-hidden /> Edit
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <Pager
-              page={q.data.page}
-              pageSize={q.data.pageSize}
-              totalCount={q.data.totalCount}
-              onPage={setPage}
-            />
-          </Panel>
-          <p className="mt-3 text-xs leading-5 text-muted-foreground">
-            Use Edit to correct current quantities and low-stock thresholds.
-          </p>
-        </>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pager
+            page={q.data.page}
+            pageSize={q.data.pageSize}
+            totalCount={q.data.totalCount}
+            onPage={setPage}
+          />
+        </Panel>
       )}
 
       <Modal

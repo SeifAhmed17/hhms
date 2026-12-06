@@ -7,6 +7,7 @@ import {
   EmptyState,
   FieldError,
   PageHeader,
+  Pager,
   Panel,
   SkeletonRows,
   SubmitButton,
@@ -30,6 +31,11 @@ export default function AdminDepartmentsPage() {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["departments"], queryFn: departments.list });
+  // The list loads whole, so it is paged here; a page past the end (after a delete) shows the last one.
+  const [page, setPage] = useState(1);
+  const all = q.data ?? [];
+  const current = Math.min(page, Math.max(1, Math.ceil(all.length / 10)));
+  const shown = all.slice((current - 1) * 10, current * 10);
 
   useEffect(() => {
     if (!open) return;
@@ -150,7 +156,7 @@ export default function AdminDepartmentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {q.data.map((department) => (
+                {shown.map((department) => (
                   <tr key={department.id}>
                     <td className="px-5 py-4 font-semibold">{department.name}</td>
                     <td className="tnum px-5 py-4 text-right">
@@ -176,6 +182,7 @@ export default function AdminDepartmentsPage() {
               </tbody>
             </table>
           </div>
+          <Pager page={current} pageSize={10} totalCount={all.length} onPage={setPage} />
         </Panel>
       )}
 

@@ -35,7 +35,7 @@ export default function MyAppointments() {
     const res = api
       .get<Paged<AppointmentSummary>>("/appointments/mine", {
         params:
-          tab === "upcoming" ? { from: now, page, pageSize: 20 } : { to: now, page, pageSize: 10 },
+          tab === "upcoming" ? { from: now, page, pageSize: 10 } : { to: now, page, pageSize: 10 },
       })
       .then(({ data: response }) => {
         console.log(response);

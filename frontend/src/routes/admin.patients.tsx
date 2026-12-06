@@ -55,25 +55,22 @@ export function AdminPatientsPage() {
             className="pl-10"
           />
         </div>
-        <label className="text-sm font-medium">
-          Account status
-          <select
-            aria-label="Filter patients by account status"
-            className="mt-1 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm font-normal shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
-            value={accountStatus}
-            onChange={(event) => {
-              setAccountStatus(event.target.value as AccountStatus | "");
-              setPage(1);
-            }}
-          >
-            <option value="">All patients</option>
-            {ACCOUNT_STATUS.map((status) => (
-              <option key={status.value} value={status.value}>
-                {status.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <select
+          aria-label="Filter patients by account status"
+          className="h-11 w-full rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+          value={accountStatus}
+          onChange={(event) => {
+            setAccountStatus(event.target.value as AccountStatus | "");
+            setPage(1);
+          }}
+        >
+          <option value="">All patients</option>
+          {ACCOUNT_STATUS.map((status) => (
+            <option key={status.value} value={status.value}>
+              {status.label}
+            </option>
+          ))}
+        </select>
       </Panel>
 
       {q.isLoading ? (
