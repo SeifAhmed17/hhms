@@ -78,6 +78,7 @@ namespace HHMS.Api.DTOs
     public record MyAppointmentsQuery : PageQuery
     {
         public EnAppointmentStatus? Status { get; init; }
+        public bool? IsPaid { get; init; }
         public DateTimeOffset? From { get; init; }
         public DateTimeOffset? To { get; init; }
     }
