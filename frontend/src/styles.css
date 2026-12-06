@@ -180,6 +180,54 @@
   }
 }
 
+/* Every select: the arrow sits inside the field, and where the browser allows it (Chrome, Edge)
+   the open list uses the site's colours. Unlayered so the end padding wins over px-3. */
+select {
+  appearance: none;
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+  }
+  select::picker-icon {
+    display: none;
+  }
+  ::picker(select) {
+    margin-block: 0.375rem;
+    padding: 0.375rem;
+    max-block-size: 18rem;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 4px);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--shadow-md);
+  }
+  select option {
+    padding: 0.5rem 0.75rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.875rem;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--primary-tint);
+    outline: none;
+  }
+  select option:checked {
+    color: var(--primary);
+    font-weight: 600;
+  }
+}
+
 @utility tnum {
   font-feature-settings:
     "tnum" 1,

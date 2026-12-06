@@ -26,7 +26,7 @@ const STATUSES: { value: AppointmentStatus; label: string }[] = [
 ];
 
 const FILTER_CLASS =
-  "h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10";
+  "h-11 w-44 rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10";
 
 export default function MyAppointments() {
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
