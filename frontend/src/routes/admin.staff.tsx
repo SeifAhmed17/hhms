@@ -347,7 +347,7 @@ export default function AdminStaffPage() {
               setPage(1);
             }}
             aria-label="Filter by role"
-            className="h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
+            className="h-11 w-40 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
           >
             <option value="">All roles</option>
             {STAFF_ROLES.map((item) => (
@@ -364,7 +364,7 @@ export default function AdminStaffPage() {
                 setPage(1);
               }}
               aria-label="Filter by department"
-              className="h-11 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
+              className="h-11 w-48 rounded-xl border border-input bg-white px-3 text-sm shadow-sm"
             >
               <option value="">All departments</option>
               {(departmentsQuery.data ?? []).map((department) => (
