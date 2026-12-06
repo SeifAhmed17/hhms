@@ -98,6 +98,7 @@ export interface AuthUser {
   role: Role;
   displayName: string;
   profileId: string | null;
+  mustChangePassword?: boolean;
 }
 export interface LoginResponse {
   token: string;
