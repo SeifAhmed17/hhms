@@ -125,7 +125,17 @@ app.UseSwaggerUI(options =>
     options.DocumentTitle = "HHMS API";
     options.EnablePersistAuthorization();
 });
-app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+// The deployed site serves the frontend from wwwroot; without it, / opens Swagger.
+if (app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists)
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+    app.MapFallbackToFile("{*path:nonfile:regex(^(?!api/).*$)}", "index.html");
+}
+else
+{
+    app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+}
 
 app.UseHttpsRedirection();
 

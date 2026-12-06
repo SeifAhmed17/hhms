@@ -2,3 +2,5 @@ PROGRESS.md
 HANDOFF.md
 .vs/
 .copilot-assistant/
+deploy/api-settings.json
+*.[pP]ublish[sS]ettings

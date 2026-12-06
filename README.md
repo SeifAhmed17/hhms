@@ -2,6 +2,8 @@
 
 A web application covering the patient journey: registration, appointment booking, diagnosis and medical history, prescriptions, pharmacy dispensing, and billing. It acts as a secure electronic medical record (EMR) for hospital staff, and it gives patients a portal to manage their own appointments and view their records.
 
+**Live demo:** [hhms.runasp.net](https://hhms.runasp.net) · API reference at [hhms.runasp.net/swagger](https://hhms.runasp.net/swagger) · sample accounts in the User Manual, section 4.3.
+
 ## Objectives
 
 - Keep complete and secure electronic medical records for every patient.
@@ -464,3 +466,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Frontend branches merged: one login session and error handling for all pages, the real API by default, and country and governorate lists that match the API | Seif Ahmed | Dec 7, 2026 |
 | Frontend fixes from the deployment branch: load errors with Retry (staff editing, booking, medicine search, low-stock banner, filters), field errors when a doctor saves the medical background, the governorate only for Egypt, and phone number checks | Mohammed Hany, Seif Ahmed | Dec 7, 2026 |
 | Short stock: partial dispensing and substitutes, with what was given saved on each prescription item (database, API, pharmacy, doctor and patient screens, documents) | Seif Ahmed | Dec 7, 2026 |
+| Hosting: the web app and the API at one address on MonsterASP (hhms.runasp.net), with a one-step deploy script | Seif Ahmed | Dec 7, 2026 |

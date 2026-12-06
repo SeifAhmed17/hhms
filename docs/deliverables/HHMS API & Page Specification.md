@@ -2,11 +2,12 @@
 
 Version 1.4 · Dec 6, 2026 · For the backend and frontend teams
 
-This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.4 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.4 matches the backend as built. The test server is live at `https://hhms.runasp.net`, which serves the web app and the API under `/api/v1`, with Swagger UI at `https://hhms.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
 
 ## Changes in 1.4
 
 - Short stock no longer blocks a prescription. `POST /prescriptions/{id}/dispense` takes an optional `items` list: for each prescription item, the medicine given (the prescribed one or a substitute) and how much, `0` for nothing. The prescription is then `Dispensed`, and the patient buys the rest elsewhere.
+- The test server moved to `https://hhms.runasp.net`. The web app and the API share this one address, so the app needs no CORS setup.
 - Prescription items add `dispensedMedicineId`, `dispensedMedicineName` and `dispensedQuantity`: what the pharmacy gave.
 - The dispense page lets the pharmacist give less, pick a substitute, or mark an item as not available. The doctor's and the patient's prescription views show what was given.
 
