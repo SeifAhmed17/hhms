@@ -163,7 +163,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 | Project management plan | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.docx) |
 | System requirements | November 30, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Requirements.docx) |
 | System design | December 6, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
-| Implementation and user manual | December 6, 2026 | To come |
+| Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/deliverables/HHMS%20-%20User%20Manual.pdf) · [Word](docs/deliverables/HHMS%20-%20User%20Manual.docx) |
 | Demonstration and presentation | December 7, 2026 | To come |
 
 The source file of every diagram (draw.io) is in [docs/diagrams](docs/diagrams).
@@ -446,6 +446,7 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Prescription creation date (`CreatedAt`) with its migration; updated a vulnerable security package | Seif Ahmed | Nov 27, 2026 |
 | System requirements document | Whole team | Nov 30, 2026 |
 | System design document | Whole team | Dec 2, 2026 |
+| User manual: installation, each role's features, a full visit walkthrough and system tests, with screenshots | Whole team | Dec 7, 2026 |
 | Accounts and login with JWT (sign-up, login, password change); repository, service and error-handling layers | Seif Ahmed | Oct 11, 2026 |
 | Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
 | Staff management for the admin: list, open, create, edit, deactivate and reactivate staff accounts, and reset their passwords | Seif Ahmed | Oct 18, 2026 |
