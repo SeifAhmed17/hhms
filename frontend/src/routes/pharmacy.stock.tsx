@@ -17,19 +17,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDebounced } from "@/hooks/use-debounced";
 import { handleApiError, isStatus } from "@/lib/api-errors";
-import { fmtEGP, fmtPlainDate } from "@/lib/format";
+import { fmtEGP } from "@/lib/format";
 import { toast } from "sonner";
 
 type MedicineForm = {
   name: string;
   price: string;
-  expiryDate: string;
   quantity: string;
   lowStockThreshold: string;
 };
 
 function emptyForm(): MedicineForm {
-  return { name: "", price: "", expiryDate: "", quantity: "0", lowStockThreshold: "0" };
+  return { name: "", price: "", quantity: "0", lowStockThreshold: "0" };
 }
 
 export default function PharmacyStockPage() {
@@ -61,7 +60,6 @@ export default function PharmacyStockPage() {
         ? {
             name: editing.name,
             price: String(editing.price),
-            expiryDate: editing.expiryDate,
             quantity: String(editing.quantity),
             lowStockThreshold: String(editing.lowStockThreshold),
           }
@@ -74,13 +72,11 @@ export default function PharmacyStockPage() {
       const body = {
         name: form.name.trim(),
         price: Number(form.price),
-        expiryDate: form.expiryDate,
         quantity: Number(form.quantity),
         lowStockThreshold: Number(form.lowStockThreshold),
       };
       if (!body.name) throw new Error("Enter a medicine name.");
       if (!Number.isFinite(body.price) || body.price < 0) throw new Error("Enter a valid price.");
-      if (!body.expiryDate) throw new Error("Choose an expiry date.");
       if (!Number.isInteger(body.quantity) || body.quantity < 0)
         throw new Error("Quantity must be a whole number of zero or more.");
       if (!Number.isInteger(body.lowStockThreshold) || body.lowStockThreshold < 0)
@@ -121,7 +117,7 @@ export default function PharmacyStockPage() {
     <>
       <PageHeader
         title="Medicine stock"
-        description="Search medicines, review expiry and low-stock levels, and edit stock quantities."
+        description="Search medicines, review low-stock levels, and edit stock quantities."
         actions={
           <Button onClick={openNew}>
             <Plus aria-hidden /> Add medicine
@@ -200,7 +196,6 @@ export default function PharmacyStockPage() {
                   <tr>
                     <th className="px-5 py-3">Medicine</th>
                     <th className="px-5 py-3 text-right">Price</th>
-                    <th className="px-5 py-3">Expiry date</th>
                     <th className="px-5 py-3 text-right">Quantity</th>
                     <th className="px-5 py-3 text-right">Low-stock threshold</th>
                     <th className="px-5 py-3">Status</th>
@@ -213,34 +208,22 @@ export default function PharmacyStockPage() {
                   {q.data.items.map((medicine) => (
                     <tr
                       key={medicine.id}
-                      className={
-                        medicine.isExpired
-                          ? "bg-destructive-tint/25"
-                          : medicine.isLowStock
-                            ? "bg-warning-tint/30"
-                            : ""
-                      }
+                      className={medicine.isLowStock ? "bg-warning-tint/30" : ""}
                     >
                       <td className="px-5 py-4 font-semibold">{medicine.name}</td>
                       <td className="tnum px-5 py-4 text-right">{fmtEGP(medicine.price)}</td>
-                      <td className="tnum px-5 py-4">{fmtPlainDate(medicine.expiryDate)}</td>
                       <td className="tnum px-5 py-4 text-right font-semibold">
                         {medicine.quantity}
                       </td>
                       <td className="tnum px-5 py-4 text-right">{medicine.lowStockThreshold}</td>
                       <td className="px-5 py-4">
                         <div className="flex flex-wrap gap-1.5">
-                          {medicine.isExpired && (
-                            <span className="rounded-full border border-destructive-border bg-destructive-tint px-2.5 py-1 text-xs font-semibold text-destructive">
-                              Expired
-                            </span>
-                          )}
                           {medicine.isLowStock && (
                             <span className="rounded-full border border-warning-border bg-warning-tint px-2.5 py-1 text-xs font-semibold text-warning">
                               Low stock
                             </span>
                           )}
-                          {!medicine.isExpired && !medicine.isLowStock && (
+                          {!medicine.isLowStock && (
                             <span className="text-xs text-muted-foreground">In stock</span>
                           )}
                         </div>
@@ -312,22 +295,6 @@ export default function PharmacyStockPage() {
                 required
               />
               <FieldError messages={errors["price"]} />
-            </div>
-            <div>
-              <Label htmlFor="medicineExpiry">
-                Expiry date <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="medicineExpiry"
-                type="date"
-                value={form.expiryDate}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, expiryDate: event.target.value }))
-                }
-                className="mt-1"
-                required
-              />
-              <FieldError messages={errors["expiryDate"]} />
             </div>
             <div>
               <Label htmlFor="medicineQuantity">

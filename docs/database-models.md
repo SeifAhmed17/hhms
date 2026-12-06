@@ -233,7 +233,6 @@ A medicine the pharmacy stocks, with its current stock level.
 | `Id` | `Guid` | ✅ | Primary key. | `3f2a9c1e-…` |
 | `Name` | `string` | ✅ | Medicine name. Must be unique. | `Panadol Extra` |
 | `Price` | `decimal` | ✅ | Price per unit. | `45.00` |
-| `ExpiryDate` | `DateOnly` | ✅ | When the current stock expires. | `2027-06-30` |
 | `Quantity` | `int` | ✅ | Units in stock right now. Goes down on every dispense, up on every restock. Never below 0. | `120` |
 | `LowStockThreshold` | `int` | ✅ | When `Quantity` falls below this number, the pharmacist gets a low-stock alert (sent by n8n). | `20` |
 | `RowVersion` | `byte[]` | ✅ | Concurrency token. Two pharmacists dispensing the last units at the same time can't push stock below zero. | *(automatic)* |

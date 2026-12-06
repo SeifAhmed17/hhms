@@ -69,18 +69,17 @@ namespace HHMS.Api.Data
                 Salary = 16000,
             });
 
-            // ---------- Medicines: name, price, expiry date, stock, low-stock threshold ----------
-            // Metformin and Omeprazole are below their threshold and Ibuprofen has expired,
-            // so the low-stock and expiry rules can be seen on the pharmacy screens.
+            // ---------- Medicines: name, price, stock, low-stock threshold ----------
+            // Metformin and Omeprazole are below their threshold, so the low-stock rule can be seen on the pharmacy screens.
             db.Medicines.AddRange(
-                NewMedicine("Paracetamol 500 mg", 25, new(2027, 12, 31), 400, 50),
-                NewMedicine("Amoxicillin 500 mg", 68, new(2027, 6, 30), 120, 30),
-                NewMedicine("Metformin 850 mg", 42, new(2028, 1, 31), 18, 25),
-                NewMedicine("Atorvastatin 20 mg", 110, new(2027, 9, 30), 75, 20),
-                NewMedicine("Ibuprofen 400 mg", 30, new(2026, 8, 31), 60, 30),
-                NewMedicine("Omeprazole 20 mg", 55, new(2027, 11, 30), 8, 20),
-                NewMedicine("Salbutamol inhaler", 95, new(2027, 4, 30), 34, 10),
-                NewMedicine("Amlodipine 5 mg", 38, new(2028, 3, 31), 210, 40));
+                NewMedicine("Paracetamol 500 mg", 25, 400, 50),
+                NewMedicine("Amoxicillin 500 mg", 68, 120, 30),
+                NewMedicine("Metformin 850 mg", 42, 18, 25),
+                NewMedicine("Atorvastatin 20 mg", 110, 75, 20),
+                NewMedicine("Ibuprofen 400 mg", 30, 60, 30),
+                NewMedicine("Omeprazole 20 mg", 55, 8, 20),
+                NewMedicine("Salbutamol inhaler", 95, 34, 10),
+                NewMedicine("Amlodipine 5 mg", 38, 210, 40));
 
             // ---------- One demo patient with an account and a medical background ----------
             // Other patients sign up themselves, or reception registers them as walk-ins.
@@ -136,12 +135,11 @@ namespace HHMS.Api.Data
                 PhoneNumbers = { new ClsPhoneNumber { Number = phone } },
             };
 
-        private static ClsMedicine NewMedicine(string name, decimal price, DateOnly expiryDate, int quantity, int lowStockThreshold) =>
+        private static ClsMedicine NewMedicine(string name, decimal price, int quantity, int lowStockThreshold) =>
             new ClsMedicine
             {
                 Name = name,
                 Price = price,
-                ExpiryDate = expiryDate,
                 Quantity = quantity,
                 LowStockThreshold = lowStockThreshold,
             };

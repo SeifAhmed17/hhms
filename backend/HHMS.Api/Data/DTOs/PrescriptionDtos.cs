@@ -13,8 +13,7 @@ namespace HHMS.Api.DTOs
         string Dosage,
         int Quantity,
         decimal UnitPrice,
-        int? StockQuantity,
-        bool? IsExpired);
+        int? StockQuantity);
 
     public record PrescriptionDto(
         Guid Id,

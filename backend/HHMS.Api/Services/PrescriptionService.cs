@@ -167,16 +167,12 @@ namespace HHMS.Api.Services
             if (!RowVersionMatches(prescription.RowVersion, req.RowVersion))
                 throw AppException.Conflict("Stale record", "This prescription was modified by another user. Reload and try again.");
 
-            var today = HospitalClock.Today;
             var problemItems = new Dictionary<string, string[]>();
 
             foreach (var item in prescription.Items)
             {
                 var med = item.Medicine;
                 var reasons = new List<string>();
-
-                if (med.ExpiryDate < today)
-                    reasons.Add($"Expired on {med.ExpiryDate:yyyy-MM-dd}.");
 
                 if (med.Quantity < item.Quantity)
                     reasons.Add($"Insufficient stock: requested {item.Quantity}, available {med.Quantity}.");
@@ -190,7 +186,7 @@ namespace HHMS.Api.Services
                 throw new AppException(
                     422,
                     "Cannot dispense prescription.",
-                    "One or more medicines are expired or have insufficient stock.",
+                    "One or more medicines have insufficient stock.",
                     problemItems);
             }
 
@@ -202,7 +198,7 @@ namespace HHMS.Api.Services
 
                 if (med.Quantity < med.LowStockThreshold)
                 {
-                    lowStockMedicines.Add(MedicineService.ToDto(med, today));
+                    lowStockMedicines.Add(MedicineService.ToDto(med));
                 }
             }
 
@@ -258,7 +254,6 @@ namespace HHMS.Api.Services
 
         private static PrescriptionDto ToDto(ClsPrescription p, bool includeStockInfo)
         {
-            var today = HospitalClock.Today;
             var doctorName = $"Dr. {p.Appointment.Doctor.Person.FirstName} {p.Appointment.Doctor.Person.LastName}".Trim();
             var patientName = $"{p.Appointment.Patient.Person.FirstName} {p.Appointment.Patient.Person.LastName}".Trim();
 
@@ -273,8 +268,7 @@ namespace HHMS.Api.Services
                 i.Dosage,
                 i.Quantity,
                 i.Medicine.Price,
-                StockQuantity: includeStockInfo ? i.Medicine.Quantity : null,
-                IsExpired: includeStockInfo ? i.Medicine.ExpiryDate < today : null)).ToList();
+                StockQuantity: includeStockInfo ? i.Medicine.Quantity : null)).ToList();
 
             return new PrescriptionDto(
                 p.Id,

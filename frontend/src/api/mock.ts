@@ -76,7 +76,6 @@ interface MMed {
   id: string;
   name: string;
   price: number;
-  expiryDate: string;
   quantity: number;
   lowStockThreshold: number;
   rowVersion: string;
@@ -284,7 +283,6 @@ function seed(): DB {
       id: "med-1",
       name: "Paracetamol 500 mg",
       price: 25,
-      expiryDate: "2027-12-31",
       quantity: 400,
       lowStockThreshold: 50,
       rowVersion: rv(),
@@ -293,7 +291,6 @@ function seed(): DB {
       id: "med-2",
       name: "Amoxicillin 500 mg",
       price: 68,
-      expiryDate: "2027-06-30",
       quantity: 120,
       lowStockThreshold: 30,
       rowVersion: rv(),
@@ -302,7 +299,6 @@ function seed(): DB {
       id: "med-3",
       name: "Metformin 850 mg",
       price: 42,
-      expiryDate: "2028-01-31",
       quantity: 18,
       lowStockThreshold: 25,
       rowVersion: rv(),
@@ -311,7 +307,6 @@ function seed(): DB {
       id: "med-4",
       name: "Atorvastatin 20 mg",
       price: 110,
-      expiryDate: "2027-09-30",
       quantity: 75,
       lowStockThreshold: 20,
       rowVersion: rv(),
@@ -320,7 +315,6 @@ function seed(): DB {
       id: "med-5",
       name: "Ibuprofen 400 mg",
       price: 30,
-      expiryDate: "2026-08-31",
       quantity: 60,
       lowStockThreshold: 30,
       rowVersion: rv(),
@@ -329,7 +323,6 @@ function seed(): DB {
       id: "med-6",
       name: "Omeprazole 20 mg",
       price: 55,
-      expiryDate: "2027-11-30",
       quantity: 8,
       lowStockThreshold: 20,
       rowVersion: rv(),
@@ -338,7 +331,6 @@ function seed(): DB {
       id: "med-7",
       name: "Salbutamol inhaler",
       price: 95,
-      expiryDate: "2027-04-30",
       quantity: 34,
       lowStockThreshold: 10,
       rowVersion: rv(),
@@ -347,7 +339,6 @@ function seed(): DB {
       id: "med-8",
       name: "Amlodipine 5 mg",
       price: 38,
-      expiryDate: "2028-03-31",
       quantity: 210,
       lowStockThreshold: 40,
       rowVersion: rv(),
@@ -600,7 +591,6 @@ function toMedicine(m: MMed): Medicine {
   return {
     ...m,
     isLowStock: m.quantity <= m.lowStockThreshold,
-    isExpired: m.expiryDate < cairoYmd(),
   };
 }
 function toRx(d: DB, r: MRx, forPharmacist = false): Prescription {
@@ -628,7 +618,6 @@ function toRx(d: DB, r: MRx, forPharmacist = false): Prescription {
         ? {
             ...base,
             stockQuantity: m?.quantity ?? 0,
-            isExpired: m ? toMedicine(m).isExpired : true,
           }
         : base;
     }),
@@ -1211,10 +1200,10 @@ on("POST", "/prescriptions/:id/dispense", ["Pharmacist"], ({ d, user, p, body })
     return err(409, "Conflict", "Already dispensed or edited.");
   const problems = r.items.filter((i) => {
     const m = d.medicines.find((x) => x.id === i.medicineId);
-    return !m || m.quantity < i.quantity || toMedicine(m).isExpired;
+    return !m || m.quantity < i.quantity;
   });
   if (problems.length)
-    return err(422, "Cannot dispense", "Some items are expired or short on stock.", {
+    return err(422, "Cannot dispense", "Some items are short on stock.", {
       items: problems.map((i) => i.id),
     });
   for (const i of r.items) {
@@ -1238,7 +1227,7 @@ on("GET", "/medicines", ["Doctor", "Pharmacist", "Admin"], ({ d, q }) => {
   let rows = d.medicines.map(toMedicine);
   if (q.search) rows = rows.filter((m) => has(m.name, q.search));
   if (truthy(q.lowStockOnly)) rows = rows.filter((m) => m.isLowStock);
-  if (truthy(q.inStockOnly)) rows = rows.filter((m) => m.quantity > 0 && !m.isExpired);
+  if (truthy(q.inStockOnly)) rows = rows.filter((m) => m.quantity > 0);
   rows.sort((a, b) => a.name.localeCompare(b.name));
   return ok(paginate(rows, q));
 });
@@ -1246,7 +1235,6 @@ const medErrors = (b: Record<string, unknown>) => {
   const e: Record<string, string[]> = {};
   if (!String(b.name ?? "").trim()) e.name = ["Name is required."];
   if (!(Number(b.price) >= 0)) e.price = ["Price must be 0 or more."];
-  if (!b.expiryDate) e.expiryDate = ["Expiry date is required."];
   if (!(Number(b.quantity) >= 0)) e.quantity = ["Quantity must be 0 or more."];
   if (!(Number(b.lowStockThreshold) >= 0)) e.lowStockThreshold = ["Threshold must be 0 or more."];
   return Object.keys(e).length ? e : null;
@@ -1258,7 +1246,6 @@ on("POST", "/medicines", ["Pharmacist", "Admin"], ({ d, body }) => {
     id: uid("med"),
     name: body.name,
     price: Number(body.price),
-    expiryDate: body.expiryDate,
     quantity: Number(body.quantity),
     lowStockThreshold: Number(body.lowStockThreshold),
     rowVersion: rv(),
@@ -1276,7 +1263,6 @@ on("PUT", "/medicines/:id", ["Pharmacist", "Admin"], ({ d, p, body }) => {
   Object.assign(m, {
     name: body.name,
     price: Number(body.price),
-    expiryDate: body.expiryDate,
     quantity: Number(body.quantity),
     lowStockThreshold: Number(body.lowStockThreshold),
     rowVersion: rv(),

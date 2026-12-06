@@ -199,11 +199,9 @@ export interface Medicine {
   id: string;
   name: string;
   price: number;
-  expiryDate: string;
   quantity: number;
   lowStockThreshold: number;
   isLowStock: boolean;
-  isExpired: boolean;
   rowVersion: string;
 }
 export interface PrescriptionItem {
@@ -214,7 +212,6 @@ export interface PrescriptionItem {
   quantity: number;
   unitPrice: number;
   stockQuantity?: number;
-  isExpired?: boolean;
 }
 export interface Prescription {
   id: string;

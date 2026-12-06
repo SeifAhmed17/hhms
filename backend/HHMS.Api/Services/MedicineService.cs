@@ -23,17 +23,14 @@ namespace HHMS.Api.Services
         {
             page = Math.Max(1, page);
             pageSize = Math.Clamp(pageSize, 1, 100);
-            var today = HospitalClock.Today;
-
             var (items, totalCount) = await _uow.Medicines.SearchAsync(
                 search,
                 inStockOnly,
                 lowStockOnly,
-                today,
                 page,
                 pageSize);
 
-            var dtos = items.Select(m => ToDto(m, today)).ToList();
+            var dtos = items.Select(ToDto).ToList();
             return new PagedResult<MedicineDto>(dtos, page, pageSize, totalCount);
         }
 
@@ -50,7 +47,6 @@ namespace HHMS.Api.Services
             {
                 Name = trimmedName,
                 Price = req.Price,
-                ExpiryDate = req.ExpiryDate!.Value, // [Required] already made sure it has a value
                 Quantity = req.Quantity,
                 LowStockThreshold = req.LowStockThreshold
             };
@@ -58,7 +54,7 @@ namespace HHMS.Api.Services
             await _uow.Medicines.AddAsync(medicine);
             await _uow.SaveChangesAsync();
 
-            return ToDto(medicine, HospitalClock.Today);
+            return ToDto(medicine);
         }
 
         public async Task<MedicineDto> UpdateAsync(Guid id, UpdateMedicineRequest req)
@@ -78,7 +74,6 @@ namespace HHMS.Api.Services
 
             medicine.Name = trimmedName;
             medicine.Price = req.Price;
-            medicine.ExpiryDate = req.ExpiryDate!.Value;
             medicine.Quantity = req.Quantity;
             medicine.LowStockThreshold = req.LowStockThreshold;
 
@@ -91,7 +86,7 @@ namespace HHMS.Api.Services
                 throw AppException.Conflict("Stale record", "This medicine was modified by another user. Reload and try again.");
             }
 
-            return ToDto(medicine, HospitalClock.Today);
+            return ToDto(medicine);
         }
 
         private static bool RowVersionMatches(byte[] current, string providedBase64)
@@ -107,15 +102,13 @@ namespace HHMS.Api.Services
             }
         }
 
-        public static MedicineDto ToDto(ClsMedicine m, DateOnly today) => new(
+        public static MedicineDto ToDto(ClsMedicine m) => new(
             m.Id,
             m.Name,
             m.Price,
-            m.ExpiryDate,
             m.Quantity,
             m.LowStockThreshold,
             IsLowStock: m.Quantity < m.LowStockThreshold,
-            IsExpired: m.ExpiryDate < today,
             RowVersion: Convert.ToBase64String(m.RowVersion));
     }
 }
