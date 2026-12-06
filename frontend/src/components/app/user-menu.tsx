@@ -10,6 +10,24 @@ export function UserMenu() {
   const menuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => menuRef.current?.removeAttribute("open"), [pathname]);
+  // Close on a click outside the menu or on Escape.
+  useEffect(() => {
+    const close = (event: PointerEvent | KeyboardEvent) => {
+      const menu = menuRef.current;
+      if (!menu?.open) return;
+      const outside =
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !menu.contains(event.target as Node);
+      if (outside) menu.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
   if (!user) return null;
 
   const initials = user.displayName

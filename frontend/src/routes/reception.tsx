@@ -82,7 +82,7 @@ export default function ReceptionShell() {
           ))}
         </nav>
       </aside>
-      <div className="min-w-0 flex-1 lg:ml-64">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <Button
@@ -112,10 +112,10 @@ export default function ReceptionShell() {
             ))}
           </nav>
         )}
-        <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
           <Outlet />
         </main>
-        <footer className="border-t bg-white px-4 py-4 text-center text-xs text-muted-foreground">
+        <footer className="no-print border-t border-border bg-white px-4 py-4 text-center text-xs text-muted-foreground sm:px-6 lg:px-10">
           Hurghada Hospital Management System
         </footer>
       </div>

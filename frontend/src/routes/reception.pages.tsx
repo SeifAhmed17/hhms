@@ -391,6 +391,7 @@ export function ReceptionCheckinPage() {
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("Cash");
   const [busyId, setBusyId] = useState("");
+  const [page, setPage] = useState(1);
   const qc = useQueryClient();
   const docQuery = useQuery({ queryKey: ["reception", "doctors"], queryFn: () => doctors.list() });
   const appointmentsQuery = useQuery({
@@ -464,6 +465,9 @@ export function ReceptionCheckinPage() {
     onError: (error) => handleApiError(error),
   });
   const rows = appointmentsQuery.data?.items ?? [];
+  // The day loads whole (search results are merged here), so it is paged here.
+  const current = Math.min(page, Math.max(1, Math.ceil(rows.length / 10)));
+  const shown = rows.slice((current - 1) * 10, current * 10);
   return (
     <>
       <PageHeader
@@ -477,7 +481,10 @@ export function ReceptionCheckinPage() {
             className="mt-1"
             type="date"
             value={date}
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setPage(1);
+            }}
           />
         </label>
         <label className="text-sm">
@@ -485,7 +492,10 @@ export function ReceptionCheckinPage() {
           <select
             className="mt-1 h-11 w-full rounded-xl border bg-white px-3"
             value={doctorId}
-            onChange={(e) => setDoctorId(e.target.value)}
+            onChange={(e) => {
+              setDoctorId(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All doctors</option>
             {docQuery.data?.map((d) => (
@@ -503,7 +513,10 @@ export function ReceptionCheckinPage() {
           <Input
             className="mt-1"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Name, phone or identity number"
           />
         </label>
@@ -543,7 +556,7 @@ export function ReceptionCheckinPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {rows.map((a) => (
+                {shown.map((a) => (
                   <tr key={a.id}>
                     <td className="tnum px-4 py-4">{fmtDateTime(a.appointmentDateTime)}</td>
                     <td className="px-4 py-4 font-medium">{a.patient.fullName}</td>
@@ -591,6 +604,7 @@ export function ReceptionCheckinPage() {
               </tbody>
             </table>
           </div>
+          <Pager page={current} pageSize={10} totalCount={rows.length} onPage={setPage} />
         </Panel>
       )}
       <Modal

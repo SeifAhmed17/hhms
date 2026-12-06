@@ -126,7 +126,7 @@ export default function AdminShell() {
             </p>
           </div>
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col lg:ml-[272px]">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-[272px]">
           <header className="no-print sticky top-0 z-30 border-b border-border bg-white/90 backdrop-blur-xl">
             <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
               <div className="flex items-center gap-3">

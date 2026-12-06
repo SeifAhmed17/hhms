@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Check, Clock3, PackageSearch, Plus, Search, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,13 +41,8 @@ export default function DoctorPrescriptionPage() {
     enabled: debouncedSearch.trim().length > 0,
   });
   const existing = rxQuery.data;
-  const medicineById = useMemo(
-    () =>
-      new Map<string, Medicine>(
-        (medicineQuery.data?.items ?? []).map((medicine) => [medicine.id, medicine] as const),
-      ),
-    [medicineQuery.data?.items],
-  );
+  // Medicines added in this session; the search clears on add, so keep their name and stock here.
+  const [picked, setPicked] = useState<Record<string, Medicine>>({});
 
   useEffect(() => {
     if (!existing) return;
@@ -102,6 +97,7 @@ export default function DoctorPrescriptionPage() {
       toast.error("A medicine can only appear once in a prescription.");
       return;
     }
+    setPicked((current) => ({ ...current, [medicine.id]: medicine }));
     setItems((current) => [...current, { medicineId: medicine.id, dosage: "", quantity: 1 }]);
     setSearch("");
   };
@@ -145,7 +141,7 @@ export default function DoctorPrescriptionPage() {
     (!existing || existing.status === "Pending") && appointment.status !== "Cancelled";
   const selectedItems = items.map((item) => {
     const saved = existing?.items.find((entry) => entry.medicineId === item.medicineId);
-    const medicine = medicineById.get(item.medicineId);
+    const medicine = picked[item.medicineId];
     return { item, medicine, saved, name: medicine?.name ?? saved?.medicineName ?? "Medicine" };
   });
 
