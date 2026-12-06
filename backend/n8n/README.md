@@ -8,7 +8,7 @@ n8n workflows for the Hospital & Healthcare Management System (HHMS). They send 
 | :- | :--- | :--- | :--- | :--- |
 | 1 | HHMS Booking and Feedback Request | `HHMS Booking and Feedback Request.json` | Webhook `POST /hhms-booking` | WhatsApp Business Cloud, Google Sheets |
 | 2 | HHMS Feedback Reply Handler | `HHMS Feedback Reply Handler.json` | WhatsApp incoming message | Google Gemini, Google Sheets, Gmail, WhatsApp |
-| 3 | HHMS Pharmacy Low Stock Check | `HHMS Pharmacy Low Stock Check.json` | Daily schedule at 08:00 | HHMS API, Gmail |
+| 3 | HHMS Pharmacy Low Stock Check | `HHMS Pharmacy Low Stock Check.json` | Daily schedule at 08:00 | Microsoft SQL Server, Gmail |
 
 ---
 
@@ -83,24 +83,29 @@ The sheet is named `HHMS-FeedBacks`, tab `Sheet1`, with this header row:
 
 ![Pharmacy Low Stock Check workflow](./1-pharmacy-workflow.jpg)
 
-Runs by itself every day. It reads the medicines from the HHMS API and emails the pharmacy one summary if any medicine needs attention.
+Runs by itself every day. It reads the medicines straight from the HHMS database and emails the pharmacy one summary if any medicine needs attention.
 
 1. **Every Day 08:00** starts the workflow on a daily schedule.
-2. **HTTP Request1** sends `POST /api/v1/auth/login` to the HHMS API with a pharmacy account and gets a token.
-3. **HTTP Request** sends `GET /api/v1/medicines?pageSize=100` with that token as a Bearer header.
-4. **Filter Low Stock** keeps only the low-stock medicines: `isLowStock` is true, or `quantity` is at or below `lowStockThreshold` (10 if the medicine has no threshold).
-5. **Items Found?** checks that at least one medicine was kept.
+2. **Microsoft SQL** runs the low-stock query on the `dbo.Medicines` table:
+
+```sql
+SELECT Id, Name, Price, Quantity, LowStockThreshold
+FROM dbo.Medicines
+WHERE Quantity <= LowStockThreshold
+ORDER BY Quantity ASC;
+```
+
+3. **Items Found?** checks that at least one medicine came back.
    * **True:** goes to **Build Summary**.
    * **False:** the workflow ends and no email is sent.
-6. **Build Summary** builds one HTML email with a row per medicine (stock and threshold) and the count.
-7. **Send Pharmacy Alert** sends the email with Gmail. The subject is `Pharmacy alert: N medicine(s) need attention`.
+4. **Build Summary** builds one text email with a line per medicine (name, short ID, current quantity, threshold and status) and the total count.
+5. **Send Pharmacy Alert** sends the email with Gmail. The subject is `Pharmacy alert: N medicine(s) need attention`.
 
 ### Setup for this workflow
 
-* Set the base URL of the running HHMS backend in both HTTP Request nodes (a local backend needs a public tunnel for n8n cloud).
-* The login body in **HTTP Request1** needs a pharmacy user from the backend database. Use a test account, and keep real passwords out of the repository (use an n8n credential instead).
+* Create a **Microsoft SQL** credential in n8n that can reach the HHMS database (host, database name, user and password). The database must be reachable from n8n cloud.
+* The query reads `dbo.Medicines` (`Id`, `Name`, `Price`, `Quantity`, `LowStockThreshold`). The medicines table has no expiry column, so the flow checks stock only.
 * Select your **Gmail OAuth2** credential and set the recipient email in **Send Pharmacy Alert**.
-* The fallback threshold (10 units, for a medicine without one) is set in the two code nodes, **Filter Low Stock** and **Build Summary**. Change both together.
 * Use fake medicines in the database when you test.
 
 ---
@@ -125,7 +130,8 @@ Use the **Test URL** (`/webhook-test/hhms-booking`) while testing in the editor,
    * **Google Sheets OAuth2**
    * **Google Gemini (PaLM) API**
    * **Gmail OAuth2**
-3. Check the values saved in the nodes and change them to your own where needed: the WhatsApp Phone Number ID in the WhatsApp send nodes, the `HHMS-FeedBacks` Google Sheet in the two Google Sheets nodes, and the admin email in **Email Admin About Problem**.
+   * **Microsoft SQL** (workflow 3)
+3. Check the values saved in the nodes and change them to your own where needed: the WhatsApp Phone Number ID in the WhatsApp send nodes, the `HHMS-FeedBacks` Google Sheet in the two Google Sheets nodes, the admin email in **Email Admin About Problem**, and the recipient email in **Send Pharmacy Alert**.
 4. Activate both workflows with the **Active** toggle.
 5. Send the sample payload to the Test URL to check workflow 1.
 
