@@ -41,6 +41,13 @@ namespace HHMS.Api.Services
             if (!slot.IsAvailable)
                 throw SlotTaken();
 
+            // ponytail: check then insert, so two bookings sent at the same instant could both pass.
+            var clash = await _uow.Appointments.FindPatientClashAsync(
+                patientId, start, start.AddMinutes(doctor.AppointmentDurationMinutes));
+            if (clash is { } c)
+                throw AppException.Conflict("Overlapping appointment",
+                    $"Already booked at this time: {c.DoctorName} at {HospitalClock.LocalDateTime(c.Start):h:mm tt}. Cancel that appointment or choose another time.");
+
             var appointment = new ClsAppointment
             {
                 Id = Guid.CreateVersion7(),

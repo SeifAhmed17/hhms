@@ -13,6 +13,7 @@ namespace HHMS.Api.Data.Repositories
         Task<bool> HasAppointmentAsync(Guid doctorId, Guid patientId);
         Task<List<VisitDto>> ListVisitsAsync(Guid patientId);
         Task<List<DateTime>> GetBookedStartsAsync(Guid doctorId, DateTime fromUtc, DateTime toUtc);
+        Task<(string DoctorName, DateTime Start)?> FindPatientClashAsync(Guid patientId, DateTime startUtc, DateTime endUtc);
         Task<AppointmentEvent?> GetEventDataAsync(Guid id, string eventName, string? reason);
     }
 
@@ -94,6 +95,19 @@ namespace HHMS.Api.Data.Repositories
                     && a.AppointmentDateTime < toUtc)
                 .Select(a => a.AppointmentDateTime)
                 .ToListAsync();
+
+        // A patient's open appointment (any doctor) that overlaps the given time.
+        public async Task<(string DoctorName, DateTime Start)?> FindPatientClashAsync(Guid patientId, DateTime startUtc, DateTime endUtc)
+        {
+            var clash = await _set.AsNoTracking()
+                .Where(a => a.PatientId == patientId
+                    && (a.AppointmentStatus == EnAppointmentStatus.Booked || a.AppointmentStatus == EnAppointmentStatus.CheckedIn)
+                    && a.AppointmentDateTime < endUtc
+                    && a.AppointmentDateTime.AddMinutes(a.Doctor.AppointmentDurationMinutes) > startUtc)
+                .Select(a => new { DoctorName = "Dr. " + a.Doctor.Person.FirstName + " " + a.Doctor.Person.LastName, a.AppointmentDateTime })
+                .FirstOrDefaultAsync();
+            return clash is null ? null : (clash.DoctorName, clash.AppointmentDateTime);
+        }
 
         public Task<AppointmentEvent?> GetEventDataAsync(Guid id, string eventName, string? reason) =>
             _set.AsNoTracking()
