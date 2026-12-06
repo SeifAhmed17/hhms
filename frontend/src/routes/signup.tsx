@@ -15,6 +15,7 @@ import {
   toPersonFields,
 } from "@/components/app/person-fields";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 const signupSchema = yup.object({
   email: emailValidation,
@@ -126,10 +127,9 @@ export default function SignupPage() {
               }
               hint="At least 8 characters."
             >
-              <Input
+              <PasswordInput
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 value={values.password}
                 onChange={handleChange}
@@ -142,10 +142,9 @@ export default function SignupPage() {
               required
               errors={touched.confirm && errors.confirm ? [errors.confirm] : undefined}
             >
-              <Input
+              <PasswordInput
                 id="confirm"
                 name="confirm"
-                type="password"
                 autoComplete="new-password"
                 value={values.confirm}
                 onChange={handleChange}

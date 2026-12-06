@@ -474,3 +474,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Full-width booking confirmation and patient profile; the deploy script passes the n8n webhook address to the hosted site | Seif Ahmed | Dec 7, 2026 |
 | My appointments: latest date first, with status and paid/unpaid filters; the login form centered in its card | Seif Ahmed | Dec 7, 2026 |
 | Dropdowns: the arrow sits inside the field, the open list uses the site's colours, and filters keep a fixed width | Seif Ahmed | Dec 7, 2026 |
+| Date fields open a calendar in the site's style; password fields have a show/hide button; receipts and prescriptions print whole at the top of the page | Seif Ahmed | Dec 7, 2026 |

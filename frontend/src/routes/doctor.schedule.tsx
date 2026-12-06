@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarDays, Clock3, UserRound } from "lucide-react";
+import { ArrowUpRight, Clock3, UserRound } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { doctors } from "@/api";
 import { AppointmentBadge } from "@/components/app/badges";
 import { EmptyState, PageHeader, Panel, SkeletonRows } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/ui/date-input";
 import { cairoYmd, fmtPlainDate, fmtTime } from "@/lib/format";
 
 export default function DoctorSchedulePage() {
@@ -23,13 +23,12 @@ export default function DoctorSchedulePage() {
         description="Review your appointments for any day and open a patient’s visit."
         actions={
           <div className="flex items-center gap-2 rounded-xl border border-border bg-white p-1.5 shadow-sm">
-            <CalendarDays className="ml-2 size-4 text-muted-foreground" aria-hidden />
-            <Input
-              type="date"
+            <DateInput
               value={date}
               onChange={(event) => setDate(event.target.value)}
               aria-label="Schedule date"
-              className="h-9 w-40 border-0 px-2 shadow-none focus:ring-0"
+              className="w-44"
+              inputClassName="h-9 border-0 px-2 shadow-none focus:ring-0"
             />
             <Button variant="outline" size="sm" onClick={() => setDate(cairoYmd())}>
               Today

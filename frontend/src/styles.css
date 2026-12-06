@@ -228,6 +228,19 @@ select {
   }
 }
 
+/* A date field's calendar opens under the field where the browser can anchor it, else centered. */
+@supports (position-area: bottom) {
+  .date-popover {
+    inset: auto;
+    margin: 0.5rem 0 0;
+    position-area: bottom span-right;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}
+
 @utility tnum {
   font-feature-settings:
     "tnum" 1,
@@ -249,20 +262,51 @@ select {
   body {
     background: white;
   }
-  body:has(.print-area) * {
-    visibility: hidden;
+  /* With a receipt or prescription open, only it prints. Everything beside it is dropped, and
+     everything around it (the page, the dialog) is flattened, so it starts at the top of the
+     page and nothing clips it. */
+  body:has(.print-area) :not(:has(.print-area), .print-area, .print-area *) {
+    display: none !important;
   }
-  body:has(.print-area) .print-area,
-  body:has(.print-area) .print-area * {
-    visibility: visible;
+  body:has(.print-area) :has(.print-area) {
+    position: static !important;
+    display: block !important;
+    inset: auto !important;
+    /* The build drops translate: none, so zero the values Tailwind's translate classes use. */
+    --tw-translate-x: 0 !important;
+    --tw-translate-y: 0 !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  /* An open dialog stays in the top layer, so it is pinned to the page's top left at full width. */
+  body:has(.print-area) dialog:has(.print-area) {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+  }
+  dialog::backdrop {
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+  /* The full receipt number, not a cut-off one. */
+  .print-area .truncate {
+    max-width: none !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
   }
   .print-area {
-    position: fixed;
-    left: 50%;
-    top: 0;
-    width: 80mm;
-    max-width: 80mm;
-    transform: translateX(-50%);
+    margin-inline: auto !important;
     border: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
