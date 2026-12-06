@@ -109,7 +109,7 @@ export default function PharmacyShell() {
             </span>
             <p className="mt-3 text-sm font-semibold">Safe dispensing</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Check medicine availability and expiry before dispensing.
+              Check medicine availability before dispensing.
             </p>
           </div>
         </aside>

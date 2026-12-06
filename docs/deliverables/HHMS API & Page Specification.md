@@ -1,8 +1,13 @@
 # HHMS API & Page Specification
 
-Version 1.2 · Dec 5, 2026 · For the backend and frontend teams
+Version 1.3 · Dec 6, 2026 · For the backend and frontend teams
 
-This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.2 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+This document lists every page of the HHMS web app, what each page does, what information it needs, and which API endpoint serves it. It follows the sprint order on the Trello board. Version 1.3 matches the backend as built. The test server is live at `https://hhms-api.runasp.net`, with Swagger UI at `https://hhms-api.runasp.net/swagger` (log in with a demo account, press Authorize and paste the token). A local backend serves the same pages at `/swagger`, and the OpenAPI description at `/openapi/v1.json`, which Postman can import.
+
+## Changes in 1.3
+
+- Medicines have no expiry date. `expiryDate` and `isExpired` are gone from the medicine shape, from `POST` and `PUT /medicines`, and from prescription items. HHMS treats every unit in stock as usable: the pharmacist removes expired boxes by hand and corrects the quantity on the stock page.
+- Dispensing is refused only when a medicine is short (`422`).
 
 ## Changes in 1.2
 
@@ -28,7 +33,7 @@ This document lists every page of the HHMS web app, what each page does, what in
 | --- | --- |
 | Base URL | `/api/v1`, JSON only, camelCase property names |
 | Auth | `Authorization: Bearer <jwt>` on every request except register and login. The token carries `sub` (the account id), `email`, `role`, `name` and `profileId` (the patient, doctor, receptionist or pharmacist record; the admin has none). "Mine" endpoints and ownership checks use the token, never an id sent by the client. |
-| Ids and dates | Ids are GUIDs. Date-times are ISO 8601 UTC (`2026-11-02T09:30:00Z`). Dates are `yyyy-MM-dd`: dates of birth, expiry dates and day filters such as `?date=`. A day filter means that day in hospital time (Africa/Cairo). Schedule times are `HH:mm` in hospital time. The frontend converts date-times to local time for display. |
+| Ids and dates | Ids are GUIDs. Date-times are ISO 8601 UTC (`2026-11-02T09:30:00Z`). Dates are `yyyy-MM-dd`: dates of birth and day filters such as `?date=`. A day filter means that day in hospital time (Africa/Cairo). Schedule times are `HH:mm` in hospital time. The frontend converts date-times to local time for display. |
 | Enums | Sent and received as the names listed below, never as numbers. |
 | Lists | Paged with `?page=1&pageSize=20` (`pageSize` up to 100), returned as `{ items, page, pageSize, totalCount }`. |
 | Errors | ASP.NET `ProblemDetails` JSON with `title` and `detail`. `400` validation (with an `errors` map per field), `401` not logged in, wrong login or deactivated account, `403` wrong role or not your record, `404` not found, `409` conflict (slot taken, stale `rowVersion`, duplicate), `422` business rule broken. Some errors carry an extra field, named in the endpoint's row. |
@@ -190,11 +195,11 @@ One prescription per appointment. It starts as `Pending` and is filled later by 
 | `PUT /prescriptions/{id}` | Doctor (author) | same body + `rowVersion` | `200`. Replaces the items. Only while `Pending`, otherwise `409`; `409` if stale. |
 | `GET /prescriptions/{id}` | Patient (own), Doctor (author), Pharmacist, Admin | none | Prescription. `403` for anyone else's. |
 | `GET /prescriptions/mine?page=&pageSize=` | Patient | query only | Paged Prescription list, newest first |
-| `GET /medicines?search=&inStockOnly=` | Doctor, Pharmacist, Admin | query only | Paged medicine list (shape in section 8); used by the doctor's autocomplete. `inStockOnly` keeps medicines with quantity above 0 that aren't expired. |
+| `GET /medicines?search=&inStockOnly=` | Doctor, Pharmacist, Admin | query only | Paged medicine list (shape in section 8); used by the doctor's autocomplete. `inStockOnly` keeps medicines with quantity above 0. |
 
-Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: { id, fullName }, patient: { id, fullName }, items: [{ id, medicineId, medicineName, dosage, quantity, unitPrice, stockQuantity, isExpired }], dispensedAt, dispensedBy, rowVersion }`.
+Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: { id, fullName }, patient: { id, fullName }, items: [{ id, medicineId, medicineName, dosage, quantity, unitPrice, stockQuantity }], dispensedAt, dispensedBy, rowVersion }`.
 
-`stockQuantity` and `isExpired` on each item are filled only for pharmacists (null for everyone else), so the dispense screen can show current stock and block expired medicine. `lowStockMedicines` appears only in the dispense response.
+`stockQuantity` on each item is filled only for pharmacists (null for everyone else), so the dispense screen can show current stock. `lowStockMedicines` appears only in the dispense response.
 
 ## 8. Pharmacy (Sprint 9)
 
@@ -203,17 +208,17 @@ Prescription: `{ id, appointmentId, createdAt, status, additionalNotes, doctor: 
 | Page | Who | What it does | Info it needs |
 | --- | --- | --- | --- |
 | Queue `/pharmacy/queue` | Pharmacist | Pending prescriptions, oldest first, with search by patient name; low-stock banner on top | Patient name, doctor, date, item count |
-| Dispense `/pharmacy/prescriptions/[id]` | Pharmacist | Shows the items with current stock beside each; Dispense button, blocked and highlighted if any item lacks stock or is expired | Prescription detail + current quantity per medicine |
-| Stock `/pharmacy/stock` | Pharmacist | Medicine table with search, low-stock filter, add and edit. Stock is corrected by editing the quantity. | name, price, expiry date, quantity, low-stock threshold |
+| Dispense `/pharmacy/prescriptions/[id]` | Pharmacist | Shows the items with current stock beside each; Dispense button, blocked and highlighted if any item lacks stock | Prescription detail + current quantity per medicine |
+| Stock `/pharmacy/stock` | Pharmacist | Medicine table with search, low-stock filter, add and edit. Stock is corrected by editing the quantity. | name, price, quantity, low-stock threshold |
 
 ### Endpoints
 
 | Endpoint | Roles | Request | Response and rules |
 | --- | --- | --- | --- |
 | `GET /prescriptions?status=Pending&search=&page=&pageSize=` | Pharmacist, Admin | query only | Paged Prescription list for the queue, oldest first. `search` matches the patient's name; `status` is optional. |
-| `POST /prescriptions/{id}/dispense` | Pharmacist | `rowVersion` | `200` with the dispensed Prescription. One transaction: lowers each `Medicine.Quantity` by the item quantity, sets `Status=Dispensed`, `DispensedAt`, and the pharmacist from the token. `409` if stale or already dispensed. `422` if any medicine is expired or short, and nothing changes; `errors` is keyed by medicine name, each with its reasons, for example `{ "Paracetamol": ["Insufficient stock: requested 5, available 2."] }`. The response adds `lowStockMedicines: [...]`, every dispensed medicine now below its threshold. Their `rowVersion` is from before the dispense, so reload the stock list before editing one. |
-| `GET /medicines?search=&lowStockOnly=&inStockOnly=&page=&pageSize=` | Pharmacist, Admin (Doctor read-only) | query only | Paged `{ id, name, price, expiryDate, quantity, lowStockThreshold, isLowStock, isExpired, rowVersion }`, sorted by name. Low stock means quantity below threshold. |
-| `POST /medicines` | Pharmacist, Admin | `name, price, expiryDate, quantity, lowStockThreshold` | `201` with the medicine. `409` if the name already exists. |
+| `POST /prescriptions/{id}/dispense` | Pharmacist | `rowVersion` | `200` with the dispensed Prescription. One transaction: lowers each `Medicine.Quantity` by the item quantity, sets `Status=Dispensed`, `DispensedAt`, and the pharmacist from the token. `409` if stale or already dispensed. `422` if any medicine is short, and nothing changes; `errors` is keyed by medicine name, each with its reasons, for example `{ "Paracetamol": ["Insufficient stock: requested 5, available 2."] }`. The response adds `lowStockMedicines: [...]`, every dispensed medicine now below its threshold. Their `rowVersion` is from before the dispense, so reload the stock list before editing one. |
+| `GET /medicines?search=&lowStockOnly=&inStockOnly=&page=&pageSize=` | Pharmacist, Admin (Doctor read-only) | query only | Paged `{ id, name, price, quantity, lowStockThreshold, isLowStock, rowVersion }`, sorted by name. Low stock means quantity below threshold. |
+| `POST /medicines` | Pharmacist, Admin | `name, price, quantity, lowStockThreshold` | `201` with the medicine. `409` if the name already exists. |
 | `PUT /medicines/{id}` | Pharmacist, Admin | same fields + `rowVersion` | `200` with the medicine. `409` if stale or the name already exists. |
 
 Restocking and deleting medicines are not in this release.

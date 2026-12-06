@@ -144,7 +144,6 @@ export const prescriptions = {
 type MedicineInput = {
   name: string;
   price: number;
-  expiryDate: string;
   quantity: number;
   lowStockThreshold: number;
 };

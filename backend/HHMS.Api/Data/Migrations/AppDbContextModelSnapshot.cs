@@ -231,9 +231,6 @@ namespace HHMS.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateOnly>("ExpiryDate")
-                        .HasColumnType("date");
-
                     b.Property<int>("LowStockThreshold")
                         .HasColumnType("int");
 

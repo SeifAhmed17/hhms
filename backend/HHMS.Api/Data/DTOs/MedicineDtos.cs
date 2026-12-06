@@ -6,11 +6,9 @@ namespace HHMS.Api.DTOs
         Guid Id,
         string Name,
         decimal Price,
-        DateOnly ExpiryDate,
         int Quantity,
         int LowStockThreshold,
         bool IsLowStock,
-        bool IsExpired,
         string RowVersion);
 
     public record CreateMedicineRequest
@@ -20,10 +18,6 @@ namespace HHMS.Api.DTOs
 
         [Range(0, double.MaxValue)]
         public decimal Price { get; init; }
-
-        // Nullable + [Required]: a missing date fails validation instead of silently becoming 0001-01-01.
-        [Required]
-        public DateOnly? ExpiryDate { get; init; }
 
         [Range(0, int.MaxValue)]
         public int Quantity { get; init; }

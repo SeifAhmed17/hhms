@@ -74,10 +74,7 @@ export default function PharmacyDispensePage() {
 
   const rx = q.data;
   const blockedItems = rx.items.filter(
-    (item) =>
-      item.isExpired === true ||
-      item.stockQuantity === undefined ||
-      item.stockQuantity < item.quantity,
+    (item) => item.stockQuantity === undefined || item.stockQuantity < item.quantity,
   );
   const canDispense = rx.status === "Pending" && blockedItems.length === 0;
 
@@ -85,7 +82,7 @@ export default function PharmacyDispensePage() {
     <>
       <PageHeader
         title="Dispense prescription"
-        description="Verify available quantities and expiry dates before dispensing."
+        description="Verify available quantities before dispensing."
         actions={
           <Link to="/pharmacy/queue" className={cn(buttonVariants({ variant: "outline" }))}>
             <ArrowLeft aria-hidden /> Back to queue
@@ -138,8 +135,8 @@ export default function PharmacyDispensePage() {
             <div>
               <p className="font-semibold text-warning">Dispensing is blocked</p>
               <p className="mt-1 text-sm text-slate-700">
-                Resolve expired or insufficient-stock items before dispensing. No stock will change
-                unless the whole prescription can be filled.
+                Resolve insufficient-stock items before dispensing. No stock will change unless the
+                whole prescription can be filled.
               </p>
             </div>
           </div>
@@ -198,9 +195,8 @@ export default function PharmacyDispensePage() {
                   const itemErrors = dispenseErrors[item.medicineName] ?? [];
                   const insufficient =
                     item.stockQuantity === undefined || item.stockQuantity < item.quantity;
-                  const unavailable = item.isExpired === true || insufficient;
                   return (
-                    <tr key={item.id} className={unavailable ? "bg-destructive-tint/40" : ""}>
+                    <tr key={item.id} className={insufficient ? "bg-destructive-tint/40" : ""}>
                       <td className="px-5 py-4 font-semibold">{item.medicineName}</td>
                       <td className="px-5 py-4">{item.dosage}</td>
                       <td className="tnum px-5 py-4 text-right">{item.quantity}</td>
@@ -208,9 +204,7 @@ export default function PharmacyDispensePage() {
                         {item.stockQuantity ?? "Unavailable"}
                       </td>
                       <td className="px-5 py-4">
-                        {item.isExpired ? (
-                          <span className="font-semibold text-destructive">Expired</span>
-                        ) : insufficient ? (
+                        {insufficient ? (
                           <span className="font-semibold text-destructive">Insufficient stock</span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 font-medium text-success">

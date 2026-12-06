@@ -108,7 +108,7 @@ Our SQL Server database has 14 main tables, plus the standard ASP.NET Core Ident
 | Visits | **Appointment** | Id, DoctorId, PatientId, AppointmentDateTime, Status, Complaint, Diagnosis, Notes, RowVersion |
 | | **Prescription** | Id, AppointmentId, AdditionalNotes, Status, CreatedAt, DispensedAt, PharmacistId, RowVersion |
 | | **PrescriptionItem** | Id, PrescriptionId, MedicineId, Dosage, Quantity |
-| Pharmacy | **Medicine** | Id, Name, Price, ExpiryDate, Quantity, LowStockThreshold, RowVersion |
+| Pharmacy | **Medicine** | Id, Name, Price, Quantity, LowStockThreshold, RowVersion |
 | Billing | **Receipt** | Id, AppointmentId, PaymentMethod, Amount, PaidAt, ReceptionistId |
 
 ```mermaid
@@ -144,7 +144,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 - **Doctor schedules** are stored as one row per working day, so each doctor can have different hours on different days.
 - **Concurrent updates:** `Patient`, `Appointment`, `Prescription` and `Medicine` have a `RowVersion` column. If two users edit the same record at the same time, the second save is rejected instead of silently overwriting the first.
 - **Billing:** each department has a consultation fee. The amount is copied into the `Receipt` at payment time, so old receipts stay correct if the fee changes.
-- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by each item's quantity. When stock falls below `LowStockThreshold`, the pharmacist is alerted.
+- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by each item's quantity. When stock falls below `LowStockThreshold`, the pharmacist is alerted. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
 
 ## How We Work
 
@@ -451,6 +451,7 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
 | Staff management for the admin: list, open, create, edit, deactivate and reactivate staff accounts, and reset their passwords | Seif Ahmed | Oct 18, 2026 |
 | Bug fixes: enum values accepted only by name (in request bodies and URL filters), a medicine's expiry date required, and the `People` set renamed to `Persons` to match its table | Seif Ahmed | Dec 7, 2026 |
+| Scope change: medicine expiry dates removed from the database, the API, the pharmacy and doctor screens, the n8n stock email and the documents; the stock count is treated as usable | Seif Ahmed | Dec 7, 2026 |
 | API & Page Specification: the endpoints and pages for every role | Patrick Hany | Oct 12, 2026 |
 | First version of the web app: login, sign-up and the patient portal (booking, appointments, medical history, prescriptions, receipts, profile) | Patrick Hany | Dec 4, 2026 |
 | Admin screens: staff, departments, doctors' working hours and patient records | Patrick Hany | Oct 18, 2026 |

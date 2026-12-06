@@ -222,7 +222,7 @@ export default function DoctorPrescriptionPage() {
                   ) : medicineQuery.data?.items.length ? (
                     medicineQuery.data.items.map((medicine) => {
                       const added = items.some((item) => item.medicineId === medicine.id);
-                      const unavailable = medicine.quantity <= 0 || medicine.isExpired;
+                      const unavailable = medicine.quantity <= 0;
                       return (
                         <div
                           key={medicine.id}
@@ -232,13 +232,11 @@ export default function DoctorPrescriptionPage() {
                             <p className="truncate text-sm font-semibold">{medicine.name}</p>
                             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                               <span>
-                                {medicine.isExpired
-                                  ? "Expired"
-                                  : medicine.quantity > 0
-                                    ? `${medicine.quantity} in stock`
-                                    : "Out of stock"}
+                                {medicine.quantity > 0
+                                  ? `${medicine.quantity} in stock`
+                                  : "Out of stock"}
                               </span>
-                              {medicine.isLowStock && !medicine.isExpired && (
+                              {medicine.isLowStock && (
                                 <span className="text-warning">Low stock</span>
                               )}
                               <span>{fmtEGP(medicine.price)}</span>
@@ -290,11 +288,9 @@ export default function DoctorPrescriptionPage() {
                       <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <PackageSearch className="size-3.5" aria-hidden />
                         {medicine
-                          ? medicine.isExpired
-                            ? "Expired"
-                            : medicine.quantity > 0
-                              ? `${medicine.quantity} in stock`
-                              : "Out of stock"
+                          ? medicine.quantity > 0
+                            ? `${medicine.quantity} in stock`
+                            : "Out of stock"
                           : "Stock shown in search results"}
                       </p>
                     </div>

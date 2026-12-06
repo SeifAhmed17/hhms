@@ -11,7 +11,6 @@ namespace HHMS.Api.Data.Repositories
             string? search,
             bool inStockOnly,
             bool lowStockOnly,
-            DateOnly today,
             int page,
             int pageSize);
     }
@@ -38,7 +37,6 @@ namespace HHMS.Api.Data.Repositories
             string? search,
             bool inStockOnly,
             bool lowStockOnly,
-            DateOnly today,
             int page,
             int pageSize)
         {
@@ -52,7 +50,7 @@ namespace HHMS.Api.Data.Repositories
 
             if (inStockOnly)
             {
-                query = query.Where(m => m.Quantity > 0 && m.ExpiryDate >= today);
+                query = query.Where(m => m.Quantity > 0);
             }
 
             if (lowStockOnly)
