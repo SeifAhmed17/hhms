@@ -68,8 +68,8 @@ namespace HHMS.Api.Services
                     Country = req.Country!.Value,
                     Governorate = req.Governorate,
                 };
-                foreach (var number in req.PhoneNumbers)
-                    newPerson.PhoneNumbers.Add(new ClsPhoneNumber { Number = number.Trim() });
+                foreach (var number in PhoneFormatter.Normalize(req.PhoneNumbers))
+                    newPerson.PhoneNumbers.Add(new ClsPhoneNumber { Number = number });
 
                 await _uow.Persons.AddAsync(newPerson);
                 await _uow.Patients.AddAsync(new ClsPatient { Person = newPerson, UserId = user.Id });

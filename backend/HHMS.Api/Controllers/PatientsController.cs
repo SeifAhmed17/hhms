@@ -19,7 +19,7 @@ namespace HHMS.Api.Controllers
 
         [HttpPost]
         [Authorize(Roles = Roles.Receptionist)]
-        public async Task<ActionResult<ContactPatientDto>> RegisterWalkIn(PersonFieldsDto req)
+        public async Task<ActionResult<ContactPatientDto>> RegisterWalkIn(WalkInRequest req)
         {
             var patient = await _patients.RegisterWalkInAsync(req);
             return CreatedAtAction(nameof(GetById), new { id = patient.Id }, patient);

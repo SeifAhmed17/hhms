@@ -42,30 +42,30 @@ namespace HHMS.Api.Data
             // Doctors: department, appointment length in minutes, salary, person, and weekly working hours.
             db.Doctors.AddRange(
                 await NewDoctorAsync(users, "doctor@hhms.test", cardiology, 30, 42000,
-                    NewPerson("Omar", "Farouk", EnGender.Male, new(1978, 3, 14), "27803143100114", "+20 100 555 1201"),
+                    NewPerson("Omar", "Farouk", EnGender.Male, new(1978, 3, 14), "27803143100114", "+201005551201"),
                     Week(9, 14, Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday)),
                 await NewDoctorAsync(users, "salma.nabil@hhms.test", pediatrics, 20, 38000,
-                    NewPerson("Salma", "Nabil", EnGender.Female, new(1985, 7, 2), "28507023100226", "+20 100 555 1202"),
+                    NewPerson("Salma", "Nabil", EnGender.Female, new(1985, 7, 2), "28507023100226", "+201005551202"),
                     Week(10, 16, Saturday, Sunday, Tuesday, Wednesday, Thursday)),
                 await NewDoctorAsync(users, "karim.adel@hhms.test", orthopedics, 30, 40000,
-                    NewPerson("Karim", "Adel", EnGender.Male, new(1981, 11, 21), "28111213100338", "+20 100 555 1203"),
+                    NewPerson("Karim", "Adel", EnGender.Male, new(1981, 11, 21), "28111213100338", "+201005551203"),
                     Week(12, 18, Saturday, Monday, Tuesday, Wednesday)),
                 await NewDoctorAsync(users, "mona.said@hhms.test", generalMedicine, 15, 30000,
-                    NewPerson("Mona", "Said", EnGender.Female, new(1990, 1, 9), "29001093100441", "+20 100 555 1204"),
+                    NewPerson("Mona", "Said", EnGender.Female, new(1990, 1, 9), "29001093100441", "+201005551204"),
                     // Every day until 11 pm, so the whole visit (book, check in, diagnose, prescribe) can be run at any hour.
                     Week(8, 23, Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday)));
 
             db.Receptionists.Add(new ClsReceptionist
             {
                 UserId = (await NewUserAsync(users, "reception@hhms.test", EnUserType.Receptionist)).Id,
-                Person = NewPerson("Nour", "Hassan", EnGender.Female, new(1996, 5, 30), "29605303100563", "+20 100 555 1205"),
+                Person = NewPerson("Nour", "Hassan", EnGender.Female, new(1996, 5, 30), "29605303100563", "+201005551205"),
                 Salary = 12000,
             });
 
             db.Pharmacists.Add(new ClsPharmacist
             {
                 UserId = (await NewUserAsync(users, "pharmacy@hhms.test", EnUserType.Pharmacist)).Id,
-                Person = NewPerson("Youssef", "Ali", EnGender.Male, new(1992, 9, 17), "29209173100675", "+20 100 555 1206"),
+                Person = NewPerson("Youssef", "Ali", EnGender.Male, new(1992, 9, 17), "29209173100675", "+201005551206"),
                 Salary = 16000,
             });
 
@@ -86,7 +86,7 @@ namespace HHMS.Api.Data
             db.Patients.Add(new ClsPatient
             {
                 UserId = (await NewUserAsync(users, "patient@hhms.test", EnUserType.Patient)).Id,
-                Person = NewPerson("Ahmed", "Hassan", EnGender.Male, new(1988, 4, 12), "28804123100772", "+20 100 555 1207"),
+                Person = NewPerson("Ahmed", "Hassan", EnGender.Male, new(1988, 4, 12), "28804123100772", "+201005551207"),
                 BloodType = EnBloodType.OPositive,
                 Allergies = "Penicillin",
                 ChronicDiseases = "Type 2 diabetes",

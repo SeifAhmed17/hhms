@@ -1,5 +1,6 @@
 import * as yup from "yup";
 import { COUNTRIES, GOVERNORATES } from "@/api/types";
+import { isValidPhone, PHONE_MESSAGE, splitPhone } from "@/lib/phone";
 
 export const emailValidation = yup
   .string()
@@ -18,7 +19,11 @@ export const personValidationSchema = yup.object({
   idType: yup.string().oneOf(["national", "passport"]).required(),
   nationalId: yup.string().when("idType", {
     is: "national",
-    then: (schema) => schema.trim().required("National ID is required."),
+    then: (schema) =>
+      schema
+        .trim()
+        .required("National ID is required.")
+        .matches(/^\d{14}$/, "A national ID has exactly 14 digits."),
     otherwise: (schema) => schema.notRequired(),
   }),
   passportNumber: yup.string().when("idType", {
@@ -47,19 +52,11 @@ export const personValidationSchema = yup.object({
     .array()
     .of(yup.string().trim())
     .test("has-phone", "Enter at least one phone number.", (phones) =>
-      Boolean(phones?.some((phone) => phone?.trim())),
+      Boolean(phones?.some((phone) => splitPhone(phone ?? "").number)),
     )
-    // The database keeps at most 20 characters per number.
-    .test("valid-phones", "Enter phone numbers using 7 to 15 digits.", (phones) =>
+    .test("valid-phones", PHONE_MESSAGE, (phones) =>
       Boolean(
-        phones?.every((phone) => {
-          const value = phone?.trim() ?? "";
-          if (!value) return true;
-          const digits = value.replace(/\D/g, "").length;
-          return (
-            /^\+?[0-9\s()-]+$/.test(value) && digits >= 7 && digits <= 15 && value.length <= 20
-          );
-        }),
+        phones?.every((phone) => !splitPhone(phone ?? "").number || isValidPhone(phone ?? "")),
       ),
     )
     .required(),

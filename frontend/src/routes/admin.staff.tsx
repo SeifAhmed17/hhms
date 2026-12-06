@@ -28,6 +28,7 @@ import { Label } from "@/components/ui/label";
 import { useDebounced } from "@/hooks/use-debounced";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { fmtEGP, fmtPlainDate } from "@/lib/format";
+import { isValidPhone, PHONE_MESSAGE } from "@/lib/phone";
 import { toast } from "sonner";
 
 const STAFF_ROLES = ["Doctor", "Receptionist", "Pharmacist"] as const;
@@ -101,14 +102,17 @@ function validateForm(form: StaffForm, editing: boolean): Record<string, string[
   if (!person.lastName.trim()) errors["lastName"] = ["Last name is required."];
   if (person.idType === "national" && !person.nationalId?.trim())
     errors["nationalId"] = ["National ID is required."];
+  else if (person.idType === "national" && !/^\d{14}$/.test(person.nationalId?.trim() ?? ""))
+    errors["nationalId"] = ["A national ID has exactly 14 digits."];
   if (person.idType === "passport" && !person.passportNumber?.trim())
     errors["passportNumber"] = ["Passport number is required."];
   if (!person.dateOfBirth) errors["dateOfBirth"] = ["Date of birth is required."];
   else if (person.dateOfBirth > new Date().toISOString().slice(0, 10))
     errors["dateOfBirth"] = ["Date of birth cannot be in the future."];
   if (!person.country) errors["country"] = ["Choose a country."];
-  if (!person.phoneNumbers.some((phone) => phone.trim()))
-    errors["phoneNumbers"] = ["Enter at least one phone number."];
+  const phones = toPersonFields(person).phoneNumbers;
+  if (!phones.length) errors["phoneNumbers"] = ["Enter at least one phone number."];
+  else if (!phones.every(isValidPhone)) errors["phoneNumbers"] = [PHONE_MESSAGE];
   return errors;
 }
 

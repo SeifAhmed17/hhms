@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using HHMS.Api.Models;
+using HHMS.Api.Services;
 
 namespace HHMS.Api.DTOs
 {
@@ -19,8 +20,16 @@ namespace HHMS.Api.DTOs
         public byte[] RowVersion { get; init; } = Array.Empty<byte>();
     }
 
+    /// <summary>A walk-in registration at reception. The ID is optional.</summary>
+    public record WalkInRequest : PersonFieldsDto
+    {
+        protected override bool IdentityRequired => false;
+    }
+
     public record UpdatePatientRequest : PersonFieldsDto
     {
+        protected override bool IdentityRequired => false;
+
         [Required]
         public byte[]? RowVersion { get; init; }
     }
@@ -85,6 +94,8 @@ namespace HHMS.Api.DTOs
 
             if (PhoneNumbers.Any(string.IsNullOrWhiteSpace))
                 yield return new ValidationResult("A phone number cannot be empty.", new[] { "phoneNumbers" });
+            else if (!PhoneNumbers.All(PhoneFormatter.IsValid))
+                yield return new ValidationResult(PhoneFormatter.InvalidMessage, new[] { "phoneNumbers" });
         }
     }
 

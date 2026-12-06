@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using HHMS.Api.Models;
+using HHMS.Api.Services;
 
 namespace HHMS.Api.DTOs
 {
@@ -15,7 +16,7 @@ namespace HHMS.Api.DTOs
         [Required, StringLength(50)]
         public string LastName { get; init; } = "";
 
-        [StringLength(15)]
+        [RegularExpression(@"^\s*\d{14}\s*$", ErrorMessage = "A national ID has exactly 14 digits.")]
         public string? NationalId { get; init; }
 
         [StringLength(20)]
@@ -37,9 +38,12 @@ namespace HHMS.Api.DTOs
         public List<string> PhoneNumbers { get; init; } = new();
 
         // Rules that involve more than one field.
+        // Sign-up and staff need an ID. A patient registered at reception may have none (a child, a one-time visit).
+        protected virtual bool IdentityRequired => true;
+
         public IEnumerable<ValidationResult> Validate(ValidationContext context)
         {
-            if (string.IsNullOrWhiteSpace(NationalId) && string.IsNullOrWhiteSpace(PassportNumber))
+            if (IdentityRequired && string.IsNullOrWhiteSpace(NationalId) && string.IsNullOrWhiteSpace(PassportNumber))
                 yield return new ValidationResult("Enter a national ID or a passport number.", new[] { "nationalId", "passportNumber" });
 
             if (DateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
@@ -47,6 +51,8 @@ namespace HHMS.Api.DTOs
 
             if (PhoneNumbers.Any(string.IsNullOrWhiteSpace))
                 yield return new ValidationResult("A phone number cannot be empty.", new[] { "phoneNumbers" });
+            else if (!PhoneNumbers.All(PhoneFormatter.IsValid))
+                yield return new ValidationResult(PhoneFormatter.InvalidMessage, new[] { "phoneNumbers" });
         }
     }
 }

@@ -3,6 +3,7 @@ import type { Gender, PersonFields } from "@/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { codeForCountry, DIAL_CODES, joinPhone, localDigits, splitPhone } from "@/lib/phone";
 import { FieldError } from "./common";
 
 export type PersonForm = PersonFields & { idType: "national" | "passport" };
@@ -92,7 +93,11 @@ export function toPersonFields(f: PersonForm): PersonFields {
     ...(f.country.trim() === "Egypt" && f.governorate?.trim()
       ? { governorate: f.governorate.trim() }
       : {}),
-    phoneNumbers: f.phoneNumbers.map((p) => p.trim()).filter(Boolean),
+    // Rows with only a code are skipped; the rest are saved as "+<code><number>".
+    phoneNumbers: f.phoneNumbers
+      .map((p) => splitPhone(p, codeForCountry(f.country)))
+      .filter((p) => p.number)
+      .map((p) => joinPhone(p.code, p.number)),
   };
 }
 
@@ -181,12 +186,15 @@ export function PersonFieldsEditor({
   onChange,
   errors,
   lockIdentity,
+  identityOptional,
   fixedLocations = true,
 }: {
   value: PersonForm;
   onChange: (v: PersonForm) => void;
   errors: Record<string, string[]>;
   lockIdentity?: boolean;
+  /** Patients registered at reception may have no ID. */
+  identityOptional?: boolean;
   fixedLocations?: boolean;
 }) {
   const set = <K extends keyof PersonForm>(k: K, v: PersonForm[K]) =>
@@ -217,10 +225,17 @@ export function PersonFieldsEditor({
       <div>
         <p className="mb-1.5 text-sm font-medium">
           Identity document
-          <span className="text-destructive" aria-label="required">
-            {" "}
-            *
-          </span>
+          {identityOptional ? (
+            <span className="font-normal text-muted-foreground">
+              {" "}
+              (optional, e.g. for a child or a one-time visit)
+            </span>
+          ) : (
+            <span className="text-destructive" aria-label="required">
+              {" "}
+              *
+            </span>
+          )}
         </p>
         {lockIdentity ? (
           <p className="mono-id rounded-md border bg-muted px-3 py-2">
@@ -246,8 +261,10 @@ export function PersonFieldsEditor({
               <Input
                 aria-label="National ID"
                 className="mono-id"
+                inputMode="numeric"
+                maxLength={14}
                 value={value.nationalId}
-                onChange={(e) => set("nationalId", e.target.value)}
+                onChange={(e) => set("nationalId", e.target.value.replace(/\D/g, ""))}
                 placeholder="14-digit national ID"
               />
             ) : (
@@ -353,39 +370,62 @@ export function PersonFieldsEditor({
           </span>
         </p>
         <div className="space-y-2">
-          {value.phoneNumbers.map((ph, i) => (
-            <div key={i} className="flex gap-2">
-              <Input
-                aria-label={`Phone number ${i + 1}`}
-                type="tel"
-                className="tnum"
-                value={ph}
-                onChange={(e) =>
-                  set(
-                    "phoneNumbers",
-                    value.phoneNumbers.map((x, j) => (j === i ? e.target.value : x)),
-                  )
-                }
-                placeholder="+20 100 000 0000"
-              />
-              {value.phoneNumbers.length > 1 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Remove phone number ${i + 1}`}
-                  onClick={() =>
-                    set(
-                      "phoneNumbers",
-                      value.phoneNumbers.filter((_, j) => j !== i),
-                    )
-                  }
+          {value.phoneNumbers.map((ph, i) => {
+            const { code, number } = splitPhone(ph, codeForCountry(value.country));
+            const setPhone = (next: string) =>
+              set(
+                "phoneNumbers",
+                value.phoneNumbers.map((x, j) => (j === i ? next : x)),
+              );
+            return (
+              <div key={i} className="flex gap-2">
+                <select
+                  aria-label={`Dialling code for phone number ${i + 1}`}
+                  value={code}
+                  onChange={(e) => setPhone(joinPhone(e.target.value, number))}
+                  className="h-11 w-36 shrink-0 rounded-xl border border-input bg-white px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
                 >
-                  <Trash2 />
-                </Button>
-              )}
-            </div>
-          ))}
+                  {DIAL_CODES.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      +{d.code} {d.label}
+                    </option>
+                  ))}
+                </select>
+                <Input
+                  aria-label={`Phone number ${i + 1}`}
+                  type="tel"
+                  inputMode="numeric"
+                  className="tnum"
+                  value={number}
+                  onChange={(e) => {
+                    // A pasted "+44…" sets the code too; a leading 0 is dropped.
+                    const raw = e.target.value;
+                    if (raw.trim().startsWith("+")) {
+                      const pasted = splitPhone(raw, code);
+                      setPhone(joinPhone(pasted.code, pasted.number));
+                    } else setPhone(joinPhone(code, localDigits(raw)));
+                  }}
+                  placeholder={code === "20" ? "1001234567" : "Phone number"}
+                />
+                {value.phoneNumbers.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`Remove phone number ${i + 1}`}
+                    onClick={() =>
+                      set(
+                        "phoneNumbers",
+                        value.phoneNumbers.filter((_, j) => j !== i),
+                      )
+                    }
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
+              </div>
+            );
+          })}
           <Button
             type="button"
             variant="ghost"

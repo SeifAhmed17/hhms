@@ -35,6 +35,7 @@ import { Modal } from "@/components/app/modal";
 import { useDebounced } from "@/hooks/use-debounced";
 import { fmtDateTime, fmtEGP, fmtPlainDate, cairoYmd } from "@/lib/format";
 import { handleApiError, isStatus } from "@/lib/api-errors";
+import { isValidPhone, PHONE_MESSAGE } from "@/lib/phone";
 import { toast } from "sonner";
 
 export function ReceptionPatientsPage() {
@@ -107,7 +108,7 @@ export function ReceptionPatientsPage() {
                   <tr key={p.id}>
                     <td className="px-5 py-4 font-medium">{p.fullName}</td>
                     <td className="mono-id px-5 py-4 text-muted-foreground">
-                      {p.nationalId || p.passportNumber}
+                      {p.nationalId || p.passportNumber || "Not listed"}
                     </td>
                     <td className="px-5 py-4">{p.phoneNumbers.join(", ")}</td>
                     <td className="px-5 py-4">{fmtPlainDate(p.dateOfBirth)}</td>
@@ -179,13 +180,14 @@ export function ReceptionPatientFormPage() {
     event.preventDefault();
     const fields = toPersonFields(form);
     const next: Record<string, string[]> = {};
+    if (fields.nationalId && !/^\d{14}$/.test(fields.nationalId))
+      next["nationalId"] = ["A national ID has exactly 14 digits."];
     if (!fields.firstName) next["firstName"] = ["First name is required."];
     if (!fields.lastName) next["lastName"] = ["Last name is required."];
-    if (!fields.nationalId && !fields.passportNumber)
-      next["nationalId"] = ["National ID or passport is required."];
     if (!fields.dateOfBirth) next["dateOfBirth"] = ["Date of birth is required."];
     if (!fields.phoneNumbers.length)
       next["phoneNumbers"] = ["At least one phone number is required."];
+    else if (!fields.phoneNumbers.every(isValidPhone)) next["phoneNumbers"] = [PHONE_MESSAGE];
     if (Object.keys(next).length) {
       setErrors(next);
       return;
@@ -223,7 +225,13 @@ export function ReceptionPatientFormPage() {
       </Link>
       <Panel className="max-w-3xl p-5 sm:p-7">
         <form onSubmit={submit} className="space-y-6">
-          <PersonFieldsEditor value={form} onChange={setForm} errors={errors} fixedLocations />
+          <PersonFieldsEditor
+            value={form}
+            onChange={setForm}
+            errors={errors}
+            identityOptional
+            fixedLocations
+          />
           {errors["rowVersion"] && <FieldError messages={errors["rowVersion"]} />}
           <div className="flex justify-end gap-3">
             <Button type="button" variant="outline" onClick={() => navigate("/reception/patients")}>
@@ -332,7 +340,7 @@ function PatientPicker({
     enabled: term.length > 0,
   });
   return (
-    <Panel className="max-w-2xl p-5">
+    <Panel className="p-5">
       <h2 className="mb-3 text-lg font-semibold">Find a patient</h2>
       <Input
         autoFocus
@@ -362,7 +370,9 @@ function PatientPicker({
               <span>
                 <b className="block">{p.fullName}</b>
                 <small className="text-muted-foreground">
-                  {p.phoneNumbers.join(", ")} · {p.nationalId || p.passportNumber}
+                  {[p.phoneNumbers.join(", "), p.nationalId || p.passportNumber]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </small>
               </span>
               <UserRound className="size-4 text-primary" />
@@ -473,6 +483,11 @@ export function ReceptionCheckinPage() {
       <PageHeader
         title="Check-in"
         description="View today's appointments, check patients in, record payments and cancel bookings."
+        actions={
+          <Link to="/reception/patients/new">
+            <Button>Register walk-in</Button>
+          </Link>
+        }
       />
       <Panel className="mb-5 grid gap-3 p-4 sm:grid-cols-3">
         <label className="text-sm">

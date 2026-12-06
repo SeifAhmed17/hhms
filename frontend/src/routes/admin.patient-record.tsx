@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bloodTypeLabel, fmtDateTime } from "@/lib/format";
 import { handleApiError, isStatus } from "@/lib/api-errors";
+import { isValidPhone, PHONE_MESSAGE } from "@/lib/phone";
 import { toast } from "sonner";
 
 export default function AdminPatientRecordPage() {
@@ -94,13 +95,14 @@ export default function AdminPatientRecordPage() {
 
     const fields = toPersonFields(form);
     const nextErrors: Record<string, string[]> = {};
+    if (fields.nationalId && !/^\d{14}$/.test(fields.nationalId))
+      nextErrors["nationalId"] = ["A national ID has exactly 14 digits."];
     if (!fields.firstName) nextErrors["firstName"] = ["First name is required."];
     if (!fields.lastName) nextErrors["lastName"] = ["Last name is required."];
-    if (!fields.nationalId && !fields.passportNumber)
-      nextErrors["nationalId"] = ["National ID or passport is required."];
     if (!fields.dateOfBirth) nextErrors["dateOfBirth"] = ["Date of birth is required."];
     if (!fields.phoneNumbers.length)
       nextErrors["phoneNumbers"] = ["At least one phone number is required."];
+    else if (!fields.phoneNumbers.every(isValidPhone)) nextErrors["phoneNumbers"] = [PHONE_MESSAGE];
 
     const normalizedEmail = email.trim();
     if (patient.account && !normalizedEmail) nextErrors["email"] = ["Login email is required."];
@@ -190,6 +192,7 @@ export default function AdminPatientRecordPage() {
                   value={form}
                   onChange={setForm}
                   errors={errors}
+                  identityOptional
                   fixedLocations
                 />
                 {patient.account ? (

@@ -48,7 +48,8 @@ The personal details of **every human in the system**: doctors, patients, recept
 | `Governorate` | `EnGovernorate` | ❌ | Egyptian governorate of residence. Empty for patients who live outside Egypt. | `RedSea` |
 
 **Rules**
-- Every person must have **at least one** of `NationalId` or `PassportNumber`.
+- Staff and patients who sign up must have **at least one** of `NationalId` or `PassportNumber`. A patient registered at reception may have neither, for example a child or a one-time visit.
+- `NationalId` is exactly 14 digits.
 - A person can have several phone numbers, so phones live in their own table.
 
 **Relationships:** has many `ClsPhoneNumber` · can be one `ClsDoctor`, `ClsPatient`, `ClsReceptionist` or `ClsPharmacist`.
@@ -60,7 +61,7 @@ A phone number that belongs to a person. A person can have more than one (mobile
 | Attribute | Type | Required | Description | Example |
 |---|---|---|---|---|
 | `Id` | `Guid` | ✅ | Primary key. | `3f2a9c1e-…` |
-| `Number` | `string` | ✅ | The phone number. Stored as text to keep the leading `0` or `+`. | `01001234567` |
+| `Number` | `string` | ✅ | The phone number with its country code, in one format: `+`, the code, then the number without its leading `0`. Stored as text to keep the `+`. | `+201001234567` |
 | `PersonId` | `Guid` | ✅ | The person this number belongs to → `ClsPerson.Id`. | `3f2a9c1e-…` |
 
 ### ClsApplicationUser
