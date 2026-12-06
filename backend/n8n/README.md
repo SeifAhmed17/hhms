@@ -122,6 +122,8 @@ The backend needs the n8n webhook URL in its configuration:
 
 Use the **Test URL** (`/webhook-test/hhms-booking`) while testing in the editor, and the **Production URL** (`/webhook/hhms-booking`) after the workflow is activated.
 
+For the hosted site (hhms.runasp.net), put the Production URL in `deploy/api-settings.json` as `"N8nWebhookUrl"`. `deploy/deploy-api.ps1` passes it to the server; without it the site sends no booking messages, and the script warns about it.
+
 ## Import and setup
 
 1. In n8n, click **Add workflow**, then the menu, then **Import from file**, and import each `.json` file in this folder.
