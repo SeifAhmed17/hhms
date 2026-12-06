@@ -55,7 +55,7 @@ namespace HHMS.Api.Services
 
             var person = new ClsPerson();
             CopyPersonFields(person, req, nationalId, passport);
-            foreach (var number in req.PhoneNumbers.Select(n => n.Trim()).Distinct())
+            foreach (var number in PhoneFormatter.Normalize(req.PhoneNumbers))
                 person.PhoneNumbers.Add(new ClsPhoneNumber { Number = number });
 
             var salary = req.Salary!.Value;
@@ -122,7 +122,7 @@ namespace HHMS.Api.Services
 
             staff.Salary = req.Salary!.Value;
             CopyPersonFields(staff.Person, req, nationalId, passport);
-            await _uow.Persons.ReplacePhoneNumbersAsync(staff.Person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(staff.Person, PhoneFormatter.Normalize(req.PhoneNumbers));
 
             // UserManager saves at once, so the email change and the rest are kept together in one transaction.
             await using var transaction = await _uow.BeginTransactionAsync();

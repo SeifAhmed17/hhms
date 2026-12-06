@@ -167,11 +167,12 @@
 
 /* An empty list that ends a page fills the space down to the footer. */
 @layer components {
-  main:has(> :last-child > [data-empty]) {
+  main:has(> * > [data-empty]) {
     display: flex;
     flex-direction: column;
   }
-  main > :last-child:has(> [data-empty]) {
+  /* Closed dialogs may come after it. */
+  main > :has(> [data-empty]):not(:has(~ :not(dialog))) {
     flex: 1;
     display: flex;
     flex-direction: column;

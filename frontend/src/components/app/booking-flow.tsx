@@ -106,7 +106,7 @@ export function BookingFlow({
   };
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <ol className="mb-6 flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Booking progress">
         {steps.map((s, i) => (
           <li
@@ -147,7 +147,7 @@ export function BookingFlow({
         <section>
           <h2 className="mb-3 text-lg">Choose a department</h2>
           {deps.isLoading ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-20" />
               ))}
@@ -155,7 +155,7 @@ export function BookingFlow({
           ) : deps.isError ? (
             <LoadError what="Departments" onRetry={() => deps.refetch()} />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {deps.data?.map((d) => (
                 <button
                   key={d.id}
@@ -271,7 +271,7 @@ export function BookingFlow({
             <span className="text-sm text-muted-foreground">{fmtPlainDate(date)} · Cairo time</span>
           </div>
           {avail.isLoading ? (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8">
               {Array.from({ length: 12 }).map((_, i) => (
                 <Skeleton key={i} className="h-10" />
               ))}
@@ -285,7 +285,7 @@ export function BookingFlow({
           ) : (
             <>
               <div
-                className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+                className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8"
                 role="radiogroup"
                 aria-label="Time slots"
               >

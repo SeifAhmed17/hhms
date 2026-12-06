@@ -37,8 +37,8 @@ namespace HHMS.Api.Services
                 Country = req.Country!.Value,
                 Governorate = req.Governorate,
             };
-            foreach (var number in req.PhoneNumbers)
-                person.PhoneNumbers.Add(new ClsPhoneNumber { Number = number.Trim() });
+            foreach (var number in PhoneFormatter.Normalize(req.PhoneNumbers))
+                person.PhoneNumbers.Add(new ClsPhoneNumber { Number = number });
 
             var patient = new ClsPatient { Person = person };
             await _uow.Persons.AddAsync(person);
@@ -143,7 +143,7 @@ namespace HHMS.Api.Services
             person.DateOfBirth = req.DateOfBirth!.Value;
             person.Country = req.Country!.Value;
             person.Governorate = req.Governorate;
-            await _uow.Persons.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(person, PhoneFormatter.Normalize(req.PhoneNumbers));
             _uow.Patients.MarkChanged(patient);
 
             await SaveAsync();
@@ -208,7 +208,7 @@ namespace HHMS.Api.Services
             person.DateOfBirth = req.DateOfBirth!.Value;
             person.Country = req.Country!.Value;
             person.Governorate = req.Governorate;
-            await _uow.Persons.ReplacePhoneNumbersAsync(person, req.PhoneNumbers.Select(n => n.Trim()));
+            await _uow.Persons.ReplacePhoneNumbersAsync(person, PhoneFormatter.Normalize(req.PhoneNumbers));
             _uow.Patients.MarkChanged(patient);
         }
 

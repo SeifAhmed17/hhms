@@ -57,6 +57,8 @@ namespace HHMS.Api.DTOs
 
     public record AdminUpdatePatientRequest : PersonFieldsDto
     {
+        protected override bool IdentityRequired => false;
+
         [EmailAddress, StringLength(256)]
         public string? Email { get; init; }
 

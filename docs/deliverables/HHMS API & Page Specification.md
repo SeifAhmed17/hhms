@@ -10,6 +10,9 @@ This document lists every page of the HHMS web app, what each page does, what in
 - The test server moved to `https://hhms.runasp.net`. The web app and the API share this one address, so the app needs no CORS setup.
 - Prescription items add `dispensedMedicineId`, `dispensedMedicineName` and `dispensedQuantity`: what the pharmacy gave.
 - The dispense page lets the pharmacist give less, pick a substitute, or mark an item as not available. The doctor's and the patient's prescription views show what was given.
+- Phone numbers are saved in one format, `+<country code><number>`, for example `+201001234567`. The forms have a country code list next to each number, and a leading `0` typed before an Egyptian number is dropped. Numbers already saved were converted.
+- `nationalId` must be exactly 14 digits.
+- A patient registered or edited at reception (or by the admin) may have no national ID or passport, for example a child or a one-time visit. Sign-up and staff accounts still need one.
 
 ## Changes in 1.3
 
@@ -45,7 +48,7 @@ This document lists every page of the HHMS web app, what each page does, what in
 | Lists | Paged with `?page=1&pageSize=20` (`pageSize` up to 100), returned as `{ items, page, pageSize, totalCount }`. |
 | Errors | ASP.NET `ProblemDetails` JSON with `title` and `detail`. `400` validation (with an `errors` map per field), `401` not logged in, wrong login or deactivated account, `403` wrong role or not your record, `404` not found, `409` conflict (slot taken, stale `rowVersion`, duplicate), `422` business rule broken. Some errors carry an extra field, named in the endpoint's row. |
 | Concurrent edits | Records with `RowVersion` return `rowVersion` (base64 string). The client sends it back unchanged on every update. A stale value gets `409`; the UI reloads the record and tells the user someone else changed it. A patient has one `rowVersion` for contact details and medical background together, so a change to either makes the other's copy stale. |
-| Person fields | Shared block used in many bodies: `firstName, lastName, nationalId, passportNumber, gender, dateOfBirth, country, governorate?, phoneNumbers[]`. Either `nationalId` or `passportNumber` is required (tourists use passport). At least one phone. `dateOfBirth` can't be in the future. |
+| Person fields | Shared block used in many bodies: `firstName, lastName, nationalId, passportNumber, gender, dateOfBirth, country, governorate?, phoneNumbers[]`. Either `nationalId` or `passportNumber` is required (tourists use passport), except on the patient bodies of `POST /patients`, `PUT /patients/{id}` and `PUT /admin/patients/{id}`, where both may be left out. `nationalId` is exactly 14 digits. At least one phone. Phones are saved as `+<country code><number>`: an Egyptian number has 10 digits after `+20` (9 for a landline), and other numbers have 7 to 15 digits in all. A local Egyptian number such as `01001234567` is accepted and saved as `+201001234567`. `dateOfBirth` can't be in the future. |
 | Passwords | At least 8 characters, with an uppercase letter, a lowercase letter and a digit. Breaking the rule gets `400` on the password field. |
 | Medical data | Never included in any response to a Receptionist. |
 
@@ -119,7 +122,7 @@ Logout is client-side (delete the token). The token is a single JWT that lasts 8
 | Page | Who | What it does | Info it needs |
 | --- | --- | --- | --- |
 | My profile `/portal/profile` | Patient | View and edit own personal details | Editable: name, gender, date of birth, country, governorate, phones. National ID/passport shown read-only; changing it goes through reception. Medical background lives on the history page, not here. |
-| Register walk-in `/reception/patients/new` | Receptionist | Creates a patient record for someone at the desk. No login account is made; if the patient later signs up online with the same national ID or passport, the account joins this record. | Person fields. If the ID already belongs to a patient, shows that patient and offers to open it. On save, offers "Book appointment". |
+| Register walk-in `/reception/patients/new` | Receptionist | Creates a patient record for someone at the desk. No login account is made; if the patient later signs up online with the same national ID or passport, the account joins this record. The ID is optional (a child, a one-time visit); a record without one can't be joined by a later sign-up. | Person fields. If the ID already belongs to a patient, shows that patient and offers to open it. On save, offers "Book appointment". |
 | Patient search `/reception/patients` | Receptionist | Search box (name, phone, national ID or passport) with a results table | Shows name, ID/passport, phones, date of birth. No medical data. Row actions: view/edit contact details, book appointment. |
 | Patient contact detail `/reception/patients/[id]` | Receptionist | View and edit contact details | Person fields |
 
@@ -130,7 +133,7 @@ Logout is client-side (delete the token). The token is a single JWT that lasts 8
 | `GET /patients/me` | Patient | none | Person fields + `email, id, rowVersion`. No medical data. |
 | `PUT /patients/me` | Patient | `firstName, lastName, gender, dateOfBirth, country, governorate, phoneNumbers, rowVersion` | `200` with the profile. National ID and passport can't be changed here. `409` if stale. |
 | `POST /patients` | Receptionist | Person fields | `201` with the contact-only record. Creates Person and Patient, with no account. `409` if the national ID or passport is already registered; the error body includes `patientId` (the existing patient, or null if the ID belongs to a staff member). |
-| `GET /patients?search=&page=&pageSize=` | Receptionist, Admin | query only | Paged contact-only list, sorted by name. `search` matches name, national ID, passport or phone. |
+| `GET /patients?search=&page=&pageSize=` | Receptionist, Admin | query only | Paged contact-only list, sorted by name. `search` matches name, national ID, passport or phone. A phone search works with or without the leading `0` or `+20`. |
 | `GET /patients/{id}` | Receptionist, Admin | none | Contact-only record |
 | `PUT /patients/{id}` | Receptionist | Person fields + `rowVersion` | `200` with the contact-only record. `409` if stale, or if the ID belongs to someone else (with `patientId`). |
 

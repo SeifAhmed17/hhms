@@ -194,12 +194,14 @@ namespace HHMS.Api.Data.Repositories
 
             var term = search.Trim();
             var compact = term.Replace(" ", "");
+            // Numbers are saved as +201001234567, so "01001234567" is searched without its 0.
+            var phone = compact.TrimStart('+', '0');
             return query.Where(p =>
                 (p.Person.FirstName + " " + p.Person.LastName).Contains(term)
                 || (byEmail && p.User != null && p.User.Email!.Contains(term))
                 || (p.Person.NationalId != null && p.Person.NationalId.Contains(compact))
                 || (p.Person.PassportNumber != null && p.Person.PassportNumber.Contains(compact))
-                || p.Person.PhoneNumbers.Any(n => n.Number.Replace(" ", "").Contains(compact)));
+                || (phone != "" && p.Person.PhoneNumbers.Any(n => n.Number.Contains(phone))));
         }
 
         private static IQueryable<ClsPatient> ByName(IQueryable<ClsPatient> query) =>

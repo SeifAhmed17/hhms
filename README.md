@@ -141,7 +141,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 
 **Key design decisions**
 
-- **One `Person` table** holds personal details for everyone, and each role (doctor, patient, receptionist, pharmacist) links to it. `NationalId` or `PassportNumber` identifies a person, since many of our patients in Hurghada are tourists.
+- **One `Person` table** holds personal details for everyone, and each role (doctor, patient, receptionist, pharmacist) links to it. `NationalId` or `PassportNumber` identifies a person, since many of our patients in Hurghada are tourists. A patient registered at reception may have neither, for example a child or a one-time visit.
 - **Walk-in patients** have no login, so `Patient.UserId` is optional.
 - **Medical history** has two parts: the patient's background (allergies, chronic diseases, blood type, past surgeries, family history) on `Patient`, and each visit's complaint, diagnosis and notes on its `Appointment`.
 - **Doctor schedules** are stored as one row per working day, so each doctor can have different hours on different days.
@@ -468,3 +468,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Short stock: partial dispensing and substitutes, with what was given saved on each prescription item (database, API, pharmacy, doctor and patient screens, documents) | Seif Ahmed | Dec 7, 2026 |
 | Hosting: the web app and the API at one address on MonsterASP (hhms.runasp.net), with a one-step deploy script | Seif Ahmed | Dec 7, 2026 |
 | Interface fixes: medicine names on a new prescription, 10 rows per page in every list table, the footer at the bottom of short pages, the user menu closing on an outside click, aligned admin filters | Seif Ahmed | Dec 7, 2026 |
+| Phone numbers in one format with a country code list, 14-digit national IDs, the ID optional for walk-in patients, wider booking steps and the app icon | Seif Ahmed | Dec 7, 2026 |
