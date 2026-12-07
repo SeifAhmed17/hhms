@@ -304,7 +304,7 @@ export default function PharmacyStockPage() {
               />
               <FieldError messages={errors["quantity"]} />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <Label htmlFor="medicineThreshold">
                 Low-stock threshold <span className="text-destructive">*</span>
               </Label>

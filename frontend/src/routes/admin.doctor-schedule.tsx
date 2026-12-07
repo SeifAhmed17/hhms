@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarClock, Clock3 } from "lucide-react";
+import { ArrowLeft, CalendarClock } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { doctors, staff, type AppointmentSummary, type DayOfWeek, type ScheduleDay } from "@/api";
 import { EmptyState, PageHeader, Panel, SkeletonRows, SubmitButton } from "@/components/app/common";
 import { Button } from "@/components/ui/button";
+import { TimeInput } from "@/components/ui/time-input";
 import { handleApiError, isStatus } from "@/lib/api-errors";
 import { fmtPlainDate, fmtTime } from "@/lib/format";
 import { toast } from "sonner";
@@ -193,41 +194,34 @@ export default function AdminDoctorSchedulePage() {
                   </label>
                   {row.enabled ? (
                     <>
-                      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Clock3 className="size-4 shrink-0" aria-hidden />
-                        <span className="sr-only">{row.dayOfWeek} starts at</span>
-                        <input
-                          type="time"
-                          value={row.startTime}
-                          onChange={(event) =>
-                            setRows((current) =>
-                              current.map((item) =>
-                                item.dayOfWeek === row.dayOfWeek
-                                  ? { ...item, startTime: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                          className="h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-slate-900 shadow-sm"
-                        />
-                      </label>
-                      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <span className="sr-only">{row.dayOfWeek} ends at</span>
-                        <input
-                          type="time"
-                          value={row.endTime}
-                          onChange={(event) =>
-                            setRows((current) =>
-                              current.map((item) =>
-                                item.dayOfWeek === row.dayOfWeek
-                                  ? { ...item, endTime: event.target.value }
-                                  : item,
-                              ),
-                            )
-                          }
-                          className="h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-slate-900 shadow-sm"
-                        />
-                      </label>
+                      <TimeInput
+                        aria-label={`${row.dayOfWeek} starts at`}
+                        value={row.startTime}
+                        onChange={(event) =>
+                          setRows((current) =>
+                            current.map((item) =>
+                              item.dayOfWeek === row.dayOfWeek
+                                ? { ...item, startTime: event.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        inputClassName="h-10 px-3"
+                      />
+                      <TimeInput
+                        aria-label={`${row.dayOfWeek} ends at`}
+                        value={row.endTime}
+                        onChange={(event) =>
+                          setRows((current) =>
+                            current.map((item) =>
+                              item.dayOfWeek === row.dayOfWeek
+                                ? { ...item, endTime: event.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        inputClassName="h-10 px-3"
+                      />
                     </>
                   ) : (
                     <p className="text-sm text-muted-foreground sm:col-span-2">Not working</p>
