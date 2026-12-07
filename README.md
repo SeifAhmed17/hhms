@@ -137,7 +137,7 @@ erDiagram
     Receptionist ||--o{ Receipt : issues
 ```
 
-Every table and column is explained in detail in [docs/database-models.md](docs/database-models.md).
+Every table and column is explained in detail in [docs/deliverables/database-models.md](docs/deliverables/database-models.md).
 
 **Key design decisions**
 
@@ -148,7 +148,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 - **One visit at a time:** a patient can't book two appointments that overlap, even with different doctors.
 - **Concurrent updates:** `Patient`, `Appointment`, `Prescription` and `Medicine` have a `RowVersion` column. If two users edit the same record at the same time, the second save is rejected instead of silently overwriting the first.
 - **Billing:** each department has a consultation fee. The amount is copied into the `Receipt` at payment time, so old receipts stay correct if the fee changes.
-- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by what is actually given. When stock falls below `LowStockThreshold`, the pharmacist is alerted. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
+- **Pharmacy stock:** dispensing a prescription lowers `Medicine.Quantity` by what is actually given. A medicine below `LowStockThreshold` is marked on the stock page, and n8n emails the pharmacy the list of low medicines every morning at 08:00. Expiry dates are not tracked: the pharmacist removes expired boxes by hand and corrects the quantity, so `Quantity` is always the usable stock.
 - **Short stock:** when a medicine is short, the pharmacist gives what is in stock, a substitute, or nothing for that item. Each item records what was given (`DispensedMedicineId`, `DispensedQuantity`), the prescription is closed as dispensed, and the patient buys the rest from another pharmacy. HHMS does not follow up on the missing part.
 
 ## How We Work
@@ -171,7 +171,7 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 | Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/HHMS%20-%20User%20Manual.pdf) · [Word](docs/HHMS%20-%20User%20Manual.docx) · System testing: [PDF](docs/HHMS%20-%20System%20Testing.pdf) · [Word](docs/HHMS%20-%20System%20Testing.docx) |
 | Demonstration and presentation | December 7, 2026 | To come |
 
-The source file of every diagram (draw.io) is in [docs/diagrams](docs/diagrams).
+The main diagrams (context, use cases, appointment states, development process, activity, class and ERD) are in [docs/diagrams](docs/diagrams), each as a picture and a draw.io source. The diagram of each use case is in [docs/deliverables/diagrams](docs/deliverables/diagrams).
 
 ## Timeline
 
@@ -479,3 +479,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Full test run (all 54 API endpoints and system tests T1–T11) and its fixes: status badges at reception check-in, /doctor and /pharmacy open their first page, refused requests are not retried; the spec allows a substitute in any amount its stock allows | Seif Ahmed | Dec 7, 2026 |
 | User manual rebuilt on the user manual template: a short guide (7 pages) with a Team Zanussi cover, new screenshots and support contacts | Seif Ahmed | Dec 7, 2026 |
 | System testing document: 12 tests through the web app, each with its screenshot, including the daily low-stock email; the user manual with more detail; the user manual, system requirements and system testing in the docs folder | Seif Ahmed | Dec 7, 2026 |
+| System requirements and system design match the live system: WhatsApp messages, the daily low-stock email, the feedback request (AUT-06), the public website and the reused parts; docs folder holds only the three main documents and the main diagrams, with older files in docs/deliverables | Seif Ahmed | Dec 7, 2026 |

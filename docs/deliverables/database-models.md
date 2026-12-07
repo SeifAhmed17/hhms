@@ -237,7 +237,7 @@ A medicine the pharmacy stocks, with its current stock level.
 | `Name` | `string` | ✅ | Medicine name. Must be unique. | `Panadol Extra` |
 | `Price` | `decimal` | ✅ | Price per unit. | `45.00` |
 | `Quantity` | `int` | ✅ | Units in stock right now. Goes down on every dispense, up on every restock. Never below 0. | `120` |
-| `LowStockThreshold` | `int` | ✅ | When `Quantity` falls below this number, the pharmacist gets a low-stock alert (sent by n8n). | `20` |
+| `LowStockThreshold` | `int` | ✅ | When `Quantity` is below this number, the medicine is low: the stock page marks it, and n8n's daily 08:00 email to the pharmacy lists it. | `20` |
 | `RowVersion` | `byte[]` | ✅ | Concurrency token. Two pharmacists dispensing the last units at the same time can't push stock below zero. | *(automatic)* |
 
 **Relationships:** prescribed in many `ClsPrescriptionItem`s · given in many `ClsPrescriptionItem`s (as prescribed or as a substitute).
@@ -291,4 +291,4 @@ All enums live in `Data/Models/Enums.cs` and start at `1`, so `0` always means "
 | 5. Visit | Doctor | `ClsAppointment.Complaint`, `Diagnosis`, `Notes` filled in · `AppointmentStatus` → `Completed` · may update `ClsPatient` background (e.g. a new allergy) |
 | 6. Prescribe | Doctor | New `ClsPrescription` (`Status = Pending`) + one `ClsPrescriptionItem` per medicine |
 | 7. Dispense | Pharmacist | `ClsPrescription.Status` → `Dispensed`, `DispensedAt` and `PharmacistId` set · each item's `DispensedMedicineId` and `DispensedQuantity` set (in full, in part, a substitute, or nothing) · that medicine's `ClsMedicine.Quantity` reduced by `DispensedQuantity` |
-| 8. Low stock | System (n8n) | If `ClsMedicine.Quantity` < `LowStockThreshold`, the pharmacist is alerted |
+| 8. Low stock | System (n8n) | Every day at 08:00, n8n reads `ClsMedicine` and emails the pharmacy every medicine whose `Quantity` < `LowStockThreshold` |
