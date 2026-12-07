@@ -171,7 +171,7 @@ Every table and column is explained in detail in [docs/deliverables/database-mod
 | Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/HHMS%20-%20User%20Manual.pdf) · [Word](docs/HHMS%20-%20User%20Manual.docx) · System testing: [PDF](docs/HHMS%20-%20System%20Testing.pdf) · [Word](docs/HHMS%20-%20System%20Testing.docx) |
 | Demonstration and presentation | December 7, 2026 | To come |
 
-The main diagrams (context, use cases, appointment states, development process, activity, class and ERD) are in [docs/diagrams](docs/diagrams), each as a picture and a draw.io source. The diagram of each use case is in [docs/deliverables/diagrams](docs/deliverables/diagrams).
+The main diagrams (context, use cases, appointment states, development process, activity, class, ERD and the three requirement dependency diagrams) are in [docs/diagrams](docs/diagrams), each as a picture and a draw.io source. The diagram of each use case is in [docs/deliverables/diagrams](docs/deliverables/diagrams).
 
 ## Timeline
 
@@ -480,3 +480,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | User manual rebuilt on the user manual template: a short guide (7 pages) with a Team Zanussi cover, new screenshots and support contacts | Seif Ahmed | Dec 7, 2026 |
 | System testing document: 12 tests through the web app, each with its screenshot, including the daily low-stock email; the user manual with more detail; the user manual, system requirements and system testing in the docs folder | Seif Ahmed | Dec 7, 2026 |
 | System requirements and system design match the live system: WhatsApp messages, the daily low-stock email, the feedback request (AUT-06), the public website and the reused parts; docs folder holds only the three main documents and the main diagrams, with older files in docs/deliverables | Seif Ahmed | Dec 7, 2026 |
+| System requirements version 2.0 on the IEEE 830 template: use cases, requirement tracing, three dependency diagrams, the deleted requirements and the original requirements with line numbers | Seif Ahmed | Dec 7, 2026 |
