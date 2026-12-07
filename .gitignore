@@ -4,3 +4,6 @@ HANDOFF.md
 .copilot-assistant/
 deploy/api-settings.json
 *.[pP]ublish[sS]ettings
+
+# draw.io backup files
+*.bkp
