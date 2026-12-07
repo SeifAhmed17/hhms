@@ -2,7 +2,7 @@
 
 A web application covering the patient journey: registration, appointment booking, diagnosis and medical history, prescriptions, pharmacy dispensing, and billing. It acts as a secure electronic medical record (EMR) for hospital staff, and it gives patients a portal to manage their own appointments and view their records.
 
-**Live demo:** [hhms.runasp.net](https://hhms.runasp.net) · API reference at [hhms.runasp.net/swagger](https://hhms.runasp.net/swagger) · sample accounts in the User Manual, section 4.3.
+**Live demo:** [hhms.runasp.net](https://hhms.runasp.net) · API reference at [hhms.runasp.net/swagger](https://hhms.runasp.net/swagger) · sample accounts in the User Manual, section 4.
 
 ## Objectives
 
@@ -451,7 +451,7 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Prescription creation date (`CreatedAt`) with its migration; updated a vulnerable security package | Seif Ahmed | Nov 27, 2026 |
 | System requirements document | Whole team | Nov 30, 2026 |
 | System design document | Whole team | Dec 2, 2026 |
-| User manual: installation, each role's features, a full visit walkthrough and system tests, with screenshots | Whole team | Dec 7, 2026 |
+| User manual: installation, getting started and each role's main tasks, with screenshots | Whole team | Dec 7, 2026 |
 | Accounts and login with JWT (sign-up, login, password change); repository, service and error-handling layers | Seif Ahmed | Oct 11, 2026 |
 | Demo data loaded on first start: departments, staff accounts, doctors' working hours, medicines and a demo patient | Seif Ahmed | Nov 29, 2026 |
 | Staff management for the admin: list, open, create, edit, deactivate and reactivate staff accounts, and reset their passwords | Seif Ahmed | Oct 18, 2026 |
@@ -477,3 +477,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Date fields open a calendar in the site's style; password fields have a show/hide button; receipts and prescriptions print whole at the top of the page | Seif Ahmed | Dec 7, 2026 |
 | Time fields open an hour and minute picker in the site's style; scrollbars hidden in small lists; the hand cursor on every button; the low-stock threshold spans the medicine form | Seif Ahmed | Dec 7, 2026 |
 | Full test run (all 54 API endpoints and system tests T1–T11) and its fixes: status badges at reception check-in, /doctor and /pharmacy open their first page, refused requests are not retried; the spec allows a substitute in any amount its stock allows | Seif Ahmed | Dec 7, 2026 |
+| User manual rebuilt on the user manual template: a short guide (7 pages) with a Team Zanussi cover, new screenshots and support contacts | Seif Ahmed | Dec 7, 2026 |
