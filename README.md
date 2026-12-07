@@ -41,7 +41,7 @@ The system has five user roles. Each role only sees what it needs.
 
 **Modules:** Patient registration & medical history · Doctor & department management · Appointment scheduling & cancellation · Prescriptions & medication records · Pharmacy inventory · Billing (appointment fees)
 
-**Automations (n8n):** Appointment reminders · Booking and cancellation confirmations · Low-stock alerts to the pharmacist
+**Automations (n8n):** WhatsApp messages when an appointment is booked or cancelled · A daily low-stock email to the pharmacy · A WhatsApp request to rate each visit, with negative feedback emailed to the admin
 
 ## Tech Stack
 
@@ -67,8 +67,7 @@ Everything lives in this one repository.
 hhms/
 ├── backend/      ASP.NET Core Web API
 ├── frontend/     React web app (Vite + React Router)
-├── n8n/          exported n8n workflows (.json)
-├── docs/         diagrams, database schema, reports
+├── docs/         main documents, diagrams and earlier deliverables
 └── README.md
 ```
 
@@ -88,7 +87,6 @@ backend/HHMS.Api/
 │   ├── Configurations/   database rules for each entity (keys, lengths, relationships)
 │   └── Migrations/       database schema history
 ├── Middleware/   request pipeline steps (e.g. turning errors into a standard JSON answer)
-├── Filters/      checks that run around controller actions (e.g. validation)
 └── Program.cs
 ```
 
@@ -113,29 +111,7 @@ Our SQL Server database has 14 main tables, plus the standard ASP.NET Core Ident
 | Pharmacy | **Medicine** | Id, Name, Price, Quantity, LowStockThreshold, RowVersion |
 | Billing | **Receipt** | Id, AppointmentId, PaymentMethod, Amount, PaidAt, ReceptionistId |
 
-```mermaid
-erDiagram
-    Person ||--o{ PhoneNumber : has
-    Person ||--o| Doctor : is
-    Person ||--o| Patient : is
-    Person ||--o| Receptionist : is
-    Person ||--o| Pharmacist : is
-    ApplicationUser ||--o| Doctor : "logs in as"
-    ApplicationUser |o--o| Patient : "logs in as"
-    ApplicationUser ||--o| Receptionist : "logs in as"
-    ApplicationUser ||--o| Pharmacist : "logs in as"
-    Department ||--o{ Doctor : employs
-    Doctor ||--o{ DoctorSchedule : "works on"
-    Doctor ||--o{ Appointment : sees
-    Patient ||--o{ Appointment : books
-    Appointment ||--o| Prescription : produces
-    Appointment ||--o| Receipt : "is paid by"
-    Prescription ||--|{ PrescriptionItem : contains
-    Medicine ||--o{ PrescriptionItem : "is prescribed in"
-    Medicine ||--o{ PrescriptionItem : "is given as"
-    Pharmacist ||--o{ Prescription : dispenses
-    Receptionist ||--o{ Receipt : issues
-```
+![ERD](docs/diagrams/ERD.png)
 
 Every table and column is explained in detail in [docs/deliverables/database-models.md](docs/deliverables/database-models.md).
 
@@ -164,14 +140,14 @@ Every table and column is explained in detail in [docs/deliverables/database-mod
 
 | Deliverable | Due | Document |
 |---|---|---|
-| Project proposal | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Proposal.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Proposal.docx) |
-| Project management plan | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.docx) |
-| System requirements | November 30, 2026 | [PDF](docs/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/HHMS%20-%20System%20Requirements.docx) |
-| System design | December 6, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
-| Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/HHMS%20-%20User%20Manual.pdf) · [Word](docs/HHMS%20-%20User%20Manual.docx) · System testing: [PDF](docs/HHMS%20-%20System%20Testing.pdf) · [Word](docs/HHMS%20-%20System%20Testing.docx) |
+| Project proposal | October 11, 2026 | [PDF](docs/deliverables/Proposal.pdf) · [Word](docs/deliverables/Proposal.docx) |
+| Project management plan | October 11, 2026 | [PDF](docs/deliverables/Project%20Plan.pdf) · [Word](docs/deliverables/Project%20Plan.docx) |
+| System requirements | November 30, 2026 | [PDF](docs/SRS.pdf) · [Word](docs/SRS.docx) |
+| System design | December 6, 2026 | [PDF](docs/deliverables/System%20Design.pdf) · [Word](docs/deliverables/System%20Design.docx) |
+| Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/User%20Manual.pdf) · [Word](docs/User%20Manual.docx) · System testing: [PDF](docs/System%20Testing.pdf) · [Word](docs/System%20Testing.docx) |
 | Demonstration and presentation | December 7, 2026 | To come |
 
-The main diagrams (context, use cases, appointment states, development process, activity, class, ERD and the three requirement dependency diagrams) are in [docs/diagrams](docs/diagrams), each as a picture and a draw.io source. The diagram of each use case is in [docs/deliverables/diagrams](docs/deliverables/diagrams).
+The main diagrams are in [docs/diagrams](docs/diagrams), each as a picture and a draw.io source: the context model, four use case diagrams (one each for the patient, receptionist, doctor and pharmacist), an activity model of a patient's visit from booking to medicine, a sequence diagram for booking an appointment, and the ERD with every table and column. The page-by-page API specification is in [docs/deliverables/API Spec.md](docs/deliverables/API%20Spec.md).
 
 ## Timeline
 
@@ -481,3 +457,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | System testing document: 12 tests through the web app, each with its screenshot, including the daily low-stock email; the user manual with more detail; the user manual, system requirements and system testing in the docs folder | Seif Ahmed | Dec 7, 2026 |
 | System requirements and system design match the live system: WhatsApp messages, the daily low-stock email, the feedback request (AUT-06), the public website and the reused parts; docs folder holds only the three main documents and the main diagrams, with older files in docs/deliverables | Seif Ahmed | Dec 7, 2026 |
 | System requirements version 2.0 on the IEEE 830 template: use cases, requirement tracing, three dependency diagrams, the deleted requirements and the original requirements with line numbers | Seif Ahmed | Dec 7, 2026 |
+| Main diagrams redrawn: context model, a use case diagram for each of the patient, receptionist, doctor and pharmacist, an activity model of a patient's visit, a sequence diagram for booking and a detailed ERD; short file names for the documents and diagrams; README updated and unused files removed | Seif Ahmed | Dec 7, 2026 |
