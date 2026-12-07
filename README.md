@@ -476,3 +476,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Dropdowns: the arrow sits inside the field, the open list uses the site's colours, and filters keep a fixed width | Seif Ahmed | Dec 7, 2026 |
 | Date fields open a calendar in the site's style; password fields have a show/hide button; receipts and prescriptions print whole at the top of the page | Seif Ahmed | Dec 7, 2026 |
 | Time fields open an hour and minute picker in the site's style; scrollbars hidden in small lists; the hand cursor on every button; the low-stock threshold spans the medicine form | Seif Ahmed | Dec 7, 2026 |
+| Full test run (all 54 API endpoints and system tests T1–T11) and its fixes: status badges at reception check-in, /doctor and /pharmacy open their first page, refused requests are not retried; the spec allows a substitute in any amount its stock allows | Seif Ahmed | Dec 7, 2026 |

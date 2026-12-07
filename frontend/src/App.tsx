@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { TbReload } from "react-icons/tb";
+import { ApiError } from "@/api";
 import { AuthProvider } from "@/lib/auth";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
@@ -40,7 +41,15 @@ import IndexPage from "@/routes/index";
 import LoginPage from "@/routes/login";
 import SignupPage from "@/routes/signup";
 
-const queryClient = new QueryClient();
+// Retry only network and server errors: a refused or missing record (4xx) won't change on retry.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failures, error) =>
+        !(error instanceof ApiError && error.status < 500) && failures < 3,
+    },
+  },
+});
 
 const routeMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -159,6 +168,7 @@ export default function App() {
                 <Route path="receipts" element={<ReceiptsPage />} />
               </Route>
               <Route path="/doctor" element={<DoctorShell />}>
+                <Route index element={<Navigate to="schedule" replace />} />
                 <Route path="schedule" element={<DoctorSchedulePage />} />
                 <Route path="patients/:patientId/history" element={<DoctorPatientHistoryPage />} />
                 <Route
@@ -167,6 +177,7 @@ export default function App() {
                 />
               </Route>
               <Route path="/pharmacy" element={<PharmacyShell />}>
+                <Route index element={<Navigate to="queue" replace />} />
                 <Route path="queue" element={<PharmacyQueuePage />} />
                 <Route path="prescriptions/:id" element={<PharmacyDispensePage />} />
                 <Route path="stock" element={<PharmacyStockPage />} />
