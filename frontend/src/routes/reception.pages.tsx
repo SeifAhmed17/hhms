@@ -11,6 +11,7 @@ import {
   type PersonFields,
   type Receipt,
 } from "@/api";
+import { AppointmentBadge, PaidBadge } from "@/components/app/badges";
 import { BookingFlow } from "@/components/app/booking-flow";
 import {
   EmptyState,
@@ -576,8 +577,12 @@ export function ReceptionCheckinPage() {
                     <td className="tnum px-4 py-4">{fmtDateTime(a.appointmentDateTime)}</td>
                     <td className="px-4 py-4 font-medium">{a.patient.fullName}</td>
                     <td className="px-4 py-4">{a.doctor.fullName}</td>
-                    <td className="px-4 py-4">{a.status}</td>
-                    <td className="px-4 py-4">{a.isPaid ? "Paid" : "Unpaid"}</td>
+                    <td className="px-4 py-4">
+                      <AppointmentBadge status={a.status} />
+                    </td>
+                    <td className="px-4 py-4">
+                      <PaidBadge paid={a.isPaid} />
+                    </td>
                     <td className="px-4 py-4">
                       <div className="flex gap-2">
                         {a.status === "Booked" && (
