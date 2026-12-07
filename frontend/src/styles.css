@@ -155,6 +155,13 @@
     font-weight: 600;
     letter-spacing: -0.01em;
   }
+  /* Every clickable control shows the hand cursor, not only the Button component. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="tab"],
+  summary {
+    cursor: pointer;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -211,6 +218,7 @@ select {
     background: var(--popover);
     color: var(--popover-foreground);
     box-shadow: var(--shadow-md);
+    scrollbar-width: none;
   }
   select option {
     padding: 0.5rem 0.75rem;
@@ -226,6 +234,16 @@ select {
     color: var(--primary);
     font-weight: 600;
   }
+}
+
+/* Scrollbars inside the page (dialogs, tables, the sidebar) are invisible until the mouse is
+   over them; the page's own scrollbar is left as it is. */
+body * {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+body *:hover {
+  scrollbar-color: var(--border-strong) transparent;
 }
 
 /* A date field's calendar opens under the field where the browser can anchor it, else centered. */
