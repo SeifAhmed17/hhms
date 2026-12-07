@@ -166,9 +166,9 @@ Every table and column is explained in detail in [docs/database-models.md](docs/
 |---|---|---|
 | Project proposal | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Proposal.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Proposal.docx) |
 | Project management plan | October 11, 2026 | [PDF](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.pdf) · [Word](docs/deliverables/HHMS%20-%20Project%20Management%20Plan.docx) |
-| System requirements | November 30, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Requirements.docx) |
+| System requirements | November 30, 2026 | [PDF](docs/HHMS%20-%20System%20Requirements.pdf) · [Word](docs/HHMS%20-%20System%20Requirements.docx) |
 | System design | December 6, 2026 | [PDF](docs/deliverables/HHMS%20-%20System%20Design.pdf) · [Word](docs/deliverables/HHMS%20-%20System%20Design.docx) |
-| Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/deliverables/HHMS%20-%20User%20Manual.pdf) · [Word](docs/deliverables/HHMS%20-%20User%20Manual.docx) |
+| Implementation and user manual | December 6, 2026 | User manual: [PDF](docs/HHMS%20-%20User%20Manual.pdf) · [Word](docs/HHMS%20-%20User%20Manual.docx) · System testing: [PDF](docs/HHMS%20-%20System%20Testing.pdf) · [Word](docs/HHMS%20-%20System%20Testing.docx) |
 | Demonstration and presentation | December 7, 2026 | To come |
 
 The source file of every diagram (draw.io) is in [docs/diagrams](docs/diagrams).
@@ -478,3 +478,4 @@ Each task is dated by the sprint it was planned for in our [timeline](#timeline)
 | Time fields open an hour and minute picker in the site's style; scrollbars hidden in small lists; the hand cursor on every button; the low-stock threshold spans the medicine form | Seif Ahmed | Dec 7, 2026 |
 | Full test run (all 54 API endpoints and system tests T1–T11) and its fixes: status badges at reception check-in, /doctor and /pharmacy open their first page, refused requests are not retried; the spec allows a substitute in any amount its stock allows | Seif Ahmed | Dec 7, 2026 |
 | User manual rebuilt on the user manual template: a short guide (7 pages) with a Team Zanussi cover, new screenshots and support contacts | Seif Ahmed | Dec 7, 2026 |
+| System testing document: 12 tests through the web app, each with its screenshot, including the daily low-stock email; the user manual with more detail; the user manual, system requirements and system testing in the docs folder | Seif Ahmed | Dec 7, 2026 |
