@@ -36,7 +36,7 @@ This document lists every page of the HHMS web app, what each page does, what in
 - Walk-ins get a patient record without an account. `POST /patients` takes no email and returns no `temporaryPassword`. A later online sign-up with the same national ID or passport joins that record.
 - `mustChangePassword` is gone. Only patients change their own password; the admin resets staff passwords.
 - The Payments page is gone. Pay is a button on the check-in page.
-- Not in this release: `GET /doctors/me/patients` and the My patients page, `POST /medicines/{id}/restock`, `DELETE /medicines/{id}`, n8n reminders and low-stock alerts.
+- Not in this release: `GET /doctors/me/patients` and the My patients page, `POST /medicines/{id}/restock`, `DELETE /medicines/{id}`, n8n appointment reminders.
 - Status codes, sort orders, the full staff and patient records and the dispense `422` shape now match the built API.
 
 ## 1. Conventions
@@ -147,7 +147,7 @@ Contact-only shape: `{ id, fullName, firstName, lastName, nationalId, passportNu
 
 | Page | Who | What it does | Info it needs |
 | --- | --- | --- | --- |
-| Book `/portal/book` | Patient | Step flow: department → doctor → date → time slot → complaint → confirm | `departmentId`, `doctorId`, date, chosen slot, optional complaint. Shows doctor name, consultation fee and available slots. Ends on a confirmation screen (the email/message comes from n8n). |
+| Book `/portal/book` | Patient | Step flow: department → doctor → date → time slot → complaint → confirm | `departmentId`, `doctorId`, date, chosen slot, optional complaint. Shows doctor name, consultation fee and available slots. Ends on a confirmation screen (the WhatsApp message comes from n8n). |
 | My appointments `/portal/appointments` | Patient | Upcoming and past tabs, latest date first; status and paid/unpaid filters; cancel button on booked ones | Date/time, doctor, department, status, paid or not |
 | Book for patient `/reception/book` | Receptionist | Same flow, but first pick the patient by search or register a walk-in | Same as above plus `patientId` |
 | Check-in `/reception/checkin` | Receptionist | Today's appointments with filter by doctor and search by patient name; Check in, Pay and Cancel buttons. Pay opens a dialog and then a printable receipt; payment can be taken before check-in. | Time, patient, doctor, status, paid or not. Pay needs the payment method (Cash/Card). |
@@ -262,8 +262,8 @@ The backend posts appointment events to an n8n webhook, and n8n sends the messag
 
 | Automation | How it gets its data |
 | --- | --- |
-| Booking and cancellation confirmations | After a successful `POST /appointments` or cancel, the backend posts `{ event, appointmentId, appointmentDateTime, doctorName, departmentName, patient: { fullName, email, phone }, reason }` to the webhook in `N8n:AppointmentWebhookUrl`. `event` is `appointmentBooked` or `appointmentCancelled`; `reason` is set only on a cancellation that gave one. The event is sent in the background after the response, so a failed webhook never fails the booking. Walk-in patients have no email (`null`), so n8n falls back to the phone number. With no URL configured, nothing is sent. |
+| Booking and cancellation confirmations | After a successful `POST /appointments` or cancel, the backend posts `{ event, appointmentId, appointmentDateTime, doctorName, departmentName, patient: { fullName, email, phone }, reason }` to the webhook in `N8n:AppointmentWebhookUrl`. `event` is `appointmentBooked` or `appointmentCancelled`; `reason` is set only on a cancellation that gave one. The event is sent in the background after the response, so a failed webhook never fails the booking. n8n sends the message on WhatsApp to `phone`, so walk-in patients (email `null`) get it too. With no URL configured, nothing is sent. |
 
-Appointment reminders and low-stock alerts to the pharmacist are not in this release. The pharmacist sees low stock in the dispense response and through the stock page's low-stock filter.
+Appointment reminders are not in this release. Low stock has its own n8n workflow: every day at 08:00 it reads `dbo.Medicines` straight from the database and emails the pharmacy one list of the low medicines; it doesn't go through the API. The pharmacist also sees low stock in the dispense response and through the stock page's low-stock filter.
 
 The webhook URL lives in backend configuration, never in the frontend.
