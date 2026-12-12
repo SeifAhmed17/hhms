@@ -27,6 +27,41 @@ const FEATURES = [
   },
 ];
 
+const SHOTS = [
+  {
+    src: "/screenshots/doctor-schedule.png",
+    title: "Doctor schedule",
+    description: "A doctor sees the day's appointments and opens each visit.",
+  },
+  {
+    src: "/screenshots/pharmacy-queue.png",
+    title: "Pharmacy queue",
+    description: "Prescriptions waiting to be filled, with the low-stock warning above them.",
+  },
+  {
+    src: "/screenshots/admin-staff.png",
+    title: "Staff and accounts",
+    description: "The admin side: staff accounts, departments and doctors' working hours.",
+  },
+];
+
+const AUTOMATIONS = [
+  {
+    title: "Booking confirmation",
+    description: "A new or cancelled appointment sends the patient a WhatsApp message.",
+  },
+  {
+    title: "Visit feedback",
+    description:
+      "After the visit the patient is asked on WhatsApp to rate it; a low rating is emailed to the admin.",
+  },
+  {
+    title: "Pharmacy stock",
+    description:
+      "Every morning an email lists the medicines at or below their low-stock level.",
+  },
+];
+
 export default function Index() {
   const { user, ready } = useAuth();
   if (!ready)
@@ -96,6 +131,60 @@ export default function Index() {
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
               </article>
             ))}
+          </div>
+        </section>
+        <section className="border-t border-border bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+              Inside the system
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              The same records, seen from three of the five workspaces.
+            </p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {SHOTS.map((shot) => (
+                <figure
+                  key={shot.src}
+                  className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
+                >
+                  <img
+                    src={shot.src}
+                    alt={shot.title}
+                    loading="lazy"
+                    className="w-full border-b border-border bg-muted object-cover"
+                  />
+                  <figcaption className="p-4">
+                    <p className="font-semibold">{shot.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                      {shot.description}
+                    </p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-border">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-10">
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+              Three automations behind the system
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+              Built in n8n by Marwan Saber, our backend (automation) member. They run outside the
+              app and reach it through its API.
+            </p>
+            <ul className="mt-8 grid gap-4 md:grid-cols-3">
+              {AUTOMATIONS.map((item) => (
+                <li
+                  key={item.title}
+                  className="rounded-2xl border border-border bg-white p-5 shadow-sm"
+                >
+                  <p className="font-semibold">{item.title}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </main>

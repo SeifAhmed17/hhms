@@ -43,6 +43,29 @@ The system has five user roles. Each role only sees what it needs.
 
 **Automations (n8n):** WhatsApp messages when an appointment is booked or cancelled · A daily low-stock email to the pharmacy · A WhatsApp request to rate each visit, with negative feedback emailed to the admin
 
+## Screenshots
+
+The doctor's schedule, the pharmacy queue, and the admin's staff and accounts page.
+
+![Doctor schedule](frontend/public/screenshots/doctor-schedule.png)
+
+![Pharmacy queue](frontend/public/screenshots/pharmacy-queue.png)
+
+![Staff and accounts](frontend/public/screenshots/admin-staff.png)
+
+## Automations (n8n)
+
+Three flows run outside the app and reach it through its API, built by Marwan Saber, our backend
+(automation) member.
+
+| Flow | What it does |
+|---|---|
+| Booking confirmation | A new or cancelled appointment sends the patient a WhatsApp message. |
+| Visit feedback | After the visit, WhatsApp asks the patient to rate it; a low rating is emailed to the admin with the patient's name, phone and message. |
+| Pharmacy stock | Every morning, an email lists the medicines at or below their low-stock level. |
+
+The flow files, a README and screenshots are in [`backend/n8n`](backend/n8n).
+
 ## Tech Stack
 
 | Layer | Technology |
